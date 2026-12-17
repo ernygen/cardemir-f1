@@ -1,0 +1,19 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #dp-line { position: absolute; left: 0; right: 0; top: 460px; text-align: center; font-family: var(--body); font-weight: 900; font-size: 124px; color: var(--txt); letter-spacing: -.01em; }
+    .dp-w { display: inline-block; margin: 0 .12em; }
+    #dp-w3 { color: var(--mint); }
+  </style>
+  <div id="root" data-composition-id="deadpan" data-width="1920" data-height="1080">
+    <div id="dp-line"><span class="dp-w" id="dp-w1">Which</span><span class="dp-w" id="dp-w2">championship,</span><span class="dp-w" id="dp-w3">though?</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    ["#dp-w1", "#dp-w2", "#dp-w3"].forEach((w, i) => {
+      tl.fromTo(w, { opacity: 0, filter: "blur(10px)", y: 20 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.3, ease: "expo.out" }, 0.22 + i * 0.12);
+    });
+    tl.to("#dp-line", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, 2.5);
+    window.__timelines["deadpan"] = tl;
+  </script>
+</template>

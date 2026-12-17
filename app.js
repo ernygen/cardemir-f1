@@ -1,7 +1,8 @@
-import { DEFAULT_SEASON, MIN_SEASON, MAX_SEASON } from "./config.js?v=10";
-import * as api from "./providers/f1ApiProvider.js?v=10";
-import { driverPhoto, teamCarPhoto, teamCarPhotoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=10";
-import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=10";
+import { DEFAULT_SEASON, MIN_SEASON, MAX_SEASON } from "./config.js?v=11";
+import * as api from "./providers/f1ApiProvider.js?v=11";
+import { IMAGES } from "./data/images.js?v=11";
+import { driverPhoto, teamCarPhoto, teamCarPhotoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=11";
+import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=11";
 
 const $ = (id) => document.getElementById(id);
 const TABS = [
@@ -137,12 +138,12 @@ function avgQF(d, id) {
 }
 
 // Driver photo: 2026 F1 cutout for drivers in the 2026 lineup,
-// else universal F1 headshot (~2014+), else Wikipedia portrait.
+// else saved Wikipedia portrait (data/images.js), else universal F1 headshot (~2014+), else live Wikipedia.
 // Team visuals: F1 CDN when the team is mapped (2026 logos/cars reused every year, 2024-25 cars year-aware),
 // else Wikipedia (every year)
 const photoFor = (x, cls) => {
   const d26 = driverPhoto(x.code) || driverPhoto(x.id);
-  const f1 = d26 || f1Headshot(x.given, x.family, x.id);
+  const f1 = d26 || IMAGES.drivers[x.id] || f1Headshot(x.given, x.family, x.id);
   return f1 ? imgTag(f1, x.name, cls) : wikiImg(x.wiki, cls, x.name);
 };
 const teamImgFor = (d, id, name, cls, kind) => {
@@ -154,6 +155,7 @@ const teamImgFor = (d, id, name, cls, kind) => {
     }
     return imgTag(teamLogo(id), name, cls);
   }
+  if (kind !== "car" && IMAGES.teams[id]) return imgTag(IMAGES.teams[id], name, cls);
   const art = d.teamWiki && d.teamWiki[id];
   return kind === "car" ? wikiImg(art, cls, name) : wikiLogoImg(art, cls, name);
 };
