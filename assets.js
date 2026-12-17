@@ -89,19 +89,49 @@ export function f1Headshot(given, family, driverId) {
   return `${IMG}/d_driver_fallback_image.png/content/dam/fom-website/drivers/${g[0]}/${slug}_${disp}/${slug.toLowerCase()}.png.transform/1col/image.png`;
 }
 
-// 2024/2025 cars: same pattern, year-specific team slugs (hash-verified)
+// Year-correct team car/logo from the F1 CDN. 2024/2025: same pattern as 2026 with year slugs (hash-verified).
+// 2019-2023: older content/dam pattern. Other years: null (callers fall back to Wikipedia).
 const YEAR_TEAM_SLUG = {
-  2024: { rb: "rb", audi: "kicksauber", haas: "haas" },
-  2025: { rb: "racingbulls", audi: "kicksauber", haas: "haasf1team" },
+  2024: { rb: "rb", audi: "kicksauber", sauber: "kicksauber", haas: "haas" },
+  2025: { rb: "racingbulls", audi: "kicksauber", sauber: "kicksauber", haas: "haasf1team" },
 };
-export function teamCarPhotoYear(year, constructorId) {
-  const base = (TEAM_META[constructorId] || {}).slug;
-  if (!base) return null;
+const OLD_TEAM_SLUG = {
+  red_bull: "red-bull-racing", haas: "haas-f1-team", toro_rosso: "toro-rosso", racing_point: "racing-point",
+  aston_martin: "aston-martin", alfa: "alfa-romeo-racing", mercedes: "mercedes", ferrari: "ferrari",
+  mclaren: "mclaren", williams: "williams", alphatauri: "alphatauri", renault: "renault", alpine: "alpine",
+};
+function teamYearAsset(year, constructorId, kind) {
   const y = Number(year);
-  if (!(y === 2024 || y === 2025)) return null;
-  const slug = ((YEAR_TEAM_SLUG[y] || {})[constructorId]) || base;
-  return `${IMG}/c_lfill,w_320/q_auto/d_common:f1:2026:fallback:car:2026fallbackcarright.webp/${VER}/common/f1/${y}/${slug}/${y}${slug}carright.webp`;
+  if (y === 2026) return kind === "car" ? teamCarPhoto(constructorId) : teamLogo(constructorId);
+  if (y === 2024 || y === 2025) {
+    const slug = YEAR_TEAM_SLUG[y][constructorId] || (TEAM_META[constructorId] || {}).slug;
+    if (!slug) return null;
+    return kind === "car"
+      ? `${IMG}/c_lfill,w_320/q_auto/d_common:f1:2026:fallback:car:2026fallbackcarright.webp/${VER}/common/f1/${y}/${slug}/${y}${slug}carright.webp`
+      : `${IMG}/c_lfill,w_200/q_auto/${VER}/common/f1/${y}/${slug}/${y}${slug}logo.webp`;
+  }
+  if (y >= 2019 && y <= 2023) {
+    let slug = OLD_TEAM_SLUG[constructorId];
+    if (!slug) return null;
+    if (constructorId === "alfa" && y >= 2022) slug = "alfa-romeo";
+    return kind === "car"
+      ? `${IMG}/content/dam/fom-website/teams/${y}/${slug}.png.transform/4col/image.png`
+      : `${IMG}/content/dam/fom-website/teams/${y}/${slug}-logo.png.transform/2col/image.png`;
+  }
+  return null;
 }
+export const teamCarPhotoYear = (year, id) => teamYearAsset(year, id, "car");
+
+// 2024/2025 driver cutout in that year's team kit (same CDN pattern as 2026). Slug: first 3 letters of given + family name.
+export function driverPhotoYear(year, teamId, given, family) {
+  const y = Number(year);
+  if (y !== 2024 && y !== 2025) return null;
+  const team = YEAR_TEAM_SLUG[y][teamId] || (TEAM_META[teamId] || {}).slug;
+  const drv = (lettersOnly(given).slice(0, 3) + lettersOnly(family).slice(0, 3)).toLowerCase() + "01";
+  if (!team || drv.length < 8) return null;
+  return `${IMG}/c_lfill,w_440/q_auto/d_common:f1:2026:fallback:driver:2026fallbackdriverright.webp/${VER}/common/f1/${y}/${team}/${drv}/${y}${team}${drv}right.webp`;
+}
+export const teamLogoYear = (year, id) => teamYearAsset(year, id, "logo");
 
 export const hasTeam = (id) => Boolean(TEAM_META[id]);
 

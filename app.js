@@ -1,8 +1,8 @@
-import { DEFAULT_SEASON, MIN_SEASON, MAX_SEASON } from "./config.js?v=11";
-import * as api from "./providers/f1ApiProvider.js?v=11";
-import { IMAGES } from "./data/images.js?v=11";
-import { driverPhoto, teamCarPhoto, teamCarPhotoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=11";
-import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=11";
+import { DEFAULT_SEASON, MIN_SEASON, MAX_SEASON } from "./config.js?v=12";
+import * as api from "./providers/f1ApiProvider.js?v=12";
+import { IMAGES } from "./data/images.js?v=12";
+import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=12";
+import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=12";
 
 const $ = (id) => document.getElementById(id);
 const TABS = [
@@ -137,33 +137,33 @@ function avgQF(d, id) {
   return [a(gS, gN), a(fS, fN)];
 }
 
-// Driver photo: 2026 F1 cutout for drivers in the 2026 lineup,
-// else saved Wikipedia portrait (data/images.js), else universal F1 headshot (~2014+), else live Wikipedia.
-// Team visuals: F1 CDN when the team is mapped (2026 logos/cars reused every year, 2024-25 cars year-aware),
-// else Wikipedia (every year)
+// Driver photo, never from another year's kit: 2026 cutout (2026), year cutout (2024/25),
+// else saved Wikipedia portrait (data/images.js), else F1 headshot (~2014+), else live Wikipedia.
 const photoFor = (x, cls) => {
-  const d26 = driverPhoto(x.code) || driverPhoto(x.id);
-  const f1 = d26 || IMAGES.drivers[x.id] || f1Headshot(x.given, x.family, x.id);
+  const y = Number(S.season);
+  const f1 = (y === 2026 && (driverPhoto(x.code) || driverPhoto(x.id)))
+    || driverPhotoYear(y, x.teamId, x.given, x.family)
+    || IMAGES.drivers[x.id] || f1Headshot(x.given, x.family, x.id);
   return f1 ? imgTag(f1, x.name, cls) : wikiImg(x.wiki, cls, x.name);
 };
+// Team logo: year-correct F1 logo, else saved Wikipedia logo (data/images.js), else 2026 F1 logo for mapped teams.
+const logoSrc = (season, id) => teamLogoYear(season, id) || IMAGES.teams[id] || (hasTeam(id) ? teamLogo(id) : null);
 const teamImgFor = (d, id, name, cls, kind) => {
-  if (hasTeam(id)) {
-    if (kind === "car") {
-      const yc = teamCarPhotoYear(d.season, id);
-      if (yc) return imgTag(yc, name, cls);
-      return imgTag(teamCarPhoto(id), name, cls);
-    }
-    return imgTag(teamLogo(id), name, cls);
-  }
-  if (kind !== "car" && IMAGES.teams[id]) return imgTag(IMAGES.teams[id], name, cls);
   const art = d.teamWiki && d.teamWiki[id];
-  return kind === "car" ? wikiImg(art, cls, name) : wikiLogoImg(art, cls, name);
+  if (kind === "car") {
+    const car = teamCarPhotoYear(d.season, id);
+    // no F1 car before 2019: Wikipedia article image (never a wrong-year F1 car)
+    return car ? imgTag(car, name, cls) : Number(d.season) < 2019 ? wikiImg(art, cls, name) : "";
+  }
+  const logo = logoSrc(d.season, id);
+  return logo ? imgTag(logo, name, cls) : wikiLogoImg(art, cls, name);
 };
 
-// Result rows: mapped team logo, else 2026 photo, else F1 headshot, else Wikipedia portrait, else code (+ name)
+// Result rows: team logo (logoSrc), else 2026 photo, else F1 headshot, else Wikipedia portrait, else code (+ name)
 function drvResult(x) {
-  if (hasTeam(x.teamId)) {
-    const logo = imgTag(teamLogo(x.teamId), x.name, "logo sm");
+  const src = logoSrc(S.season, x.teamId);
+  if (src) {
+    const logo = imgTag(src, x.name, "logo sm");
     if (logo) return `<span class="who">${logo}<span>${esc(x.name)}</span></span>`;
   } else {
     const ph = photoFor(x, "dphoto sm");
@@ -257,7 +257,7 @@ function render() {
       const sp = d.sprints.find((r) => r.round === s.round);
       const scenic = trackCardPhoto(s.circuitId);
       const img = scenic ? imgTag(scenic, s.name, "trackimg") : wikiGpImg(S.season, s.name, s.wiki, "trackimg", s.name);
-      const winLogo = (w) => hasTeam(w.teamId) ? imgTag(teamLogo(w.teamId), w.name, "logo sm") : "";
+      const winLogo = (w) => imgTag(logoSrc(S.season, w.teamId), w.name, "logo sm");
       const win = rd && rd.winner
         ? `<div class="twin">🏆 ${winLogo(rd.winner) || `<b>${esc(rd.winner.code)}</b>`} <span>${esc(rd.winner.name)}</span></div>`
         : `<div class="twin mut">⏳ ${esc(s.date)}</div>`;
@@ -308,7 +308,7 @@ function render() {
             return `<tr data-reach="${r.best}-${r.worst}" data-code="${esc(x.code)}">${rankCell(x)}<td>${deltaCell(x)}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${esc(x.name)} ${tagFor(x)}</span></span></td><td>${esc(x.team)}</td><td>${x.wins}</td>${x.swins ? `<td>${x.swins}</td>` : (rows.some((y) => y.swins) ? "<td></td>" : "")}<td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
           }
           const logo = teamImgFor(d, x.id, x.name, "logo", "logo");
-          const car = hasTeam(x.id) ? imgTag(teamCarPhoto(x.id), x.name, "carphoto") : "";
+          const car = teamImgFor(d, x.id, x.name, "carphoto", "car");
           return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${logo}${car}<span>${bar}${esc(x.name)}</span></span></td><td>${x.wins}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
         }));
       html = (ptsLeft > 0 ? battlesHtml(all, reach, ptsLeft) : "") + splitView(last, left, right);
