@@ -1,0 +1,40 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #pg-page { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; font-family: var(--body); color: var(--txt); font-size: 15px; }
+    .pg-hero { padding: 44px 44px 20px; }
+    .pg-eyebrow { color: var(--mint); font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .pg-title { font-size: 54px; font-weight: 900; line-height: 1.05; margin: 8px 0 8px; letter-spacing: -.01em; }
+    .pg-sub { color: var(--mut); font-size: 18px; margin: 0; }
+    .pg-card { margin: 0 44px; }
+    #pg-tbl td { font-size: 16px; padding-top: 11px; padding-bottom: 11px; }
+  </style>
+  <div id="root" data-composition-id="pgc" data-width="1920" data-height="1080">
+    <div id="pg-page">
+      <div class="pg-hero">
+        <div class="pg-eyebrow" id="pg-eyebrow">Position Gain &middot; PGC (split)</div>
+        <div class="pg-title" id="pg-title">Position Gaining Championship</div>
+        <p class="pg-sub" id="pg-sub">Top 10 gainers per event score 25-18-15&hellip; points.</p>
+      </div>
+      <div class="pg-card" id="pg-card">
+        <table id="pg-tbl"><thead><tr><th>#</th><th>Δ</th><th>Driver</th><th>Team</th><th>AVG Q</th><th>AVG R</th><th>Pts</th></tr></thead><tbody><tr id="pg-row-1"><td class="pos">1</td><td><span class="mut">–</span></td><td><b>LAW</b> Liam Lawson</td><td>RB F1 Team</td><td>11</td><td>8.9</td><td class="pts">192.39</td></tr><tr id="pg-row-2"><td class="pos">2</td><td><span class="mut">–</span></td><td><b>ALO</b> Fernando Alonso</td><td>Aston Martin</td><td>18.1</td><td>15.1</td><td class="pts">164.17</td></tr><tr id="pg-row-3"><td class="pos">3</td><td><span class="up">▲1</span></td><td><b>PER</b> Sergio Pérez</td><td>Cadillac F1 Team</td><td>19.2</td><td>16.8</td><td class="pts">159.17</td></tr><tr id="pg-row-4"><td class="pos">4</td><td><span class="down">▼1</span></td><td><b>SAI</b> Carlos Sainz</td><td>Williams</td><td>15.9</td><td>13.8</td><td class="pts">154.23</td></tr><tr id="pg-row-5"><td class="pos">5</td><td><span class="mut">–</span></td><td><b>VER</b> Max Verstappen</td><td>Red Bull</td><td>5.8</td><td>3.6</td><td class="pts">138.37</td></tr><tr id="pg-row-6"><td class="pos">6</td><td><span class="up">▲4</span></td><td><b>BOR</b> Gabriel Bortoleto</td><td>Audi</td><td>13</td><td>11.8</td><td class="pts">124.5</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#pg-page", { scale: 1.5, transformOrigin: "0 0" }, 0);
+    tl.fromTo("#pg-page", { x: 300, filter: "blur(12px)", opacity: 0 }, { x: 0, filter: "blur(0px)", opacity: 1, duration: 0.45, ease: "expo.out" }, 0);
+    tl.fromTo("#pg-title", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out" }, 0.12);
+    tl.fromTo("#pg-sub", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.3);
+    tl.fromTo("#pg-tbl thead", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.3);
+    for (let i = 1; i <= 6; i++) {
+      tl.fromTo("#pg-row-" + i, { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.32, ease: "expo.out" }, 0.33 + i * 0.06);
+    }
+    // the champion's row lights up in the site's mint
+    tl.fromTo("#pg-row-1 td", { backgroundColor: "rgba(143,211,199,0)" }, { backgroundColor: "rgba(143,211,199,0.16)", duration: 0.35, ease: "power2.out" }, 0.9);
+    tl.fromTo("#pg-row-1 .pts", { color: "#f0fdf9" }, { color: "#8fd3c7", duration: 0.35 }, 0.9);
+    tl.to("#pg-page", { x: -300, filter: "blur(12px)", opacity: 0, duration: 0.22, ease: "power3.in" }, 3.58);
+    window.__timelines["pgc"] = tl;
+  </script>
+</template>

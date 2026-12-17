@@ -1,0 +1,40 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #rv2-page { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; font-family: var(--body); color: var(--txt); font-size: 15px; }
+    .rv2-hero { padding: 44px 44px 20px; }
+    .rv2-eyebrow { color: var(--mint); font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .rv2-title { font-size: 54px; font-weight: 900; line-height: 1.05; margin: 8px 0 8px; letter-spacing: -.01em; }
+    .rv2-sub { color: var(--mut); font-size: 18px; margin: 0; }
+    .rv2-card { margin: 0 44px; }
+    #rv2-tbl td { font-size: 16px; padding-top: 11px; padding-bottom: 11px; }
+  </style>
+  <div id="root" data-composition-id="ters" data-width="1920" data-height="1080">
+    <div id="rv2-page">
+      <div class="rv2-hero">
+        <div class="rv2-eyebrow" id="rv2-eyebrow">Reverse Championship</div>
+        <div class="rv2-title" id="rv2-title">Last place gets 25.</div>
+        <p class="rv2-sub" id="rv2-sub">Classified finishers scored back-to-front, no DNFs.</p>
+      </div>
+      <div class="rv2-card" id="rv2-card">
+        <table id="rv2-tbl"><thead><tr><th>#</th><th>Δ</th><th>Driver</th><th>Team</th><th>Pts</th></tr></thead><tbody><tr id="rv2-row-1"><td class="pos">1</td><td><span class="mut">–</span></td><td><b>PER</b> Sergio Pérez</td><td>Cadillac F1 Team</td><td class="pts">323</td></tr><tr id="rv2-row-2"><td class="pos">2</td><td><span class="mut">–</span></td><td><b>BOT</b> Valtteri Bottas</td><td>Cadillac F1 Team</td><td class="pts">260</td></tr><tr id="rv2-row-3"><td class="pos">3</td><td><span class="mut">–</span></td><td><b>SAI</b> Carlos Sainz</td><td>Williams</td><td class="pts">228</td></tr><tr id="rv2-row-4"><td class="pos">4</td><td><span class="up">▲1</span></td><td><b>ALB</b> Alexander Albon</td><td>Williams</td><td class="pts">202</td></tr><tr id="rv2-row-5"><td class="pos">5</td><td><span class="down">▼1</span></td><td><b>ALO</b> Fernando Alonso</td><td>Aston Martin</td><td class="pts">188</td></tr><tr id="rv2-row-6"><td class="pos">6</td><td><span class="mut">–</span></td><td><b>OCO</b> Esteban Ocon</td><td>Haas F1 Team</td><td class="pts">169</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#rv2-page", { scale: 1.5, transformOrigin: "0 0" }, 0);
+    tl.fromTo("#rv2-page", { x: 300, filter: "blur(12px)", opacity: 0 }, { x: 0, filter: "blur(0px)", opacity: 1, duration: 0.45, ease: "expo.out" }, 0);
+    tl.fromTo("#rv2-title", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out" }, 0.12);
+    tl.fromTo("#rv2-sub", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.3);
+    tl.fromTo("#rv2-tbl thead", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.3);
+    for (let i = 1; i <= 6; i++) {
+      tl.fromTo("#rv2-row-" + i, { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.32, ease: "expo.out" }, 0.33 + i * 0.06);
+    }
+    // the champion's row lights up in the site's mint
+    tl.fromTo("#rv2-row-1 td", { backgroundColor: "rgba(143,211,199,0)" }, { backgroundColor: "rgba(143,211,199,0.16)", duration: 0.35, ease: "power2.out" }, 0.9);
+    tl.fromTo("#rv2-row-1 .pts", { color: "#f0fdf9" }, { color: "#8fd3c7", duration: 0.35 }, 0.9);
+    tl.to("#rv2-page", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, 3.06);
+    window.__timelines["ters"] = tl;
+  </script>
+</template>

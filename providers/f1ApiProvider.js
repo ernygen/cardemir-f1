@@ -3,7 +3,7 @@
 // This module fetches calendar + race results from the API
 // and computes the Cardemir custom championships (PG/PGNN/PGC/PGNS/Ters/QR) itself.
 
-import { getPowerRankings, calculatePowerPoints } from "../powerRankings.js?v=10";
+import { getPowerRankings, calculatePowerPoints } from "../powerRankings.js?v=11";
 
 const BASE = "https://api.jolpi.ca/ergast/f1";
 const PAGE = 100;
@@ -141,20 +141,38 @@ export function computeRound(roundNo, name, date, rows, sprint = false, qualiRow
   return { round: roundNo, name, date, winner, drivers: classified, byGain, pgcSplit, pgns, ters, power: new Map(), powerList: [], powerWinner: null };
 }
 
-export async function loadSeason(year) {
-  const schedJson = await fetchJson(`/${year}.json`);
-  const schedule = (schedJson.MRData.RaceTable.Races || []).map((r) => ({
-    round: Number(r.round), name: r.raceName, date: r.date,
-    circuit: r.Circuit.circuitName, circuitId: r.Circuit.circuitId, wiki: r.Circuit.url || null,
-    sprint: Boolean(r.Sprint),
-  }));
-  const [resRows, sprintRows, qualiRows, driverStd, teamStd] = await Promise.all([
+// Raw API answers for one season. scripts/snapshot-seasons.mjs saves this to data/<year>.json.
+export async function fetchSeasonRaw(year) {
+  const [schedJson, resRows, sprintRows, qualiRows, driverStd, teamStd] = await Promise.all([
+    fetchJson(`/${year}.json`),
     fetchAllRows(`/${year}/results.json`),
     fetchAllRows(`/${year}/sprint.json`).catch(() => []),
     fetchAllRows(`/${year}/qualifying.json`).catch(() => []),
     fetchJson(`/${year}/driverStandings.json?limit=100`).catch(() => null),
     fetchJson(`/${year}/constructorStandings.json?limit=100`).catch(() => null),
   ]);
+  return { schedJson, resRows, sprintRows, qualiRows, driverStd, teamStd };
+}
+
+// Finished seasons come from a saved file (data/<year>.json); the rest from the live API.
+async function loadSeasonRaw(year) {
+  try {
+    const res = await fetch(new URL(`../data/${year}.json`, import.meta.url));
+    if (res.ok) return await res.json();
+  } catch { /* no snapshot: use the API */ }
+  return fetchSeasonRaw(year);
+}
+
+export async function loadSeason(year) {
+  return buildSeason(year, await loadSeasonRaw(year));
+}
+
+export function buildSeason(year, { schedJson, resRows, sprintRows, qualiRows, driverStd, teamStd }) {
+  const schedule = (schedJson.MRData.RaceTable.Races || []).map((r) => ({
+    round: Number(r.round), name: r.raceName, date: r.date,
+    circuit: r.Circuit.circuitName, circuitId: r.Circuit.circuitId, wiki: r.Circuit.url || null,
+    sprint: Boolean(r.Sprint),
+  }));
   const group = (rows) => {
     const m = new Map();
     for (const { round, row } of rows) {
@@ -197,7 +215,7 @@ export async function loadSeason(year) {
     for (const d of rd.drivers) drivers.set(d.id, { id: d.id, code: d.code, name: d.name, team: d.team, teamId: d.teamId });
   }
   const res = {
-    source: `f1api:${year}`, season: year, schedule, rounds, sprints, events, teamWiki,
+    source: `f1:${year}`, season: year, schedule, rounds, sprints, events, teamWiki,
     completed: rounds.length,
     drivers: [...drivers.values()],
   };

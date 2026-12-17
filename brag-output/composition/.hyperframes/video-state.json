@@ -1,0 +1,488 @@
+{
+  "version": 1,
+  "historyId": "d35ed54a-6fc8-459d-9db4-f9a28c515cea",
+  "currentRevision": "6f690f66-7788-4b85-9cb5-fa409adea86b",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\97\\97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013"
+    },
+    "CLAUDE.md": {
+      "hash": "97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\97\\97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013"
+    },
+    "assets/fonts/TitilliumWeb-400.woff2": {
+      "hash": "861b80b49d2a634d8746e2e45c672309d9ba69a2fdd95da2af034d7a1d09b3f9",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\86\\861b80b49d2a634d8746e2e45c672309d9ba69a2fdd95da2af034d7a1d09b3f9"
+    },
+    "assets/fonts/TitilliumWeb-600.woff2": {
+      "hash": "f356ff5613e1b6789a47ae3bd6b72fa6fb61d44493811bcb758fb4229b7a8bcb",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\f3\\f356ff5613e1b6789a47ae3bd6b72fa6fb61d44493811bcb758fb4229b7a8bcb"
+    },
+    "assets/fonts/TitilliumWeb-700.woff2": {
+      "hash": "9e3162d81ed6681322ab34791660f1b45c79945197e7a7dbb217005b2926caf4",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\9e\\9e3162d81ed6681322ab34791660f1b45c79945197e7a7dbb217005b2926caf4"
+    },
+    "assets/fonts/TitilliumWeb-900.woff2": {
+      "hash": "c04d7e94b56f110ceb18160aaede8f789c7d8d32740cf74b10ad24d304e6fde8",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\c0\\c04d7e94b56f110ceb18160aaede8f789c7d8d32740cf74b10ad24d304e6fde8"
+    },
+    "assets/sfx/casino/card-fan-1.ogg": {
+      "hash": "7a9758ccad8899baef1b9f60b4064e4baa724a548293832fdaea07e6e07e638d",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\7a\\7a9758ccad8899baef1b9f60b4064e4baa724a548293832fdaea07e6e07e638d"
+    },
+    "assets/sfx/casino/card-slide-2.ogg": {
+      "hash": "e674a1679ec87b507047fe012d068ad2c412125f56186f0e732684705c2a6888",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\e6\\e674a1679ec87b507047fe012d068ad2c412125f56186f0e732684705c2a6888"
+    },
+    "assets/sfx/impact/impactBell_heavy_000.ogg": {
+      "hash": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\94\\94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f"
+    },
+    "assets/sfx/impact/impactBell_heavy_003.ogg": {
+      "hash": "5572ccdeb3b62373b86fa955355b3a222c36e815f0636ba16165189a21cf2514",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\55\\5572ccdeb3b62373b86fa955355b3a222c36e815f0636ba16165189a21cf2514"
+    },
+    "assets/sfx/impact/impactSoft_medium_001.ogg": {
+      "hash": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\76\\7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    "assets/sfx/interface/drop_001.ogg": {
+      "hash": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\69\\692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af"
+    },
+    "assets/sfx/interface/drop_002.ogg": {
+      "hash": "4ac4d1cef7e936965cbf795852ca2020300b9e2ba7daa59f2bf4f1f7bf416218",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\4a\\4ac4d1cef7e936965cbf795852ca2020300b9e2ba7daa59f2bf4f1f7bf416218"
+    },
+    "assets/sfx/interface/select_008.ogg": {
+      "hash": "f703b6b1c62dae1c246a46d5c2442802588f68be2df4d17e0d65cf7e0dbfc826",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\f7\\f703b6b1c62dae1c246a46d5c2442802588f68be2df4d17e0d65cf7e0dbfc826"
+    },
+    "assets/sfx/keyboard/keypress-001.wav": {
+      "hash": "7b873548c399b9aa0efbe63052fe1344c5317a9b23455b8be3523f47d434daf1",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\7b\\7b873548c399b9aa0efbe63052fe1344c5317a9b23455b8be3523f47d434daf1"
+    },
+    "assets/sfx/keyboard/keypress-003.wav": {
+      "hash": "d67cf9547d99fc65c815c4c68fa9181e0af71419761cbb1d1f0a10eb8491a8d2",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\d6\\d67cf9547d99fc65c815c4c68fa9181e0af71419761cbb1d1f0a10eb8491a8d2"
+    },
+    "assets/sfx/keyboard/keypress-005.wav": {
+      "hash": "619eb7e26571657b76fc9e1e3d99e85c3fc2259fa91c4c45f57384a85774ac24",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\61\\619eb7e26571657b76fc9e1e3d99e85c3fc2259fa91c4c45f57384a85774ac24"
+    },
+    "assets/sfx/keyboard/keypress-007.wav": {
+      "hash": "522834f471e6c2935fd1e6a28042c0864925556efbec32c36d7c7a98026d4bfc",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\52\\522834f471e6c2935fd1e6a28042c0864925556efbec32c36d7c7a98026d4bfc"
+    },
+    "assets/sfx/keyboard/keypress-009.wav": {
+      "hash": "25595c1d1e0e18aada04dce3a651dc2c499f1fbc2647c1ab0b3c4e718275b16b",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\25\\25595c1d1e0e18aada04dce3a651dc2c499f1fbc2647c1ab0b3c4e718275b16b"
+    },
+    "assets/site/logo.png": {
+      "hash": "43dddee71091a3df97c14d3e89d43f91c667a99e432a70999acc98bcef2bda7d",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\43\\43dddee71091a3df97c14d3e89d43f91c667a99e432a70999acc98bcef2bda7d"
+    },
+    "assets/site/site.css": {
+      "hash": "568b95a114137deb0e7efd2410dbc61bbf1c8871ba3cd35ae437282a362d458e",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\56\\568b95a114137deb0e7efd2410dbc61bbf1c8871ba3cd35ae437282a362d458e"
+    },
+    "compositions/deadpan.html": {
+      "hash": "3c454487304cb2cb2154be8d70cf847e469c781970a90894beb5f705ebcdb3a6",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\3c\\3c454487304cb2cb2154be8d70cf847e469c781970a90894beb5f705ebcdb3a6"
+    },
+    "compositions/hook.html": {
+      "hash": "74a5936021fb51c155c9b36e7a7fa5ee6f2f24da10b3fabbc5f3bf218d4905ef",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\74\\74a5936021fb51c155c9b36e7a7fa5ee6f2f24da10b3fabbc5f3bf218d4905ef"
+    },
+    "compositions/outro.html": {
+      "hash": "b5c0f207f945cde66395d3cbfe7730373d5d6972b0825c53805a825f3d02883b",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\b5\\b5c0f207f945cde66395d3cbfe7730373d5d6972b0825c53805a825f3d02883b"
+    },
+    "compositions/pgc.html": {
+      "hash": "2743b415021d04f8d7cf37d2bdc60f4af8ca511762007a6488a935b94bde0e3e",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\27\\2743b415021d04f8d7cf37d2bdc60f4af8ca511762007a6488a935b94bde0e3e"
+    },
+    "compositions/reveal.html": {
+      "hash": "57053171575e5e01cd9fde0b2c2a817f1aa4e9a7c5bb34a6ec33a12937ff59e2",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\57\\57053171575e5e01cd9fde0b2c2a817f1aa4e9a7c5bb34a6ec33a12937ff59e2"
+    },
+    "compositions/ters.html": {
+      "hash": "cdf8e4c232fa1487aa5ad9e9b831ad1af99bc05e9a01406183dd9714281e329b",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\cd\\cdf8e4c232fa1487aa5ad9e9b831ad1af99bc05e9a01406183dd9714281e329b"
+    },
+    "compositions/trio.html": {
+      "hash": "b831bae8ef050c04ceb71ab2fc78cc489be23d661917c7ea90717b22ccaade4c",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\b8\\b831bae8ef050c04ceb71ab2fc78cc489be23d661917c7ea90717b22ccaade4c"
+    },
+    "hyperframes.json": {
+      "hash": "35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\35\\35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7"
+    },
+    "index.html": {
+      "hash": "503ea9abe3851b82fb9251689f9c09e8fb499f399839c96e8fff9b0697be9a20",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\50\\503ea9abe3851b82fb9251689f9c09e8fb499f399839c96e8fff9b0697be9a20"
+    },
+    "meta.json": {
+      "hash": "a8445d180d93d0aa146853656391aedb19c1258e69d6fbce8a0ae0a1e0476acc",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\a8\\a8445d180d93d0aa146853656391aedb19c1258e69d6fbce8a0ae0a1e0476acc"
+    },
+    "package.json": {
+      "hash": "eea9264e65583e8a02f03c96d93e3a2dbe82b44fe4cccd3c2a9ec50d5ba37394",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\ee\\eea9264e65583e8a02f03c96d93e3a2dbe82b44fe4cccd3c2a9ec50d5ba37394"
+    },
+    "assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3": {
+      "hash": "5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1",
+      "content": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\58\\5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1"
+    }
+  },
+  "revisions": {
+    "6f690f66-7788-4b85-9cb5-fa409adea86b": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796507873326,
+      "endedAt": 1796507873343,
+      "files": {
+        "compositions/hook.html": {
+          "before": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\a2\\a24952fb26f0a94079c5953e0b2f26372b01e45d90834aae11d2e02f911cc5d2",
+          "after": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\74\\74a5936021fb51c155c9b36e7a7fa5ee6f2f24da10b3fabbc5f3bf218d4905ef"
+        },
+        "compositions/trio.html": {
+          "before": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\f3\\f306421bdb5a698f47b43098bd9abc4ee5a7ad2af41c0d69c1283168595b0e83",
+          "after": "C:\\Users\\Eren Aygen\\.cache\\hyperframes\\history\\d35ed54a-6fc8-459d-9db4-f9a28c515cea\\blobs\\b8\\b831bae8ef050c04ceb71ab2fc78cc489be23d661917c7ea90717b22ccaade4c"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "6f690f66-7788-4b85-9cb5-fa409adea86b",
+      "id": "99bdf7cf-3db6-4c07-bcaf-bf7d327ee832"
+    },
+    "revisions": {
+      "6f690f66-7788-4b85-9cb5-fa409adea86b": [
+        {
+          "id": "99bdf7cf-3db6-4c07-bcaf-bf7d327ee832",
+          "scope": "project",
+          "report": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\99bdf7cf-3db6-4c07-bcaf-bf7d327ee832.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796507880248,
+          "contentHash": "8f898f0ad075582c77fcacdb12311e9e06ac69aa15cfa7b59e4ab9f485204511",
+          "revision": "6f690f66-7788-4b85-9cb5-fa409adea86b",
+          "inputFingerprint": "070dc0621dc081d7f6893fc6b3009c7386909969fd1720eaa55368eba72bbf18",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "d9efe41a-9cca-499a-9d62-4e71551f838f",
+        "scope": "project",
+        "report": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\d9efe41a-9cca-499a-9d62-4e71551f838f.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796507824480,
+        "contentHash": "7dfdde040d1b73e0c3e0a9969960c1e830fab1608b7ea145b7cbfc990768322c",
+        "revision": null,
+        "inputFingerprint": "d58bcab684c7050412ac12dc3a63e01a2f401351ec60d6032e1824a7c5433cc8",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "6f690f66-7788-4b85-9cb5-fa409adea86b",
+      "id": "da0cf9a0-4435-4b60-ac3d-c0731c6251cd-2"
+    },
+    "revisions": {
+      "6f690f66-7788-4b85-9cb5-fa409adea86b": [
+        {
+          "scope": "full",
+          "id": "da0cf9a0-4435-4b60-ac3d-c0731c6251cd-0",
+          "image": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\e43f7218-95d4-40ba-9b80-5c9965b76ec6\\frame-00-at-2.5s.png",
+          "time": 2.5,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796507889310,
+          "contentHash": "2509951f122d843df9c3e9fc70e53f78e6ccb9de529b3f692e63bc8ec9df3c0a",
+          "revision": "6f690f66-7788-4b85-9cb5-fa409adea86b",
+          "inputFingerprint": "070dc0621dc081d7f6893fc6b3009c7386909969fd1720eaa55368eba72bbf18",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "da0cf9a0-4435-4b60-ac3d-c0731c6251cd-1",
+          "image": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\e43f7218-95d4-40ba-9b80-5c9965b76ec6\\frame-01-at-19.2s.png",
+          "time": 19.2,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796507889311,
+          "contentHash": "71f995d7cdaf370040994ad3d85808b9c4abacbd196c5aa171bf3c818393385a",
+          "revision": "6f690f66-7788-4b85-9cb5-fa409adea86b",
+          "inputFingerprint": "070dc0621dc081d7f6893fc6b3009c7386909969fd1720eaa55368eba72bbf18",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "da0cf9a0-4435-4b60-ac3d-c0731c6251cd-2",
+          "image": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\e43f7218-95d4-40ba-9b80-5c9965b76ec6\\frame-02-at-23.25s.png",
+          "time": 23.25,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796507889311,
+          "contentHash": "45f1e86682b1d2520aa0781da06dc351ef6e36893b94aae0f7449541d1b5f3c4",
+          "revision": "6f690f66-7788-4b85-9cb5-fa409adea86b",
+          "inputFingerprint": "070dc0621dc081d7f6893fc6b3009c7386909969fd1720eaa55368eba72bbf18",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "0e15f1cf-0c04-4680-8602-ad8d3341edf5-0",
+        "image": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\d994f532-e8c0-405e-850d-950acdbd388a\\frame-00-at-2.5s.png",
+        "time": 2.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796507835120,
+        "contentHash": "9bc0a6e63052eac4f17f917bbdc9210b95eb2319bbf258114032cacb20038fb0",
+        "revision": null,
+        "inputFingerprint": "d58bcab684c7050412ac12dc3a63e01a2f401351ec60d6032e1824a7c5433cc8",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0e15f1cf-0c04-4680-8602-ad8d3341edf5-1",
+        "image": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\d994f532-e8c0-405e-850d-950acdbd388a\\frame-01-at-5s.png",
+        "time": 5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796507835120,
+        "contentHash": "d80332f861a39559b9fad3b91e4a7f1e1603d702ec16a709799013f010b6c2f1",
+        "revision": null,
+        "inputFingerprint": "d58bcab684c7050412ac12dc3a63e01a2f401351ec60d6032e1824a7c5433cc8",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0e15f1cf-0c04-4680-8602-ad8d3341edf5-2",
+        "image": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\d994f532-e8c0-405e-850d-950acdbd388a\\frame-02-at-8.2s.png",
+        "time": 8.2,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796507835121,
+        "contentHash": "8f0d8983af6ca5586e808cde69028e5fe70bb697a03ac66f712a855eb5dece91",
+        "revision": null,
+        "inputFingerprint": "d58bcab684c7050412ac12dc3a63e01a2f401351ec60d6032e1824a7c5433cc8",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0e15f1cf-0c04-4680-8602-ad8d3341edf5-3",
+        "image": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\d994f532-e8c0-405e-850d-950acdbd388a\\frame-03-at-11.8s.png",
+        "time": 11.8,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796507835121,
+        "contentHash": "266445216d66ce0c209de3a408609c1714fb55c3c59a420c1535174861640347",
+        "revision": null,
+        "inputFingerprint": "d58bcab684c7050412ac12dc3a63e01a2f401351ec60d6032e1824a7c5433cc8",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0e15f1cf-0c04-4680-8602-ad8d3341edf5-4",
+        "image": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\d994f532-e8c0-405e-850d-950acdbd388a\\frame-04-at-15.5s.png",
+        "time": 15.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796507835121,
+        "contentHash": "3f95e85162485154dd53c0410819dc897bc973878e09644bd64b4c4f7f25a909",
+        "revision": null,
+        "inputFingerprint": "d58bcab684c7050412ac12dc3a63e01a2f401351ec60d6032e1824a7c5433cc8",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0e15f1cf-0c04-4680-8602-ad8d3341edf5-5",
+        "image": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\d994f532-e8c0-405e-850d-950acdbd388a\\frame-05-at-19.2s.png",
+        "time": 19.2,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796507835121,
+        "contentHash": "d2c029c99d043d1dbba82584ff3225c5ed6925130b90c42acc399308dc9d5954",
+        "revision": null,
+        "inputFingerprint": "d58bcab684c7050412ac12dc3a63e01a2f401351ec60d6032e1824a7c5433cc8",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0e15f1cf-0c04-4680-8602-ad8d3341edf5-6",
+        "image": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\d994f532-e8c0-405e-850d-950acdbd388a\\frame-06-at-22.8s.png",
+        "time": 22.8,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796507835122,
+        "contentHash": "1a1f7b3c3d3dfd69e6878708893f5fc43dca5b20a019b508b0af62e0f4c522eb",
+        "revision": null,
+        "inputFingerprint": "d58bcab684c7050412ac12dc3a63e01a2f401351ec60d6032e1824a7c5433cc8",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0e15f1cf-0c04-4680-8602-ad8d3341edf5-7",
+        "image": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\d994f532-e8c0-405e-850d-950acdbd388a\\frame-07-at-23.25s.png",
+        "time": 23.25,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796507835122,
+        "contentHash": "45f1e86682b1d2520aa0781da06dc351ef6e36893b94aae0f7449541d1b5f3c4",
+        "revision": null,
+        "inputFingerprint": "d58bcab684c7050412ac12dc3a63e01a2f401351ec60d6032e1824a7c5433cc8",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "7f578849-5de1-4218-912f-c2262c8f0d12",
+      "completedAt": 1796507961934,
+      "output": "C:\\Users\\Eren Aygen\\Documents\\GitHub\\cardemir f1\\brag-output\\brag.mp4",
+      "status": "completed",
+      "revision": "6f690f66-7788-4b85-9cb5-fa409adea86b"
+    },
+    "retainedRevisions": [
+      "6f690f66-7788-4b85-9cb5-fa409adea86b"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

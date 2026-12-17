@@ -1,0 +1,35 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #tr-page { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; font-family: var(--body); color: var(--txt); }
+    #tr-title { position: absolute; left: 44px; top: 150px; font-size: 54px; font-weight: 900; letter-spacing: -.01em; }
+    #tr-title b { color: var(--mint); }
+    #tr-grid { position: absolute; left: 44px; right: 44px; top: 260px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .tr-card { padding: 26px 24px 28px; gap: 14px; }
+    .tr-card .bhead { font-size: 12px; }
+    .tr-card .bname { font-size: 34px; font-weight: 900; line-height: 1.1; }
+    .tr-card .bmeta { font-size: 22px; }
+    .tr-card .num { color: var(--txt); font-weight: 700; }
+  </style>
+  <div id="root" data-composition-id="trio" data-width="1920" data-height="1080">
+    <div id="tr-page">
+      <div id="tr-title">Same season. <b>Three champions.</b></div>
+      <div id="tr-grid">
+        <div class="battle decided tr-card" id="tr-c1"><div class="bhead"><span>Drivers' Championship</span><span class="tag champ">Champion</span></div> <div class="bname">Andrea Kimi Antonelli</div> <div class="bmeta"><span class="num">427</span> pts</div></div>
+        <div class="battle decided tr-card" id="tr-c2"><div class="bhead"><span>Position Gaining Championship</span><span class="tag champ">Champion</span></div> <div class="bname">Liam Lawson</div> <div class="bmeta"><span class="num">192.39</span> pts</div></div>
+        <div class="battle decided tr-card" id="tr-c3"><div class="bhead"><span>Reverse Championship</span><span class="tag champ">Champion</span></div> <div class="bname">Sergio Pérez</div> <div class="bmeta"><span class="num">323</span> pts</div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#tr-page", { scale: 1.5, transformOrigin: "0 0" }, 0);
+    tl.fromTo("#tr-title", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "expo.out" }, 0.05);
+    // beat-grid: cards at 16.93 / 17.47 / 18.02 (scene 0.55 / 1.09 / 1.64)
+    [0.55, 1.09, 1.64].forEach((b, i) => {
+      tl.fromTo("#tr-c" + (i + 1), { opacity: 0, y: 40, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "expo.out" }, b - 0.04);
+    });
+    tl.to("#tr-page", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, 3.07);
+    window.__timelines["trio"] = tl;
+  </script>
+</template>
