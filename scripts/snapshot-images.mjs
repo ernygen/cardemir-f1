@@ -45,9 +45,11 @@ for (const d of drivers.values()) {
   const src = title && await wikiPageThumb(title);
   if (src) out.drivers[d.driverId] = src; else missing.push(d.driverId);
 }
+// Ergast links that land on a disambiguation page
+const TEAM_ARTICLE = { toyota: "https://en.wikipedia.org/wiki/Toyota_in_Formula_One" };
 for (const [id, url] of teams) {
   if (hasTeam(id)) continue;
-  const src = await wikiLogoThumb(url);
+  const src = await wikiLogoThumb(TEAM_ARTICLE[id] || url);
   if (src) out.teams[id] = src; else missing.push(id);
 }
 

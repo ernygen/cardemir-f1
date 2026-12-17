@@ -214,7 +214,7 @@ export function wikiLogoThumb(articleUrl) {
       for (const k of Object.keys(q.pages)) {
         const imgs = (q.pages[k].images || [])
           .map((im) => im.title)
-          .filter((t) => /logo/i.test(t) && !/commons-logo/i.test(t) && /\.(svg|png|jpg|jpeg|gif)$/i.test(t));
+          .filter((t) => /logo/i.test(t) && !/commons-logo|^File:Wiki/i.test(t) && /\.(svg|png|jpg|jpeg|gif)$/i.test(t));
         if (imgs.length) {
           const ii = await wikiApi({ prop: "imageinfo", iiprop: "url", iiurlwidth: 300, titles: imgs[0] });
           if (ii) {
