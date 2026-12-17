@@ -1,9 +1,9 @@
 // Find driver photos and team logos once, for every season saved in data/, and write data/images.js.
-// Drivers: only those with no 2026 cutout and no real F1 headshot get a Wikipedia portrait.
+// Drivers: those with no real F1 headshot get a Wikipedia portrait (2024-26 cutouts are only used in their own year).
 // Teams: only those without an F1 CDN logo (TEAM_META) get a Wikipedia logo.
 // Usage: node scripts/snapshot-images.mjs   (after scripts/snapshot-seasons.mjs)
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { driverPhoto, f1Headshot, hasTeam, wikiPageThumb, wikiLogoThumb, wikiTitle } from "../assets.js";
+import { f1Headshot, hasTeam, wikiPageThumb, wikiLogoThumb, wikiTitle } from "../assets.js";
 
 // Wikipedia rate-limits fast or anonymous scripts: own User-Agent, one request a second, back off on 429
 const nodeFetch = globalThis.fetch;
@@ -40,7 +40,7 @@ const hasHeadshot = async (d) => {
 const out = { drivers: {}, teams: {} };
 let missing = [];
 for (const d of drivers.values()) {
-  if (driverPhoto(d.code) || driverPhoto(d.driverId) || await hasHeadshot(d)) continue;
+  if (await hasHeadshot(d)) continue;
   const title = wikiTitle(d.url);
   const src = title && await wikiPageThumb(title);
   if (src) out.drivers[d.driverId] = src; else missing.push(d.driverId);

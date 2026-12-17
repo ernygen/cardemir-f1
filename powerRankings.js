@@ -1,6 +1,6 @@
 // Aramco Power Rankings (2026)
 // Scale: Linearly distributed from 25 to 1 among all entered drivers
-import POWER_DATA from "./powerData.js?v=11";
+import POWER_DATA from "./powerData.js?v=12";
 
 export function calculatePowerPoints(count) {
   if (!count || count <= 0) return [];
