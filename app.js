@@ -151,9 +151,8 @@ const logoSrc = (season, id) => teamLogoYear(season, id) || IMAGES.teams[id] || 
 const teamImgFor = (d, id, name, cls, kind) => {
   const art = d.teamWiki && d.teamWiki[id];
   if (kind === "car") {
-    const car = teamCarPhotoYear(d.season, id);
-    // no F1 car before 2019: Wikipedia article image (never a wrong-year F1 car)
-    return car ? imgTag(car, name, cls) : Number(d.season) < 2019 ? wikiImg(art, cls, name) : "";
+    // F1 has year-correct cars from 2019 on; before that, none (Wikipedia's article image is usually a logo, not the car)
+    return imgTag(teamCarPhotoYear(d.season, id), name, cls);
   }
   const logo = logoSrc(d.season, id);
   return logo ? imgTag(logo, name, cls) : wikiLogoImg(art, cls, name);
