@@ -146,3 +146,38 @@ test("buildSeason stores qualifying positions on GP events", () => {
   });
   assert.equal(d.events[0].qualiPos.get("b"), 1);
 });
+
+// --- chart + profile ---
+import { pointsSeries, chartSvg } from "../chart.js";
+import { driverProfile } from "../profile.js";
+
+test("chart: cumulative series, top N by final total", () => {
+  const s = pointsSeries(mkSeason("2001", [race(), race()]), { top: 2 });
+  assert.equal(s.length, 2);
+  assert.deepEqual(s[0], { id: "a", code: "A", teamId: "t_a", points: [25, 50] });
+  assert.equal(s[1].id, "b");
+  const svg = chartSvg(s, ["R1", "R2"], () => "#fff");
+  assert.equal((svg.match(/<polyline /g) || []).length, 2);
+  assert.match(svg, /data-id="a"/);
+});
+
+test("profile: h2h only counts events where both drove for the same team", () => {
+  // x and y are teammates in R1; in R2 x moved to team z's car
+  const d = mkSeason("2001", [
+    [row("x", 2, 1, 25, "t1"), row("y", 1, 2, 18, "t1"), row("z", 3, 3, 15, "t2")],
+    [row("z", 1, 1, 25, "t2"), row("x", 2, 2, 18, "t2"), row("y", 3, 3, 15, "t1")],
+  ]);
+  d.events[0].qualiPos = new Map([["y", 1], ["x", 2], ["z", 3]]);
+  d.events[1].qualiPos = new Map([["z", 1], ["x", 2], ["y", 3]]);
+  const p = driverProfile(d, "x");
+  const vsY = p.h2h.find((h) => h.mate.id === "y");
+  const vsZ = p.h2h.find((h) => h.mate.id === "z");
+  assert.deepEqual([vsY.races, vsY.race, vsY.quali], [1, [1, 0], [0, 1]]);
+  assert.deepEqual([vsZ.races, vsZ.race, vsZ.quali], [1, [0, 1], [0, 1]]);
+  assert.equal(p.races.length, 2);
+  assert.equal(p.ranks.real, 1);
+});
+
+test("profile: power rank null without rankings", () => {
+  assert.equal(driverProfile(mkSeason("2001", [race()]), "a").ranks.power, null);
+});

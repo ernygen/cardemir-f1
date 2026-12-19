@@ -148,3 +148,21 @@ footer { text-align:center; color:var(--mut); font-size:13px; padding:20px; bord
 @media (max-width:600px){ .trackgrid{grid-template-columns:1fr;} header{padding:12px 16px;} nav#tabs{position:static; padding:0 16px;} main{padding:16px 16px 40px;} .controls{flex-direction:column;} .dphoto{width:40px;height:50px;} .carphoto{display:none;} }
 .powerLink { font-size:14px; font-weight:700; margin-left:4px; }
 .note { font-size:13px; margin:-4px 0 10px; }
+.dlink { all:unset; cursor:pointer; }
+.dlink:hover, .dlink:focus-visible { color:var(--mint); text-decoration:underline; }
+.phead { display:flex; align-items:center; gap:16px; border-left:4px solid var(--mint); padding-left:14px; margin-bottom:16px; }
+.phead h2 { margin:0; }
+.phead .cardphoto { margin:0; width:90px; height:110px; }
+.pclose { margin-left:auto; background:var(--card2); color:inherit; border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer; font:inherit; }
+.rkgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; }
+.rkbox { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:10px 12px; display:flex; flex-direction:column; gap:4px; font-size:12px; }
+.rkbox b { font-size:22px; }
+.card.h2h { border-top-color:var(--mint); }
+.chart { width:100%; height:auto; display:block; }
+.cgrid { stroke:var(--line); }
+.caxis { fill:var(--mut); font-size:11px; }
+.cline { fill:none; stroke-width:2; transition:opacity .15s; }
+.chartcard.dim .cline:not(.hl) { opacity:.15; }
+.clegends { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.clegend { background:none; color:inherit; border:1px solid var(--line); border-left:4px solid var(--c); border-radius:6px; padding:3px 8px; font:inherit; font-size:12px; cursor:pointer; }
+.chartcard.dim .clegend:not(.hl) { opacity:.4; }
