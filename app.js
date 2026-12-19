@@ -1,6 +1,7 @@
 import { DEFAULT_SEASON, MIN_SEASON, MAX_SEASON } from "./config.js?v=12";
 import * as api from "./providers/f1ApiProvider.js?v=12";
 import { IMAGES } from "./data/images.js?v=12";
+import { parseHash, formatHash } from "./urlState.js?v=12";
 import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=12";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=12";
 
@@ -19,7 +20,7 @@ const PG_MODES = [
 ];
 const ROUND_TABS = new Set(["qr", "pg", "ters", "power"]);
 const cache = new Map();
-let S = { season: DEFAULT_SEASON, tab: "drivers", round: "", pgmode: "pg", powerSort: "pts", q: "", data: null, loading: false };
+let S = { season: DEFAULT_SEASON, tab: "drivers", round: "", pgmode: "pg", driver: "", scoring: "official", powerSort: "pts", q: "", data: null, loading: false };
 let PR_SELECTED_ROUND = null;
 let PR_EDITOR_OPEN = true;
 // Power editor shows only in the owner's browser: open the site once with #admin (#noadmin turns it off).
@@ -46,7 +47,31 @@ async function loadSeason(season) {
   return data;
 }
 
+// URL hash <-> view state (shareable links). Season/tab/driver changes add a history entry, the rest replace it.
+const RANGE = { min: Number(MIN_SEASON), max: Number(MAX_SEASON) };
+function readHash() {
+  const h = parseHash(location.hash, RANGE);
+  Object.assign(S, { season: h.season, tab: h.tab, pgmode: h.mode, round: h.round, driver: h.driver, scoring: h.scoring });
+}
+const viewHash = () => formatHash({
+  season: S.season, tab: S.tab, driver: S.driver, scoring: S.scoring,
+  mode: S.tab === "pg" ? S.pgmode : "", round: ROUND_TABS.has(S.tab) ? S.round : "", // only where the tab uses them
+});
+function syncHash() {
+  const h = viewHash();
+  if (h === location.hash) return;
+  const cur = parseHash(location.hash, RANGE);
+  const push = cur.season !== S.season || cur.tab !== S.tab || cur.driver !== S.driver;
+  history[push ? "pushState" : "replaceState"](null, "", h || location.pathname + location.search);
+}
+function syncControls() {
+  $("season").value = S.season;
+  [...$("tabs").children].forEach((x) => x.classList.toggle("active", x.dataset.t === S.tab));
+  $("pgMode").value = S.pgmode;
+}
+
 async function boot() {
+  readHash();
   // season list
   const years = [];
   for (let y = Number(MAX_SEASON); y >= Number(MIN_SEASON); y--) years.push(String(y));
@@ -78,6 +103,13 @@ async function boot() {
     pSort.innerHTML = POWER_SORTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
     pSort.onchange = () => { S.powerSort = pSort.value; render(); };
   }
+  syncControls();
+  window.addEventListener("popstate", () => {
+    const loaded = S.data && S.data.season;
+    readHash();
+    syncControls();
+    if (loaded !== S.season) refresh(); else render();
+  });
   await refresh();
 }
 
@@ -243,6 +275,7 @@ function lastRoundTeams(last) {
 }
 
 function render() {
+  if (S.data && S.round && !api.getRound(S.data, S.round)) S.round = ""; // link to a round this season lacks
   fillRounds();
   const d = S.data;
   if (!d) return;
@@ -553,6 +586,7 @@ function render() {
     });
   }
   hydrateWiki($("content"));
+  syncHash();
   const tg = document.querySelector("#content .trackgrid");
   if (tg) tg.onclick = (e) => {
     const c = e.target.closest(".tcard");
