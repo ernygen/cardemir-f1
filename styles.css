@@ -166,3 +166,4 @@ footer { text-align:center; color:var(--mut); font-size:13px; padding:20px; bord
 .clegends { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
 .clegend { background:none; color:inherit; border:1px solid var(--line); border-left:4px solid var(--c); border-radius:6px; padding:3px 8px; font:inherit; font-size:12px; cursor:pointer; }
 .chartcard.dim .clegend:not(.hl) { opacity:.4; }
+.rec .recv { margin-left:auto; color:var(--mint); font-size:26px; }

@@ -1,7 +1,7 @@
 // View state <-> URL hash, so any view can be shared as a link: #s=2008&t=pg&m=pgc&r=18&d=hamilton&sc=s2003
 import { DEFAULT_SEASON } from "./config.js?v=12";
 
-export const TAB_KEYS = ["tracks", "drivers", "teams", "qr", "pg", "ters", "power", "history"];
+export const TAB_KEYS = ["tracks", "drivers", "teams", "qr", "pg", "ters", "power", "history", "records"];
 export const PG_MODE_KEYS = ["pg", "pgnn", "pgc", "pgns"];
 export const SCORING_KEYS = ["official", "s2010", "s2003", "s1991", "nosprint", "quali"];
 

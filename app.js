@@ -14,7 +14,7 @@ const TABS = [
   ["tracks", "Tracks"], ["drivers", "Drivers' Championship"], ["teams", "Constructors' Championship"],
   ["qr", "Grid / Race"], ["pg", "Position Gain"], ["ters", "Reverse Championship"],
   ["power", "Power Rankings"],
-  ["history", "History"],
+  ["history", "History"], ["records", "Records"],
 ];
 const PG_MODES = [
   ["pg", "Position Gain (with negatives)"],
@@ -148,6 +148,8 @@ function fillRounds() {
   const sel = $("roundFilter");
   const pgm = $("pgMode");
   pgm.style.display = S.tab === "pg" ? "" : "none";
+  document.querySelector(".seasonbox").style.visibility = S.tab === "records" ? "hidden" : "";
+  $("search").style.display = S.tab === "records" ? "none" : "";
   $("scoring").style.display = !S.driver && (S.tab === "drivers" || S.tab === "teams") ? "" : "none";
   const pSort = $("powerSort");
   if (pSort) {
@@ -223,6 +225,19 @@ function whoWouldWin() {
     .map((y) => `<tr><td><a href="${formatHash({ season: y.season, tab: "history" })}">${y.season}</a></td>${cols.map(([k]) => cell(y.champions[k])).join("")}${pgcRank(y)}</tr>`);
   return `<h3 class="sech">Who would be champion — ${Object.keys(SUMMARY.seasons).length} seasons</h3>
     <p class="mut note">Last column: where the real champion finished in PGC.</p>` + table(["Year", ...cols.map(([, l]) => l), "Champion in PGC"], rows);
+}
+
+// Records tab: all-time bests over the saved seasons (data/summary.js)
+function recordsHtml() {
+  return `<div class="cards">${SUMMARY.records.map((r) => {
+    // shortcut: photo only from 2026 cutouts / saved Wikipedia portraits (records carry no name parts for F1 headshots)
+    const src = driverPhoto(r.holder.id) || IMAGES.drivers[r.holder.id];
+    const yrs = String(r.season).split(", ").map((y) => `<a href="${formatHash({ season: y, tab: r.race ? "pg" : "drivers" })}">${y}</a>`).join(", ");
+    const others = r.others?.length ? `<div class="cm">Also: ${r.others.map(esc).join(", ")}</div>` : "";
+    return `<div class="card rec"><div class="ct">${esc(r.label)}</div>
+      <div class="cb">${src ? imgTag(src, r.holder.name, "dphoto") : ""}<span>${esc(r.holder.name)}</span><b class="num recv">${r.value}</b></div>
+      <div class="cm">${yrs}${r.race ? " · " + esc(r.race) : ""}</div>${others}</div>`;
+  }).join("")}</div>`;
 }
 
 // Driver name that opens their profile
@@ -360,7 +375,10 @@ function render() {
   const R = S.round ? api.getRound(d, S.round) : null;
   let html = "", stat = "";
 
-  if (S.driver) {
+  if (S.tab === "records") {
+    html = recordsHtml();
+    stat = `All-time records • ${Object.keys(SUMMARY.seasons).length} saved seasons`;
+  } else if (S.driver) {
     html = profileHtml(d, S.driver);
     stat = "Driver profile";
   } else if (S.tab === "tracks") {
