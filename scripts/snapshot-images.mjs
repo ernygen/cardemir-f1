@@ -3,14 +3,15 @@
 // Teams: only those without an F1 CDN logo (TEAM_META) get a Wikipedia logo.
 // Usage: node scripts/snapshot-images.mjs   (after scripts/snapshot-seasons.mjs)
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { f1Headshot, hasTeam, wikiPageThumb, wikiLogoThumb, wikiTitle } from "../assets.js";
+import { f1Headshot, hasTeam, wikiLogoThumb, wikiTitle } from "../assets.js";
 
 // Wikipedia rate-limits fast or anonymous scripts: own User-Agent, one request a second, back off on 429
 const nodeFetch = globalThis.fetch;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.fetch = async (url, opts = {}) => {
+  const wiki = String(url).includes("wikipedia.org");
   for (let tries = 1; ; tries++) {
-    await sleep(1000);
+    if (wiki) await sleep(1000);
     const res = await nodeFetch(url, { ...opts, headers: { ...opts.headers, "User-Agent": "f1-season-snapshot/1.0" } });
     if (res.status !== 429 || tries >= 6) return res;
     console.log(`429, waiting ${30 * tries}s`);
@@ -39,11 +40,26 @@ const hasHeadshot = async (d) => {
 
 const out = { drivers: {}, teams: {} };
 let missing = [];
+// Portraits: 50 titles per request (Wikipedia's limit), mapped back through its normalize/redirect lists
+const want = new Map(); // title -> driverId
 for (const d of drivers.values()) {
   if (await hasHeadshot(d)) continue;
   const title = wikiTitle(d.url);
-  const src = title && await wikiPageThumb(title);
-  if (src) out.drivers[d.driverId] = src; else missing.push(d.driverId);
+  if (title) want.set(title, d.driverId); else missing.push(d.driverId);
+}
+const titles = [...want.keys()];
+for (let i = 0; i < titles.length; i += 50) {
+  const batch = titles.slice(i, i + 50);
+  const q = new URLSearchParams({ action: "query", format: "json", redirects: 1, prop: "pageimages", pithumbsize: 400, titles: batch.join("|") });
+  const json = await (await fetch(`https://en.wikipedia.org/w/api.php?${q}`)).json();
+  const hop = new Map([...(json.query.normalized || []), ...(json.query.redirects || [])].map((x) => [x.from, x.to]));
+  const thumbByTitle = new Map(Object.values(json.query.pages).map((p) => [p.title, p.thumbnail?.source]));
+  for (const t of batch) {
+    let cur = t;
+    for (let n = 0; n < 4 && hop.has(cur); n++) cur = hop.get(cur);
+    const src = thumbByTitle.get(cur);
+    if (src) out.drivers[want.get(t)] = src; else missing.push(want.get(t));
+  }
 }
 // Ergast links that land on a disambiguation page
 const TEAM_ARTICLE = { toyota: "https://en.wikipedia.org/wiki/Toyota_in_Formula_One" };
