@@ -86,6 +86,7 @@ async function boot() {
     const b = e.target.closest("button");
     if (!b) return;
     S.tab = b.dataset.t;
+    S.driver = "";
     [...$("tabs").children].forEach((x) => x.classList.toggle("active", x === b));
     render();
   };
@@ -389,8 +390,11 @@ function lastRoundTeams(last) {
 }
 
 function render() {
-  if (S.data && S.round && !api.getRound(S.data, S.round)) S.round = ""; // link to a round this season lacks
-  if (S.data && S.driver && !S.data.events.some((ev) => ev.drivers.some((x) => x.id === S.driver))) S.driver = ""; // not in this season
+  const badRound = S.data && S.round && !api.getRound(S.data, S.round); // link to a round this season lacks
+  const badDriver = S.data && S.driver && !S.data.events.some((ev) => ev.drivers.some((x) => x.id === S.driver)); // not in this season
+  if (badRound) S.round = "";
+  if (badDriver) S.driver = "";
+  if (badRound || badDriver) history.replaceState(null, "", viewHash() || location.pathname + location.search); // fix the entry in place so Back isn't trapped
   fillRounds();
   const d = S.data;
   if (!d) return;
@@ -446,7 +450,7 @@ function render() {
       let left;
       if (isD) {
         const top = [...last.drivers].filter((x) => x.classified).sort((a, b) => a.finish - b.finish).slice(0, 10);
-        left = table(["Finish", "Driver", "Pts"], top.map((x) =>
+        left = table([S.scoring === "quali" ? "Quali" : "Finish", "Driver", "Pts"], top.map((x) =>
           `<tr><td class="pos ${medalClass(x.finish)}">P${x.finish}</td><td>${drvResult(x)}</td><td class="pts">${fmtPts(x.realPoints)}</td></tr>`));
       } else {
         left = table(["Team", "Pts"], lastRoundTeams(last).map((t, i) =>
@@ -723,7 +727,7 @@ function render() {
     const r = api.getRound(S.data, c.dataset.round);
     if (!r) return; // no detail for unrun races yet
     S.round = c.dataset.round;
-    S.tab = "qr";
+    S.tab = "qr"; S.driver = "";
     [...$("tabs").children].forEach((x) => x.classList.toggle("active", x.dataset.t === "qr"));
     render();
   };

@@ -20,9 +20,10 @@ export function rescore(data, scoring) {
       if (scoring === "nosprint") return d;
       if (scoring === "quali") {
         const q = ev.qualiPos?.get(d.id) ?? null;
-        return { ...d, realPoints: at(SCALES.s2010, q), finish: q }; // finish = quali pos, so "wins" count poles
+        return { ...d, realPoints: at(SCALES.s2010, q), finish: q, classified: q !== null }; // finish = quali pos, so "wins" count poles
       }
-      return { ...d, realPoints: d.classified ? at(SCALES[scoring], d.finish) : 0 };
+      // a driver who retired late but scored was still classified at that position
+      return { ...d, realPoints: d.classified || d.realPoints > 0 ? at(SCALES[scoring], d.finish) : 0 };
     }),
   }));
   return { ...data, events, sprints: [], official: null };

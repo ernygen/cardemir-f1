@@ -199,3 +199,19 @@ test("nextRace: first future race", () => {
 test("nextRace: finished season → null", () => {
   assert.equal(nextRace(sched, new Date("2027-12-01T00:00:00Z")), null);
 });
+
+// --- review fixes ---
+test("scoring: historic scale keeps a retired-but-classified scorer", () => {
+  const d = mkSeason("2008", [race()]);
+  const c = d.events[0].drivers.find((x) => x.id === "c");
+  c.classified = false; c.status = "Engine"; // retired near the end, still classified P3 with points
+  assert.equal(pts(rescore(d, "s1991")).c, 4);
+});
+
+test("scoring: quali — driver without a qualifying entry is not 'classified'", () => {
+  const d = mkSeason("2023", [race()]);
+  d.events[0].qualiPos = new Map([["a", 1], ["b", 2]]);
+  const c = rescore(d, "quali").events[0].drivers.find((x) => x.id === "c");
+  assert.equal(c.classified, false);
+  assert.equal(c.finish, null);
+});
