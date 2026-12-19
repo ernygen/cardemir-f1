@@ -22,6 +22,7 @@ One **Position Gain** tab hosts PG / PGNN / PGC / PGNS via the championship sele
 
 - Data: [Jolpica F1 API](https://api.jolpi.ca/ergast/f1/) (live calendar + results, incl. sprints)
 - Finished seasons are saved in `data/<year>.json` (2000–2026 now), so the site does not call the API for them. Save more with `node scripts/snapshot-seasons.mjs 1990 1999`. Only save a season once it has ended: a saved season never updates.
+- Cross-season views (History champions, careers, Records) read `data/summary.js`, built by `node scripts/build-summary.mjs`: rerun it after saving seasons.
 - Images & fonts: © Formula One (`media.formula1.com`, hotlink): year-correct team logos/cars 2019–2026, driver cutouts 2024–2026, headshots ~2014+
 - Older seasons: Wikipedia portraits and team logos, found once by `node scripts/snapshot-images.mjs` and saved in `data/images.js` (rerun after saving new seasons); before 2019 no car images
 - Team colours: OpenF1 `team_colour`
