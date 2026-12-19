@@ -92,3 +92,57 @@ test("records: tied title counts list the others", () => {
   assert.equal(pgc.holder.id, "a");
   assert.deepEqual(pgc.others, ["b"]);
 });
+
+// --- alternative scoring ---
+import { rescore, SCALES } from "../scoring.js";
+import { computeTable, buildSeason } from "../providers/f1ApiProvider.js";
+
+const withSprint = () => {
+  const d = mkSeason("2023", [race()]);
+  const sp = computeRound(1, "R1 Sprint", "", [row("c", 1, 1, 8), row("a", 2, 2, 7)], true);
+  sp.key = "1S"; sp.sprint = true; sp.seq = 1;
+  d.events = [sp, ...d.events]; d.sprints = [sp];
+  d.official = { drivers: new Map([["c", { pos: 1, points: 99, wins: 0 }]]), teams: null };
+  return d;
+};
+const pts = (d) => Object.fromEntries(computeTable(d, { metric: "real" }).map((x) => [x.id, x.value]));
+
+test("scoring: official is identity", () => {
+  const d = withSprint();
+  assert.equal(rescore(d, "official"), d);
+});
+
+test("scoring: s2003 scale on GP finish, sprints dropped, official override gone", () => {
+  assert.deepEqual(SCALES.s2003, [10, 8, 6, 5, 4, 3, 2, 1]);
+  assert.deepEqual(pts(rescore(withSprint(), "s2003")), { a: 10, b: 8, c: 6 });
+});
+
+test("scoring: nosprint keeps official GP points", () => {
+  assert.deepEqual(pts(rescore(withSprint(), "nosprint")), { a: 25, b: 18, c: 15 });
+});
+
+test("scoring: quali uses qualiPos, wins are poles", () => {
+  const d = withSprint();
+  d.events.find((e) => !e.sprint).qualiPos = new Map([["b", 1], ["a", 2], ["c", 3]]);
+  const t = computeTable(rescore(d, "quali"), { metric: "real" });
+  assert.equal(t[0].id, "b");
+  assert.equal(t[0].value, 25);
+  assert.equal(t[0].wins, 1);
+});
+
+test("scoring: quali with no qualiPos → all zero, no NaN", () => {
+  const t = computeTable(rescore(withSprint(), "quali"), { metric: "real" });
+  assert.ok(t.every((x) => x.value === 0));
+});
+
+test("buildSeason stores qualifying positions on GP events", () => {
+  const drv = (id) => ({ driverId: id, code: id.toUpperCase(), givenName: id, familyName: id });
+  const res = (id, grid, pos) => ({ round: 1, row: { grid: String(grid), position: String(pos), status: "Finished", points: "0", Driver: drv(id), Constructor: { constructorId: "t", name: "T" } } });
+  const d = buildSeason("2023", {
+    schedJson: { MRData: { RaceTable: { Races: [{ round: "1", raceName: "X GP", date: "2023-01-01", Circuit: { circuitName: "c", circuitId: "c" } }] } } },
+    resRows: [res("a", 2, 1), res("b", 1, 2)], sprintRows: [],
+    qualiRows: [{ round: 1, row: { position: "1", Driver: drv("b") } }, { round: 1, row: { position: "2", Driver: drv("a") } }],
+    driverStd: null, teamStd: null,
+  });
+  assert.equal(d.events[0].qualiPos.get("b"), 1);
+});

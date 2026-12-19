@@ -195,6 +195,7 @@ export function buildSeason(year, { schedJson, resRows, sprintRows, qualiRows, d
       const qRows = qualiByRound.get(round) || [];
       const ev = computeRound(round, s.name || `Round ${round}`, s.date || "", rows, false, qRows);
       ev.key = String(round); ev.sprint = false; ev.seq = round * 2;
+      ev.qualiPos = new Map(qRows.filter((q) => num(q.position) !== null).map((q) => [q.Driver.driverId, num(q.position)]));
       return ev;
     });
   const sprints = [...group(sprintRows).entries()]

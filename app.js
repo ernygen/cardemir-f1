@@ -3,6 +3,7 @@ import * as api from "./providers/f1ApiProvider.js?v=12";
 import { IMAGES } from "./data/images.js?v=12";
 import { parseHash, formatHash } from "./urlState.js?v=12";
 import { SUMMARY } from "./data/summary.js?v=12";
+import { rescore, SCORING_LABELS } from "./scoring.js?v=12";
 import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=12";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=12";
 
@@ -55,7 +56,7 @@ function readHash() {
   Object.assign(S, { season: h.season, tab: h.tab, pgmode: h.mode, round: h.round, driver: h.driver, scoring: h.scoring });
 }
 const viewHash = () => formatHash({
-  season: S.season, tab: S.tab, driver: S.driver, scoring: S.scoring,
+  season: S.season, tab: S.tab, driver: S.driver, scoring: S.tab === "drivers" || S.tab === "teams" ? S.scoring : "",
   mode: S.tab === "pg" ? S.pgmode : "", round: ROUND_TABS.has(S.tab) ? S.round : "", // only where the tab uses them
 });
 function syncHash() {
@@ -69,6 +70,7 @@ function syncControls() {
   $("season").value = S.season;
   [...$("tabs").children].forEach((x) => x.classList.toggle("active", x.dataset.t === S.tab));
   $("pgMode").value = S.pgmode;
+  $("scoring").value = S.scoring;
 }
 
 async function boot() {
@@ -94,6 +96,8 @@ async function boot() {
   };
   $("pgMode").innerHTML = PG_MODES.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
   $("pgMode").onchange = () => { S.pgmode = $("pgMode").value; render(); };
+  $("scoring").innerHTML = SCORING_LABELS.map(([k, l]) => `<option value="${k}">Scoring: ${l}</option>`).join("");
+  $("scoring").onchange = () => { S.scoring = $("scoring").value; render(); };
   const POWER_SORTS = [
     ["pts", "Sort: Total points (25-1)"],
     ["avg", "Sort: Average score"],
@@ -134,6 +138,7 @@ function fillRounds() {
   const sel = $("roundFilter");
   const pgm = $("pgMode");
   pgm.style.display = S.tab === "pg" ? "" : "none";
+  $("scoring").style.display = S.tab === "drivers" || S.tab === "teams" ? "" : "none";
   const pSort = $("powerSort");
   if (pSort) {
     pSort.style.display = (S.tab === "power" && !S.round) ? "" : "none";
@@ -327,12 +332,13 @@ function render() {
   } else if (S.tab === "drivers" || S.tab === "teams") {
     const isD = S.tab === "drivers";
     const opts = { who: isD ? "drivers" : "teams", metric: "real" };
-    if (d.events.length >= 2) {
-      const all = api.tableWithChanges(d, opts);
+    const sd = rescore(d, S.scoring); // alternative scoring re-scores events; "official" returns d itself
+    if (sd.events.length >= 2) {
+      const all = api.tableWithChanges(sd, opts);
       const rows = all.filter((x) => matchQ(x.name, x.code || ""));
-      const last = d.events[d.events.length - 1];
-      // Drivers: who can still finish where (only while the season is running)
-      const ptsLeft = isD ? api.pointsLeft(d) : 0;
+      const last = sd.events[sd.events.length - 1];
+      // Drivers: who can still finish where (only while the season is running, official scoring)
+      const ptsLeft = isD && sd === d ? api.pointsLeft(d) : 0;
       const reach = api.finishRange(all, ptsLeft);
       const gap = new Map(all.map((x, i) => [x.id, !i ? "—" : all[i - 1].value === x.value ? "0" : "−" + fmtPts(all[i - 1].value - x.value)]));
       const p2 = all.filter((x) => reach.get(x.id).best <= 2 && reach.get(x.id).worst >= 2);
@@ -363,10 +369,12 @@ function render() {
           const car = teamImgFor(d, x.id, x.name, "carphoto", "car");
           return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${logo}${car}<span>${bar}${esc(x.name)}</span></span></td><td>${x.wins}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
         }));
-      html = (ptsLeft > 0 ? battlesHtml(all, reach, ptsLeft) : "") + splitView(last, left, right);
+      const noQuali = S.scoring === "quali" && all.every((x) => !x.value);
+      html = noQuali ? `<div class="card"><div class="cm">No qualifying data for this season.</div></div>`
+        : (ptsLeft > 0 ? battlesHtml(all, reach, ptsLeft) : "") + splitView(last, left, right);
       stat = `${rows.length} ${isD ? "drivers" : "teams"} • arrows vs previous event`;
     } else {
-      const rows = api.computeTable(d, opts).filter((x) => matchQ(x.name, x.code || ""));
+      const rows = api.computeTable(sd, opts).filter((x) => matchQ(x.name, x.code || ""));
       const hasSw2 = rows.some((x) => x.swins);
       html = table(isD ? ["#", "Driver", "Team", "Wins"].concat(hasSw2 ? ["SW"] : []).concat(["Pts"]) : ["#", "Team", "Wins", "Pts"],
         rows.map((x, i) => {
