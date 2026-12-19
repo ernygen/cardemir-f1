@@ -2,6 +2,7 @@ import { DEFAULT_SEASON, MIN_SEASON, MAX_SEASON } from "./config.js?v=12";
 import * as api from "./providers/f1ApiProvider.js?v=12";
 import { IMAGES } from "./data/images.js?v=12";
 import { parseHash, formatHash } from "./urlState.js?v=12";
+import { SUMMARY } from "./data/summary.js?v=12";
 import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=12";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=12";
 
@@ -189,6 +190,25 @@ const teamImgFor = (d, id, name, cls, kind) => {
   const logo = logoSrc(d.season, id);
   return logo ? imgTag(logo, name, cls) : wikiLogoImg(art, cls, name);
 };
+
+// History: champion of every saved season under each system (data/summary.js), plus where the real champion placed in PGC
+function whoWouldWin() {
+  const cols = [["real", "Real"], ["pgc", "PGC"], ["pgns", "PGNS"], ["ters", "Reverse"], ["pg", "PG"]];
+  const cell = (c) => {
+    if (!c) return `<td class="mut">—</td>`;
+    const names = [c.name, ...c.others].map(esc).join(" / ");
+    return `<td><b>${esc(c.code)}</b> <span class="mut">${names}</span></td>`;
+  };
+  const pgcRank = (y) => {
+    const r = y.drivers.find((d) => d.id === y.champions.real?.id)?.ranks.pgc;
+    return `<td class="num">${r ? "P" + r : "—"}</td>`;
+  };
+  const rows = Object.values(SUMMARY.seasons).sort((a, b) => b.season - a.season)
+    .filter((y) => matchQ(y.season, ...cols.flatMap(([k]) => [y.champions[k]?.name, y.champions[k]?.code])))
+    .map((y) => `<tr><td><a href="${formatHash({ season: y.season, tab: "history" })}">${y.season}</a></td>${cols.map(([k]) => cell(y.champions[k])).join("")}${pgcRank(y)}</tr>`);
+  return `<h3 class="sech">Who would be champion — ${Object.keys(SUMMARY.seasons).length} seasons</h3>
+    <p class="mut note">Last column: where the real champion finished in PGC.</p>` + table(["Year", ...cols.map(([, l]) => l), "Champion in PGC"], rows);
+}
 
 // Result rows: team logo (logoSrc), else 2026 photo, else F1 headshot, else Wikipedia portrait, else code (+ name)
 function drvResult(x) {
@@ -564,7 +584,8 @@ function render() {
     </div>
     <h3 class="sech">Winners — who won where</h3>` + table(["Driver", "Team", "Wins", "Races won"],
       c.winners.filter((w) => matchQ(w.name, w.code, w.team)).map((w) =>
-        `<tr><td><b>${esc(w.code)}</b> ${esc(w.name)}</td><td>${esc(w.team)}</td><td class="pts">${w.wins}</td><td>${w.races.map((r) => `<span class="racechip">R${r.round} ${esc(r.name.replace(" Grand Prix", ""))}</span>`).join("")}</td></tr>`));
+        `<tr><td><b>${esc(w.code)}</b> ${esc(w.name)}</td><td>${esc(w.team)}</td><td class="pts">${w.wins}</td><td>${w.races.map((r) => `<span class="racechip">R${r.round} ${esc(r.name.replace(" Grand Prix", ""))}</span>`).join("")}</td></tr>`))
+      + whoWouldWin();
     stat = `${S.season} season overview`;
   }
   $("content").innerHTML = html;
