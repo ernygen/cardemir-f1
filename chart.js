@@ -12,6 +12,8 @@ export function pointsSeries(data, { top = 10 } = {}) {
   });
 }
 
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 export function chartSvg(series, labels, colorOf) {
   const W = 800, H = 300, L = 40, R = 10, T = 10, B = 24;
   const max = Math.max(1, ...series.flatMap((s) => s.points));
@@ -24,7 +26,7 @@ export function chartSvg(series, labels, colorOf) {
   }).join("");
   const step = Math.ceil(labels.length / 12); // keep x labels readable
   const xl = labels.map((l, i) => (i % step ? "" : `<text x="${x(i)}" y="${H - 6}" class="caxis" text-anchor="middle">${l}</text>`)).join("");
-  const lines = series.map((s) => `<polyline data-id="${s.id}" points="${s.points.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" stroke="${colorOf(s.teamId)}" class="cline"/>`).join("");
-  const legend = series.map((s) => `<button type="button" class="clegend" data-id="${s.id}" style="--c:${colorOf(s.teamId)}">${s.code}</button>`).join("");
+  const lines = series.map((s) => `<polyline data-id="${esc(s.id)}" points="${s.points.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" stroke="${colorOf(s.teamId)}" class="cline"/>`).join("");
+  const legend = series.map((s) => `<button type="button" class="clegend" data-id="${esc(s.id)}" style="--c:${colorOf(s.teamId)}">${esc(s.code)}</button>`).join("");
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative points">${grid}${xl}${lines}</svg><div class="clegends">${legend}</div>`;
 }

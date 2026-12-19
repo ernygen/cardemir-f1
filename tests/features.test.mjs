@@ -215,3 +215,13 @@ test("scoring: quali — driver without a qualifying entry is not 'classified'",
   assert.equal(c.classified, false);
   assert.equal(c.finish, null);
 });
+
+test("chart: ids and codes are escaped", () => {
+  const svg = chartSvg([{ id: 'x"y', code: "<b>", teamId: "t", points: [1] }], ["R1"], () => "#fff");
+  assert.ok(!svg.includes("<b>") && !svg.includes('x"y'));
+});
+
+test("nextRace: a time without Z is still UTC", () => {
+  const n = nextRace([{ name: "A", date: "2027-03-07", time: "04:00:00" }], new Date("2027-01-01T00:00:00Z"));
+  assert.equal(n.date.toISOString(), "2027-03-07T04:00:00.000Z");
+});

@@ -2,7 +2,7 @@
 // driver season rows (for careers) and all-time records. Rerun after saving new seasons.
 // Usage: node scripts/build-summary.mjs
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { buildSeason } from "../providers/f1ApiProvider.js";
+import { buildSeason } from "../providers/f1ApiProvider.js?v=13"; // same specifier as summary.js, so Node loads one copy
 import { seasonSummary, allTimeRecords } from "../summary.js";
 
 const dir = new URL("../data/", import.meta.url);

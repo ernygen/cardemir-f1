@@ -256,7 +256,7 @@ function recordsHtml() {
   return `<div class="cards">${SUMMARY.records.map((r) => {
     // shortcut: photo only from 2026 cutouts / saved Wikipedia portraits (records carry no name parts for F1 headshots)
     const src = driverPhoto(r.holder.id) || IMAGES.drivers[r.holder.id];
-    const yrs = String(r.season).split(", ").map((y) => `<a href="${formatHash({ season: y, tab: r.race ? "pg" : "drivers" })}">${y}</a>`).join(", ");
+    const yrs = String(r.season).split(", ").map((y) => `<a href="${formatHash({ season: y, tab: r.race ? "pg" : "drivers" }) || "#"}">${y}</a>`).join(", ");
     const others = r.others?.length ? `<div class="cm">Also: ${r.others.map(esc).join(", ")}</div>` : "";
     return `<div class="card rec"><div class="ct">${esc(r.label)}</div>
       <div class="cb">${src ? imgTag(src, r.holder.name, "dphoto") : ""}<span>${esc(r.holder.name)}</span><b class="num recv">${r.value}</b></div>

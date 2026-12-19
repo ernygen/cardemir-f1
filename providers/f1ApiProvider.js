@@ -490,7 +490,8 @@ export function getChampions(data) {
 // First race whose start (date + time, UTC; 12:00Z when the API has no time) is after now; null once the season is over
 export function nextRace(schedule, now) {
   for (const s of schedule) {
-    const date = new Date(`${s.date}T${s.time || "12:00:00Z"}`);
+    const t = s.time || "12:00:00Z";
+    const date = new Date(`${s.date}T${t}${/Z|[+-]\d\d:?\d\d$/.test(t) ? "" : "Z"}`); // API times are UTC
     if (date > now) return { name: s.name, date };
   }
   return null;
