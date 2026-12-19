@@ -14,7 +14,15 @@ The Excel file (`F126.xlsx`) is concept only — no data is taken from it.
 - **Position Gaining No Split (PGNS)** — straight positional points, no split
 - **Reverse Championship** — classified finishers scored back-to-front (last gets 25), no DNFs
 - **Power Rankings** — 25-1 points awarded based on Aramco Power Rankings order per Grand Prix (see below)
-- **History** — champions of any season 1950–2026 + who-won-where table
+- **History** — champions of any season 1950–2026, who-won-where table, and who would have been champion under each system for every saved season (2000–2026)
+- **Records** — all-time bests across the saved seasons (biggest single-race gain, most PGC / Reverse titles, …)
+
+Also:
+- **Scoring selector** (Drivers' / Constructors') — re-score the season with the 2010+, 2003–09 or 1991–2002 points, without sprints, or as a qualifying championship (25-18-15… by qualifying position)
+- **Points chart** — cumulative points of the top 10 under the drivers' table
+- **Driver profiles** — click any driver name: rank in every championship, race by race, teammate head-to-head, career
+- **Next race countdown** — shown while the loaded season still has races to run
+- **Shareable links** — season, tab, mode, round, driver and scoring live in the URL (`#s=2021&t=drivers&sc=s2003`)
 
 One **Position Gain** tab hosts PG / PGNN / PGC / PGNS via the championship selector up top.
 

@@ -3,7 +3,7 @@
 // This module fetches calendar + race results from the API
 // and computes the Cardemir custom championships (PG/PGNN/PGC/PGNS/Ters/QR) itself.
 
-import { getPowerRankings, calculatePowerPoints } from "../powerRankings.js?v=12";
+import { getPowerRankings, calculatePowerPoints } from "../powerRankings.js?v=13";
 
 const BASE = "https://api.jolpi.ca/ergast/f1";
 const PAGE = 100;
@@ -169,7 +169,7 @@ export async function loadSeason(year) {
 
 export function buildSeason(year, { schedJson, resRows, sprintRows, qualiRows, driverStd, teamStd }) {
   const schedule = (schedJson.MRData.RaceTable.Races || []).map((r) => ({
-    round: Number(r.round), name: r.raceName, date: r.date,
+    round: Number(r.round), name: r.raceName, date: r.date, time: r.time || null,
     circuit: r.Circuit.circuitName, circuitId: r.Circuit.circuitId, wiki: r.Circuit.url || null,
     sprint: Boolean(r.Sprint),
   }));
@@ -485,4 +485,13 @@ export function getChampions(data) {
   const winners = [...wm.values()].sort((a, b) => b.wins - a.wins);
   const noTeamTitle = data.official?.teams && data.official.teams.size === 0;
   return { driver: dw, team: noTeamTitle ? null : cw, rounds: data.rounds.length, differentWinners: winners.length, winners };
+}
+
+// First race whose start (date + time, UTC; 12:00Z when the API has no time) is after now; null once the season is over
+export function nextRace(schedule, now) {
+  for (const s of schedule) {
+    const date = new Date(`${s.date}T${s.time || "12:00:00Z"}`);
+    if (date > now) return { name: s.name, date };
+  }
+  return null;
 }

@@ -181,3 +181,21 @@ test("profile: h2h only counts events where both drove for the same team", () =>
 test("profile: power rank null without rankings", () => {
   assert.equal(driverProfile(mkSeason("2001", [race()]), "a").ranks.power, null);
 });
+
+// --- next race ---
+import { nextRace } from "../providers/f1ApiProvider.js";
+const sched = [
+  { round: 1, name: "A GP", date: "2027-03-07", time: "04:00:00Z" },
+  { round: 2, name: "B GP", date: "2027-03-21" },
+];
+
+test("nextRace: first future race", () => {
+  const n = nextRace(sched, new Date("2027-03-07T05:00:00Z"));
+  assert.equal(n.name, "B GP");
+  assert.equal(n.date.toISOString(), "2027-03-21T12:00:00.000Z"); // no time → 12:00Z
+  assert.equal(nextRace(sched, new Date("2027-03-07T03:00:00Z")).name, "A GP");
+});
+
+test("nextRace: finished season → null", () => {
+  assert.equal(nextRace(sched, new Date("2027-12-01T00:00:00Z")), null);
+});

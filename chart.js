@@ -1,5 +1,5 @@
 // Cumulative points chart (hand-drawn SVG, no library).
-import { computeTable } from "./providers/f1ApiProvider.js?v=12";
+import { computeTable } from "./providers/f1ApiProvider.js?v=13";
 
 // Top N drivers by final total; points[i] = running total after events[i]
 // (pass rescore()d data to chart another scoring system)

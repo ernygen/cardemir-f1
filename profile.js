@@ -1,5 +1,5 @@
 // One driver's season: rank in every championship, race-by-race, head-to-head with teammates.
-import { computeTable } from "./providers/f1ApiProvider.js?v=12";
+import { computeTable } from "./providers/f1ApiProvider.js?v=13";
 
 const METRICS = { real: {}, pg: {}, pgnn: {}, pgc: {}, pgns: { metric: "pgc", split: false }, ters: {}, power: {} };
 

@@ -1,6 +1,6 @@
 // Cross-season summary: champions under every system, per-driver season rows, records.
 // Built in Node by scripts/build-summary.mjs into data/summary.js, so the browser never loads every season.
-import { computeTable } from "./providers/f1ApiProvider.js?v=12";
+import { computeTable } from "./providers/f1ApiProvider.js?v=13";
 
 const METRICS = { real: {}, pg: {}, pgnn: {}, pgc: {}, pgns: { metric: "pgc", split: false }, ters: {} };
 

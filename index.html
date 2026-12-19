@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-<link rel="icon" href="./logo.png?v=12" type="image/png" />
-<link rel="stylesheet" href="./styles.css?v=12" />
+<link rel="icon" href="./logo.png?v=13" type="image/png" />
+<link rel="stylesheet" href="./styles.css?v=13" />
 </head>
 <body>
 <header>
@@ -27,6 +27,7 @@
     <select id="powerSort" style="display:none;"></select>
     <select id="roundFilter"></select>
   </section>
+  <div id="nextRace" class="nextrace" hidden></div>
   <section class="meta"><span id="statLine">loading...</span><span id="updated"></span></section>
   <section id="content"></section>
   <details class="how">
@@ -37,11 +38,11 @@
       <li><b>PGC:</b> top 10 gainers per event score 25-18-15… points; ties split slot points, tiebreak by real finish.</li>
       <li><b>PGNS:</b> same but no split — straight positional points.</li>
       <li><b>Reverse:</b> classified finishers scored back-to-front (last gets 25), no DNFs.</li>
-      <li>Data: Jolpica F1 API (live calendar + results).</li>
+      <li>Data: saved seasons 2000–2026 + Jolpica F1 API (live).</li>
     </ul>
   </details>
 </main>
-<script type="module" src="./app.js?v=12"></script>
+<script type="module" src="./app.js?v=13"></script>
 <footer>A <a href="https://ernygen.github.io/cardemir/">Cardemir</a> project • Data: Jolpica F1 API • Driver/car photos © Formula One</footer>
 </body>
 </html>

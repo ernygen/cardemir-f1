@@ -1,13 +1,13 @@
-import { DEFAULT_SEASON, MIN_SEASON, MAX_SEASON } from "./config.js?v=12";
-import * as api from "./providers/f1ApiProvider.js?v=12";
-import { IMAGES } from "./data/images.js?v=12";
-import { parseHash, formatHash } from "./urlState.js?v=12";
-import { SUMMARY } from "./data/summary.js?v=12";
-import { rescore, SCORING_LABELS } from "./scoring.js?v=12";
-import { pointsSeries, chartSvg } from "./chart.js?v=12";
-import { driverProfile } from "./profile.js?v=12";
-import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=12";
-import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=12";
+import { DEFAULT_SEASON, MIN_SEASON, MAX_SEASON } from "./config.js?v=13";
+import * as api from "./providers/f1ApiProvider.js?v=13";
+import { IMAGES } from "./data/images.js?v=13";
+import { parseHash, formatHash } from "./urlState.js?v=13";
+import { SUMMARY } from "./data/summary.js?v=13";
+import { rescore, SCORING_LABELS } from "./scoring.js?v=13";
+import { pointsSeries, chartSvg } from "./chart.js?v=13";
+import { driverProfile } from "./profile.js?v=13";
+import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=13";
+import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=13";
 
 const $ = (id) => document.getElementById(id);
 const TABS = [
@@ -111,6 +111,7 @@ async function boot() {
     pSort.onchange = () => { S.powerSort = pSort.value; render(); };
   }
   syncControls();
+  setInterval(showNextRace, 60000);
   $("content").addEventListener("click", (e) => {
     const t = e.target.closest("[data-driver], [data-close]");
     if (!t) return;
@@ -138,7 +139,7 @@ async function refresh() {
     render();
   } catch (e) {
     $("statLine").textContent = "Error: " + e.message;
-    $("content").innerHTML = `<div class="card"><div class="cb">Couldn't load</div><div class="cm">Check your connection/API, then retry.</div><div class="actions"><button id="retry">Retry</button></div></div>`;
+    $("content").innerHTML = `<div class="card"><div class="cb">Couldn't load this season</div><div class="cm">Check your connection/API, then retry.</div><div class="actions"><button id="retry">Retry</button></div></div>`;
     const b = $("retry");
     if (b) b.onclick = () => { cache.delete(S.season); refresh(); };
   } finally { S.loading = false; }
@@ -165,7 +166,18 @@ function fillRounds() {
 }
 
 function table(head, rows) {
-  return `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("") || `<tr><td colspan="${head.length}">No results</td></tr>`}</tbody></table>`;
+  return `<div class="tscroll"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("") || `<tr><td colspan="${head.length}" class="empty">No results</td></tr>`}</tbody></table></div>`;
+}
+
+// Phones: mark secondary columns (class hm, hidden ≤600px). Team only goes in tables that also list the driver.
+const MOBILE_HIDE = ["Status", "Gap", "SW"];
+function markMobileColumns(root) {
+  for (const t of root.querySelectorAll("table")) {
+    const heads = [...t.tHead?.rows[0]?.cells || []].map((c) => c.textContent);
+    const hide = heads.map((h, i) => (MOBILE_HIDE.includes(h) || (h === "Team" && heads.includes("Driver")) ? i : -1)).filter((i) => i >= 0);
+    if (!hide.length) continue;
+    for (const r of t.rows) if (r.cells.length === heads.length) hide.forEach((i) => r.cells[i].classList.add("hm"));
+  }
 }
 
 // Race top 3: gold-silver-bronze (by finish)
@@ -225,6 +237,17 @@ function whoWouldWin() {
     .map((y) => `<tr><td><a href="${formatHash({ season: y.season, tab: "history" })}">${y.season}</a></td>${cols.map(([k]) => cell(y.champions[k])).join("")}${pgcRank(y)}</tr>`);
   return `<h3 class="sech">Who would be champion — ${Object.keys(SUMMARY.seasons).length} seasons</h3>
     <p class="mut note">Last column: where the real champion finished in PGC.</p>` + table(["Year", ...cols.map(([, l]) => l), "Champion in PGC"], rows);
+}
+
+// Countdown to the next race of the loaded season (hidden once it's over)
+function showNextRace() {
+  const el = $("nextRace");
+  const n = S.data && api.nextRace(S.data.schedule, new Date());
+  el.hidden = !n;
+  if (!n) return;
+  const mins = Math.max(0, Math.floor((n.date - Date.now()) / 60000));
+  const when = n.date.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  el.innerHTML = `<span class="mut">Next</span> <b>${esc(n.name)}</b> · ${when} · in <b class="num">${Math.floor(mins / 1440)}d ${Math.floor((mins % 1440) / 60)}h</b>`;
 }
 
 // Records tab: all-time bests over the saved seasons (data/summary.js)
@@ -400,7 +423,7 @@ function render() {
         <div class="tmeta">${esc(s.circuit)}</div>${win}${swin}</div>
       </div>`;
     });
-    html = `<div class="trackgrid">${cards.join("") || "No results"}</div>`;
+    html = cards.length ? `<div class="trackgrid">${cards.join("")}</div>` : `<div class="empty">No results</div>`;
     stat = `${d.schedule.length} tracks • click a card for Grid/Race detail`;
   } else if (S.tab === "drivers" || S.tab === "teams") {
     const isD = S.tab === "drivers";
@@ -689,7 +712,9 @@ function render() {
     });
   }
   hydrateWiki($("content"));
+  markMobileColumns($("content"));
   initChart();
+  showNextRace();
   syncHash();
   const tg = document.querySelector("#content .trackgrid");
   if (tg) tg.onclick = (e) => {
