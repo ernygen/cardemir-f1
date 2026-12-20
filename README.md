@@ -11,8 +11,6 @@
 
 <p align="center">
   <img alt="Seasons" src="https://img.shields.io/badge/seasons-2000%E2%80%932026-8fd3c7?style=flat-square">
-  <img alt="No build" src="https://img.shields.io/badge/build-none-8fd3c7?style=flat-square">
-  <img alt="Dependencies" src="https://img.shields.io/badge/dependencies-0-8fd3c7?style=flat-square">
   <img alt="Data" src="https://img.shields.io/badge/data-Jolpica%20F1%20API-e10600?style=flat-square">
 </p>
 
@@ -29,7 +27,7 @@ Every championship below is built from the same race results; only the scoring c
 | **Position Gaining (PGC)** | The top 10 gainers of each race score 25-18-15…; ties split the points |
 | **Position Gaining No Split (PGNS)** | Same, but straight positional points, no splitting |
 | **Reverse** | Classified finishers scored back to front (last gets 25), DNFs score nothing |
-| **Power Rankings** | 25-1 by the order of F1's Aramco Power Rankings for each Grand Prix ([how it's kept](#power-rankings)) |
+| **Power Rankings** | 25-1 by the order of F1's Aramco Power Rankings for each Grand Prix |
 | **Qualifying** | 25-18-15… by qualifying position; "wins" are poles |
 
 PG, PGNN, PGC and PGNS share one **Position Gain** tab with a selector at the top.
@@ -46,48 +44,9 @@ PG, PGNN, PGC and PGNS share one **Position Gain** tab with a selector at the to
 - **Shareable links:** the season, tab, round, driver and scoring are all in the URL, e.g. [`#s=2021&t=drivers&sc=s2003`](https://ernygen.github.io/cardemir-f1/#s=2021&t=drivers&sc=s2003).
 - **Works on phones:** tabs scroll, and tables drop their less important columns.
 
-## Run it locally
+## Data & credits
 
-```bash
-python -m http.server 8000     # then open http://localhost:8000
-npm test                       # or: node --test tests/  (Node 20+, no installs)
-```
-
-It's plain HTML, CSS and ES modules, with no build step and no dependencies. GitHub Pages serves the repo as is.
-
-## Data & images
-
-| What | Where it comes from |
-|---|---|
-| Calendar and results | [Jolpica F1 API](https://api.jolpi.ca/ergast/f1/), live for the current season |
-| Finished seasons | Saved in `data/<year>.json` (2000–2026), so they load without any API call |
-| History, careers, records | `data/summary.js`, built from the saved seasons |
-| Logos, cars, driver photos | © Formula One (`media.formula1.com`): team logos and cars by year 2019–2026, driver cutouts 2024–2026, headshots ~2014+ |
-| Older photos and logos | Wikipedia, collected once into `data/images.js`; no car images before 2019 |
-| Team colours | OpenF1 `team_colour` |
-
-### Keeping it up to date
-
-```bash
-node scripts/snapshot-seasons.mjs 1990 1999   # save finished seasons (never a season still running: a saved season never updates)
-node scripts/build-summary.mjs                # rebuild History / careers / Records after saving seasons
-node scripts/snapshot-images.mjs              # find Wikipedia photos and logos for new drivers and teams
-```
-
-## Power Rankings
-
-- The data lives in `powerData.js`, one line per Grand Prix in ranking order: `20: "NOR 9.8,VER 9.6,…"`.
-- A GitHub Action (`.github/workflows/power-rankings.yml`) runs on Tuesday and Wednesday mornings, or by hand with "Run workflow". It finds formula1.com's newest Power Rankings articles and adds any new round **with codes only** (`"NOR,VER,…"`). It never changes a round that is already there, and a driver it can't identify shows as `???`.
-- F1 publishes the scores only as an image, so add them by hand: edit the line on GitHub (`NOR,VER` → `NOR 9.8,VER 9.6`).
-- The in-page editor is hidden from visitors. Open the site once with `#admin` to show it in your browser (`#noadmin` hides it again). It saves only in that browser; "Copy line for powerData.js" gives you the line to paste into the repo.
-
-## Deploying
-
-Every import carries a cache-busting `?v=N`. When you change any module, bump them **all together**, or visitors may mix cached old modules with new ones. To list them:
-
-```bash
-grep -rn "?v=" --include=*.js --include=*.mjs --include=*.html . | grep -v brag-output
-```
+Results from the [Jolpica F1 API](https://api.jolpi.ca/ergast/f1/) (past seasons are saved in the repo, the current one is live). Logos, cars and driver photos © Formula One; older photos and logos from Wikipedia; team colours from OpenF1.
 
 ## Scoring notes
 
