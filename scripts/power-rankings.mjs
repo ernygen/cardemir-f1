@@ -46,6 +46,12 @@ export function parseArticle(html, roster) {
   return { published, codes };
 }
 
+// Tag page HTML → links to the Grand Prix articles, newest first. Others (e.g. "best driver of 2026") rank a season, not a race.
+export function raceLinks(html) {
+  const all = html.match(/\/en\/latest\/article\/power-rankings-[a-z0-9-]+\.[A-Za-z0-9]+/g) || [];
+  return [...new Set(all)].filter((l) => l.includes("grand-prix"));
+}
+
 // The Grand Prix an article covers: the last round raced on or before its publish date.
 export function roundForDate(schedule, date) {
   const past = schedule.filter((r) => r.date <= date);
@@ -79,7 +85,7 @@ async function main() {
   const year = String(new Date().getUTCFullYear());
   const schedule = (await get(`${JOLPICA}/${year}.json`, true)).MRData.RaceTable.Races.map((r) => ({ round: Number(r.round), date: r.date }));
   const roster = (await get(`${JOLPICA}/${year}/drivers.json?limit=100`, true)).MRData.DriverTable.Drivers.map((d) => ({ code: d.code, familyName: d.familyName }));
-  const links = [...new Set((await get(TAG)).match(/\/en\/latest\/article\/power-rankings-[a-z0-9-]+\.[A-Za-z0-9]+/g) || [])].slice(0, 6);
+  const links = raceLinks(await get(TAG)).slice(0, 6);
   if (!links.length) throw new Error("No Power Rankings articles found on the tag page — page layout changed?");
   data[year] = data[year] || {};
   const added = [];

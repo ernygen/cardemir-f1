@@ -234,7 +234,7 @@ test("finishRange: no points left keeps the real order, ties included", () => {
 });
 
 // --- Power Rankings bot (scripts/power-rankings.mjs) ---
-import { parseArticle, roundForDate, renderData } from "../scripts/power-rankings.mjs";
+import { parseArticle, roundForDate, renderData, raceLinks } from "../scripts/power-rankings.mjs";
 
 // Minimal copy of formula1.com's embedded article JSON: section image, then that section's text
 const sec = (img, text) => `[\\"$\\",\\"img\\",null,{\\"src\\":\\"https://media.formula1.com/image/upload/fom-website/2026/Power%20Rankings%202026/Mexico%20PR%202026/${img}.webp\\"}],{\\"text\\":\\"${text}\\"}`;
@@ -256,6 +256,11 @@ test("bot: article belongs to the last round raced on or before its date", () =>
   const schedule = [{ round: 19, date: "2026-11-01" }, { round: 20, date: "2026-11-08" }];
   assert.equal(roundForDate(schedule, "2026-11-03"), 19);
   assert.equal(roundForDate(schedule, "2026-10-01"), null);
+});
+test("bot: only Grand Prix articles are used, the season review is skipped", () => {
+  const review = "/en/latest/article/power-rankings-who-did-our-judges-rate-as-the-best-driver-of-2026.2WwUH8";
+  const gp = "/en/latest/article/power-rankings-who-impressed-our-judges-at-the-abu-dhabi-grand-prix.76Mn0C";
+  assert.deepEqual(raceLinks(`<a href="${review}"><a href="${gp}"><a href="${gp}">`), [gp]);
 });
 test("bot: renders data file with one line per round, scores optional", () => {
   const text = renderData({ 2026: { 2: "VER,HIR", 1: "NOR 9.8,VER 9.6" } });
