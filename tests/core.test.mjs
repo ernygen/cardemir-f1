@@ -234,7 +234,7 @@ test("finishRange: no points left keeps the real order, ties included", () => {
 });
 
 // --- Power Rankings bot (scripts/power-rankings.mjs) ---
-import { parseArticle, roundForDate, renderData, raceLinks } from "../scripts/power-rankings.mjs";
+import { parseArticle, roundForDate, renderData, raceLinks, get } from "../scripts/power-rankings.mjs";
 
 // Minimal copy of formula1.com's embedded article JSON: section image, then that section's text
 const sec = (img, text) => `[\\"$\\",\\"img\\",null,{\\"src\\":\\"https://media.formula1.com/image/upload/fom-website/2026/Power%20Rankings%202026/Mexico%20PR%202026/${img}.webp\\"}],{\\"text\\":\\"${text}\\"}`;
@@ -256,6 +256,25 @@ test("bot: article belongs to the last round raced on or before its date", () =>
   const schedule = [{ round: 19, date: "2026-11-01" }, { round: 20, date: "2026-11-08" }];
   assert.equal(roundForDate(schedule, "2026-11-03"), 19);
   assert.equal(roundForDate(schedule, "2026-10-01"), null);
+});
+test("bot: the driver in the image file name beats the first name in the text; an image without text is no driver", () => {
+  const html = `<html>"datePublished":"2026-11-24T10:00:00Z" ` +
+    sec("power-rankings-las-vegas-2026-bearman", "Verstappen's rival did well.") + sec("PR_QATAR26_HIR", "Verstappen again.") +
+    `{\\"src\\":\\"https://media.formula1.com/x/Power%20Rankings%202026/Vegas%20PR%202026/IMG_5519.webp\\"}</html>`;
+  assert.deepEqual(parseArticle(html, botRoster).codes, ["BEA", "HIR"]);
+});
+test("bot: retries when the API answers 403/429, fails at once on other errors", async () => {
+  const real = globalThis.fetch;
+  try {
+    let n = 0;
+    globalThis.fetch = async () => (++n < 3 ? new Response("", { status: 403 }) : new Response('{"ok":1}'));
+    assert.deepEqual(await get("x", true, 0), { ok: 1 });
+    assert.equal(n, 3);
+    n = 0;
+    globalThis.fetch = async () => (n++, new Response("", { status: 404 }));
+    await assert.rejects(get("x", true, 0), /404/);
+    assert.equal(n, 1);
+  } finally { globalThis.fetch = real; }
 });
 test("bot: only Grand Prix articles are used, the season review is skipped", () => {
   const review = "/en/latest/article/power-rankings-who-did-our-judges-rate-as-the-best-driver-of-2026.2WwUH8";

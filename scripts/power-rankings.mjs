@@ -13,8 +13,9 @@ const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; cardemir-f1-bot)", Acc
 const fold = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 // Article HTML → { published: "YYYY-MM-DD", codes: ["NOR", …] } in ranking order.
-// Each driver section starts with an image (PR_<CODE>_<RACE>.webp); when the file is named otherwise,
-// the first season driver whose surname appears in the section text is taken; failing both, "???".
+// Each driver section starts with an image named after the driver (PR_VER_MEXICO26, PR_QATAR26_RUS, …-2026-piastri);
+// when the file is named otherwise, the first season driver whose surname appears in the section text is taken;
+// failing both, "???". An image with no text after it is the leaderboard, not a driver.
 export function parseArticle(html, roster) {
   const s = html.replace(/\\"/g, '"');
   const published = (s.match(/"datePublished":"(\d{4}-\d{2}-\d{2})/) || [])[1] || null;
@@ -42,7 +43,11 @@ export function parseArticle(html, roster) {
     }
     return best;
   };
-  const codes = sections.map(({ file, text }) => (file.match(/^PR_([A-Z]{3})_/i) || [])[1]?.toUpperCase() || firstNamed(text) || "???");
+  const inFile = (file) => {
+    const words = fold(file).split(/[^a-z]+/);
+    return roster.find((d) => words.includes(fold(d.code)) || words.includes(fold(d.familyName)))?.code;
+  };
+  const codes = sections.map(({ file, text }) => inFile(file) || (text === null ? null : firstNamed(text) || "???")).filter(Boolean);
   return { published, codes };
 }
 
@@ -74,8 +79,14 @@ ${body}
 `;
 }
 
-async function get(url, json = false) {
-  const res = await fetch(url, { headers: HEADERS });
+// Jolpica answers 403/429 now and then: wait and retry before giving up
+export async function get(url, json = false, wait = 20000) {
+  let res;
+  for (let tries = 1; ; tries++) {
+    res = await fetch(url, { headers: HEADERS });
+    if (![403, 429].includes(res.status) || tries >= 4) break;
+    await new Promise((r) => setTimeout(r, wait * tries));
+  }
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return json ? res.json() : res.text();
 }
