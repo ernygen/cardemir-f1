@@ -5,7 +5,7 @@ import { parseHash, formatHash } from "../urlState.js";
 const RANGE = { min: 1950, max: 2026 };
 
 test("url: round trip", () => {
-  const st = { season: "2008", tab: "pg", mode: "pgc", round: "18", driver: "", scoring: "official" };
+  const st = { season: "2008", tab: "pg", mode: "pgc", round: "18", driver: "", team: "", scoring: "official" };
   assert.deepEqual(parseHash(formatHash(st), RANGE), st);
 });
 

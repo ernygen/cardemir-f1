@@ -5,27 +5,29 @@ import { parseHash, formatHash } from "./urlState.js?v=14";
 import { SUMMARY } from "./data/summary.js?v=14";
 import { rescore, SCORING_LABELS } from "./scoring.js?v=14";
 import { pointsSeries, chartSvg } from "./chart.js?v=14";
-import { driverProfile } from "./profile.js?v=14";
-import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
+import { driverProfile, teamProfile } from "./profile.js?v=14";
+import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogo, trackCardPhoto, teamColor, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
+import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
 
 const $ = (id) => document.getElementById(id);
 const TABS = [
   // key, menu label, page title (when longer)
   ["tracks", "Tracks"], ["drivers", "Drivers", "Drivers' Championship"], ["teams", "Constructors", "Constructors' Championship"],
-  ["qr", "Grid / Race"], ["pg", "Position Gain"], ["ters", "Reverse", "Reverse Championship"],
+  ["qr", "Results", "Race results"], ["pg", "Position Gain"], ["ters", "Reverse", "Reverse Championship"],
   ["power", "Power Rankings"],
   ["history", "History"], ["records", "Records"],
 ];
 const PG_MODES = [
-  ["pg", "Position Gain (with negatives)"],
-  ["pgnn", "Position Gain No Negative"],
-  ["pgc", "PGC (split)"],
-  ["pgns", "PGNS (no split)"],
+  ["pg", "Position Gain", "Places won minus places lost"],
+  ["pgnn", "PGNN", "Only places won count"],
+  ["pgc", "PGC", "F1 points for the best gains, ties shared"],
+  ["pgns", "PGNS", "F1 points for the best gains, ties not shared"],
 ];
 const ROUND_TABS = new Set(["qr", "pg", "ters", "power"]);
 const cache = new Map();
-let S = { season: DEFAULT_SEASON, tab: "drivers", round: "", pgmode: "pg", driver: "", scoring: "official", powerSort: "pts", q: "", data: null, loading: false };
+let S = { season: DEFAULT_SEASON, tab: "drivers", round: "", pgmode: "pg", driver: "", team: "", scoring: "official", powerSort: "pts", q: "", data: null, loading: false };
+let TO_TOP = false; // a followed link starts at the top of the new page; Back keeps the place
 let PR_SELECTED_ROUND = null;
 let PR_EDITOR_OPEN = true;
 // Power editor shows only in the owner's browser: open the site once with #admin (#noadmin turns it off).
@@ -56,17 +58,17 @@ async function loadSeason(season) {
 const RANGE = { min: Number(MIN_SEASON), max: Number(MAX_SEASON) };
 function readHash() {
   const h = parseHash(location.hash, RANGE);
-  Object.assign(S, { season: h.season, tab: h.tab, pgmode: h.mode, round: h.round, driver: h.driver, scoring: h.scoring });
+  Object.assign(S, { season: h.season, tab: h.tab, pgmode: h.mode, round: h.round, driver: h.driver, team: h.team, scoring: h.scoring });
 }
 const viewHash = () => formatHash({
-  season: S.season, tab: S.tab, driver: S.driver, scoring: S.tab === "drivers" || S.tab === "teams" ? S.scoring : "",
+  season: S.season, tab: S.tab, driver: S.driver, team: S.team, scoring: S.tab === "drivers" || S.tab === "teams" ? S.scoring : "",
   mode: S.tab === "pg" ? S.pgmode : "", round: ROUND_TABS.has(S.tab) ? S.round : "", // only where the tab uses them
 });
 function syncHash() {
   const h = viewHash();
   if (h === location.hash) return;
   const cur = parseHash(location.hash, RANGE);
-  const push = cur.season !== S.season || cur.tab !== S.tab || cur.driver !== S.driver;
+  const push = cur.season !== S.season || cur.tab !== S.tab || cur.driver !== S.driver || cur.team !== S.team;
   history[push ? "pushState" : "replaceState"](null, "", h || location.pathname + location.search);
 }
 // Menu links carry the season, so they also work in a new tab
@@ -76,7 +78,7 @@ function markTab() {
     if (a.dataset.t === S.tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
   const [, label, title] = TABS.find(([k]) => k === S.tab);
-  $("title").textContent = S.driver ? "Driver profile" : title || label;
+  $("title").textContent = S.driver ? "Driver profile" : S.team ? "Team profile" : title || label;
 }
 function setMenu(open) {
   document.querySelector(".header").classList.toggle("open", open);
@@ -85,7 +87,6 @@ function setMenu(open) {
 function syncControls() {
   $("season").value = S.season;
   markTab();
-  $("pgMode").value = S.pgmode;
   $("scoring").value = S.scoring;
 }
 
@@ -101,7 +102,7 @@ async function boot() {
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; // let the browser open a new tab
     e.preventDefault();
     S.tab = a.dataset.t;
-    S.driver = "";
+    S.driver = S.team = S.round = "";
     setMenu(false);
     render();
     window.scrollTo(0, 0);
@@ -115,8 +116,6 @@ async function boot() {
     if (/^\d+$/.test(S.round)) PR_SELECTED_ROUND = Number(S.round); // GP picked: editor follows (sprints have no rankings)
     render();
   };
-  $("pgMode").innerHTML = PG_MODES.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
-  $("pgMode").onchange = () => { S.pgmode = $("pgMode").value; render(); };
   $("scoring").innerHTML = SCORING_LABELS.map(([k, l]) => `<option value="${k}">Scoring: ${l}</option>`).join("");
   $("scoring").onchange = () => { S.scoring = $("scoring").value; render(); };
   const POWER_SORTS = [
@@ -132,16 +131,15 @@ async function boot() {
   syncControls();
   setInterval(showNextRace, 60000);
   $("content").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-driver], [data-close]");
-    if (!t) return;
-    S.driver = t.dataset.driver || "";
-    render();
-    window.scrollTo(0, 0);
+    const a = e.target.closest("a, button");
+    if (a) { TO_TOP = a.matches('a[href^="#"]:not([data-stay])') && !(e.ctrlKey || e.metaKey || e.shiftKey); return; }
+    const card = e.target.closest("[data-href]"); // the whole race card is clickable
+    if (card) { TO_TOP = true; location.hash = card.dataset.href; }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if ($("menuButton").getAttribute("aria-expanded") === "true") { setMenu(false); $("menuButton").focus(); }
-    else if (S.driver) { S.driver = ""; render(); }
+    else if (S.driver || S.team) { S.driver = S.team = ""; render(); }
   });
   window.addEventListener("popstate", () => {
     const loaded = S.data && S.data.season;
@@ -170,21 +168,18 @@ async function refresh() {
 
 function fillRounds() {
   const sel = $("roundFilter");
-  const pgm = $("pgMode");
-  pgm.style.display = S.tab === "pg" ? "" : "none";
-  $("season").style.visibility = S.tab === "records" ? "hidden" : "";
-  $("search").style.display = S.tab === "records" ? "none" : "";
-  $("scoring").style.display = !S.driver && (S.tab === "drivers" || S.tab === "teams") ? "" : "none";
-  const pSort = $("powerSort");
-  if (pSort) {
-    pSort.style.display = (S.tab === "power" && !S.round) ? "" : "none";
-    pSort.value = S.powerSort || "pts";
-  }
-  const show = ROUND_TABS.has(S.tab);
+  const page = S.driver || S.team; // driver and team pages have nothing to filter
+  const records = S.tab === "records" && !page;
+  $("season").style.visibility = records ? "hidden" : "";
+  $("search").style.display = records || page ? "none" : "";
+  $("scoring").style.display = !page && (S.tab === "drivers" || S.tab === "teams") ? "" : "none";
+  $("powerSort").style.display = !page && S.tab === "power" && !S.round ? "" : "none";
+  $("powerSort").value = S.powerSort;
+  const show = !page && ROUND_TABS.has(S.tab);
   sel.style.display = show ? "" : "none";
   if (!show) return;
   const evs = S.data.events;
-  sel.innerHTML = `<option value="">Season total (${evs.length} events)</option>` +
+  sel.innerHTML = `<option value="">Whole season (${evs.length} events)</option>` +
     evs.map((r) => `<option value="${r.key}" ${String(r.key) === S.round ? "selected" : ""}>${r.sprint ? `R${r.round}S` : `R${r.round}`} — ${esc(r.name)}</option>`).join("");
 }
 
@@ -197,13 +192,14 @@ function table(head, rows) {
 
 // Headers above number columns align right. Phones: mark secondary columns (class hm, hidden ≤600px);
 // Team only goes in tables that also list the driver.
-const MOBILE_HIDE = ["Status", "Gap", "SW", "Score sum", "Avg"];
+const MOBILE_HIDE = ["Status", "Gap", "Sprints", "Score sum", "Avg score", "Avg start", "Avg finish", "Car", "Drivers", "PGC", "Reverse", "Power"];
 function dressTables(root) {
   for (const t of root.querySelectorAll("table")) {
     const ths = [...t.tHead?.rows[0]?.cells || []];
     const first = t.tBodies[0]?.rows[0];
     ths.forEach((th, i) => th.classList.toggle("right", Boolean(first?.cells[i]?.matches(".num, .pts"))));
-    const heads = ths.map((c) => c.textContent);
+    if (t.matches(".matrix, .keep")) continue;
+    const heads = ths.map((c) => c.textContent.replace(" ▼", ""));
     const hide = heads.map((h, i) => (MOBILE_HIDE.includes(h) || (h === "Team" && heads.includes("Driver")) ? i : -1)).filter((i) => i >= 0);
     if (!hide.length) continue;
     for (const r of t.rows) if (r.cells.length === heads.length) hide.forEach((i) => r.cells[i].classList.add("hm"));
@@ -229,46 +225,6 @@ function avgQF(d, id) {
   return [a(gS, gN), a(fS, fN)];
 }
 
-// Driver photo, never from another year's kit: 2026 cutout (2026), year cutout (2024/25),
-// else saved Wikipedia portrait (data/images.js), else F1 headshot (~2014+), else live Wikipedia.
-const photoFor = (x, cls) => {
-  const y = Number(S.season);
-  const f1 = (y === 2026 && (driverPhoto(x.code) || driverPhoto(x.id)))
-    || driverPhotoYear(y, x.teamId, x.given, x.family)
-    || IMAGES.drivers[x.id] || f1Headshot(x.given, x.family, x.id);
-  return f1 ? imgTag(f1, x.name, cls) : wikiImg(x.wiki, cls, x.name);
-};
-// Team logo: year-correct F1 logo, else saved Wikipedia logo (data/images.js), else 2026 F1 logo for mapped teams.
-const logoSrc = (season, id) => teamLogoYear(season, id) || IMAGES.teams[id] || (hasTeam(id) ? teamLogo(id) : null);
-const teamImgFor = (d, id, name, cls, kind) => {
-  const art = d.teamWiki && d.teamWiki[id];
-  if (kind === "car") {
-    // F1 has year-correct cars from 2019 on; before that, none (Wikipedia's article image is usually a logo, not the car)
-    return imgTag(teamCarPhotoYear(d.season, id), name, cls);
-  }
-  const logo = logoSrc(d.season, id);
-  return logo ? imgTag(logo, name, cls) : wikiLogoImg(art, cls, name);
-};
-
-// History: champion of every saved season under each system (data/summary.js), plus where the real champion placed in PGC
-function whoWouldWin() {
-  const cols = [["real", "Real"], ["pgc", "PGC"], ["pgns", "PGNS"], ["ters", "Reverse"], ["pg", "PG"]];
-  const cell = (c) => {
-    if (!c) return `<td class="mut">—</td>`;
-    const names = [c.name, ...c.others].map(esc).join(" / ");
-    return `<td><b>${esc(c.code)}</b> <span class="mut">${names}</span></td>`;
-  };
-  const pgcRank = (y) => {
-    const r = y.drivers.find((d) => d.id === y.champions.real?.id)?.ranks.pgc;
-    return `<td class="num">${r ? "P" + r : "—"}</td>`;
-  };
-  const rows = Object.values(SUMMARY.seasons).sort((a, b) => b.season - a.season)
-    .filter((y) => matchQ(y.season, ...cols.flatMap(([k]) => [y.champions[k]?.name, y.champions[k]?.code])))
-    .map((y) => `<tr><td><a href="${formatHash({ season: y.season, tab: "history" })}">${y.season}</a></td>${cols.map(([k]) => cell(y.champions[k])).join("")}${pgcRank(y)}</tr>`);
-  return `<h2 class="title sech">Who would be champion, ${Object.keys(SUMMARY.seasons).length} seasons</h2>
-    <p class="mut note">Last column: where the real champion finished in PGC.</p>` + table(["Year", ...cols.map(([, l]) => l), "Champion in PGC"], rows);
-}
-
 // Countdown to the next race of the loaded season (hidden once it's over)
 function showNextRace() {
   const el = $("nextRace");
@@ -280,72 +236,8 @@ function showNextRace() {
   el.innerHTML = `<span class="mut">Next</span> <b>${esc(n.name)}</b> · ${when} · in <b class="num">${Math.floor(mins / 1440)}d ${Math.floor((mins % 1440) / 60)}h</b>`;
 }
 
-// Records tab: all-time bests over the saved seasons (data/summary.js)
-function recordsHtml() {
-  return `<div class="cards">${SUMMARY.records.map((r) => {
-    // shortcut: photo only from 2026 cutouts / saved Wikipedia portraits (records carry no name parts for F1 headshots)
-    const src = driverPhoto(r.holder.id) || IMAGES.drivers[r.holder.id];
-    const yrs = String(r.season).split(", ").map((y) => `<a href="${formatHash({ season: y, tab: r.race ? "pg" : "drivers" }) || "#"}">${y}</a>`).join(", ");
-    const others = r.others?.length ? `<div class="cm">Also: ${r.others.map(esc).join(", ")}</div>` : "";
-    return `<div class="card rec"><div class="ct">${esc(r.label)}</div>
-      <div class="cb">${src ? imgTag(src, r.holder.name, "dphoto") : ""}<span>${esc(r.holder.name)}</span><b class="num recv">${r.value}</b></div>
-      <div class="cm">${yrs}${r.race ? " · " + esc(r.race) : ""}</div>${others}</div>`;
-  }).join("")}</div>`;
-}
-
-// Driver name that opens their profile
-const dlink = (x) => `<button type="button" class="dlink" data-driver="${esc(x.id)}">${esc(x.name)}</button>`;
-
-// Driver profile: this season in every championship, race by race, teammate head-to-head, career (data/summary.js)
-function profileHtml(d, id) {
-  const x = api.computeTable(d, { metric: "real" }).find((y) => y.id === id);
-  const p = driverProfile(d, id);
-  const rk = (r) => (r ? "P" + r : "—");
-  const ranks = [["real", "Championship"], ["pg", "PG"], ["pgnn", "PGNN"], ["pgc", "PGC"], ["pgns", "PGNS"], ["ters", "Reverse"], ["power", "Power"]]
-    .map(([k, l]) => `<div class="rkbox"><span class="mut">${l}</span><b class="num">${rk(p.ranks[k])}</b></div>`).join("");
-  const races = table(["Event", "Grid", "Finish", "Gain", "Status"], p.races.map((r) =>
-    `<tr><td>${esc(r.name)}</td><td class="num">${esc(r.grid || "–")}</td><td class="num ${medalClass(r.finish)}">${r.finish ? "P" + r.finish : "–"}</td><td class="num">${r.gain === null ? "–" : (r.gain > 0 ? "+" : "") + r.gain}</td><td class="mut">${esc(r.status)}</td></tr>`));
-  const h2h = p.h2h.map((h) => `<div class="card"><div class="ct">vs ${esc(h.mate.name)} · ${h.races} races</div>
-    <div class="cm">Qualifying <b class="num">${h.quali[0]}–${h.quali[1]}</b> · Race <b class="num">${h.race[0]}–${h.race[1]}</b></div></div>`).join("");
-  const career = Object.values(SUMMARY.seasons).map((y) => ({ y: y.season, r: y.drivers.find((z) => z.id === id) })).filter((c) => c.r);
-  const careerT = table(["Year", "Team", "Rank", "Pts", "Wins", "PGC"], career.reverse().map(({ y, r }) =>
-    `<tr><td><a href="${formatHash({ season: y, tab: S.tab, driver: id })}">${y}</a></td><td>${esc(r.team)}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points.real)}</td><td class="num">${r.wins}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
-  return `<div class="profile">
-    <div class="phead" style="border-left-color:${teamColor(x.teamId)}">${photoFor(x, "cardphoto")}
-      <div><h2>${esc(x.name)}</h2><div class="mut">${esc(x.team)} · ${esc(S.season)}</div></div>
-      <button type="button" class="button" data-close>Close</button></div>
-    <div class="rkgrid">${ranks}</div>
-    <h2 class="title sech">Head-to-head with teammates</h2><div class="cards">${h2h || `<div class="cm mut">No teammate this season.</div>`}</div>
-    <h2 class="title sech">Race by race</h2>${races}
-    <h2 class="title sech">Career ${career.length ? career.at(-1).y + "–" + career[0].y : ""}</h2>${careerT}</div>`;
-}
-
-// Result rows: team logo (logoSrc), else 2026 photo, else F1 headshot, else Wikipedia portrait, else code (+ name)
-function drvResult(x) {
-  const src = logoSrc(S.season, x.teamId);
-  if (src) {
-    const logo = imgTag(src, x.name, "logo-chip sm");
-    if (logo) return `<span class="who">${logo}${dlink(x)}</span>`;
-  } else {
-    const ph = photoFor(x, "dphoto sm");
-    if (ph) return `<span class="who">${ph}${dlink(x)}</span>`;
-  }
-  return `<b>${esc(x.code)}</b> ${esc(x.name)}`;
-}
-function deltaCell(x) {
-  if (x.diff === null || x.diff === undefined) return `<span class="tag">NEW</span>`;
-  if (x.diff > 0) return `<span class="up">▲${x.diff}</span>`;
-  if (x.diff < 0) return `<span class="down">▼${-x.diff}</span>`;
-  return `<span class="mut">–</span>`;
-}
-
-function standingsView(last, lastTable, standings) {
-  return `${standings}<h2 class="title sech">Last race: R${last.key} ${esc(last.name)}</h2>${lastTable}`;
-}
-
 // --- Championship battles (drivers, season still running) ---
 const REACH_HINT = "Hover or tap a position number to see who can still finish there.";
-const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + fmtPts(Math.abs(v));
 
 // Cards for P1–P3: who can still finish there, and by how much they trail/lead the current holder
 function battlesHtml(all, reach, ptsLeft) {
@@ -355,12 +247,12 @@ function battlesHtml(all, reach, ptsLeft) {
     const label = n === 1 ? "Title" : `Battle for P${n}`;
     if (contenders.length <= 1) {
       return `<div class="battle decided"><div class="bhead"><span>${label}</span><span class="tag champ">Decided</span></div>
-        <div class="bname">${esc(holder.name)}${n === 1 ? " is champion" : ` locked in P${n}`}</div>
+        <div class="bname">${driverLink(holder.id, holder.name)}${n === 1 ? " is champion" : ` locked in P${n}`}</div>
         <div class="bmeta">Only ${ptsLeft} pts left to win.</div></div>`;
     }
-    const rivals = contenders.filter((x) => x !== holder).map((x) => `${esc(x.name.split(" ").pop())} <span class="num">${signed(x.value - holder.value)}</span>`);
+    const rivals = contenders.filter((x) => x !== holder).map((x) => `${driverLink(x.id, x.family || x.name)} <span class="num">${signed(x.value - holder.value)}</span>`);
     return `<div class="battle"><div class="bhead"><span>${label}</span><span class="tag">Open · ${contenders.length} drivers</span></div>
-      <div class="bname">${esc(holder.name)} holds it</div>
+      <div class="bname">${driverLink(holder.id, holder.name)} holds it</div>
       <div class="bmeta">${rivals.join(", ")} · ${ptsLeft} pts left</div></div>`;
   });
   return `<section class="battles" aria-label="Championship battles">${cards.join("")}</section>`;
@@ -418,348 +310,395 @@ function lastRoundTeams(last) {
   return [...tm.values()].sort((a, b) => b.v - a.v);
 }
 
+// --- Links: everything that has a page is a real link, so it also opens in a new tab ---
+const link = (o) => formatHash({ season: S.season, tab: S.tab, ...o }) || "#";
+const raceHref = (key, season = S.season) => link({ season, tab: "qr", round: key });
+const seasonLink = (y, o = {}) => `<a class="plain" href="${link({ season: y, tab: "drivers", ...o })}">${y}</a>`;
+const driverLink = (id, name, season = S.season) => `<a class="plain" href="${link({ season, driver: id })}">${esc(name)}</a>`;
+const teamLink = (id, name, season = S.season) => `<a class="plain" href="${link({ season, team: id })}">${esc(name)}</a>`;
+const raceLink = (ev, season = S.season) => `<a class="plain" href="${raceHref(ev.key ?? ev.round, season)}">${esc(ev.name)}</a>`;
+
+// --- Pictures ---
+const PHOTO_W = { dphoto: 56, "dphoto sm": 44, cardphoto: 150 }; // CSS width of each photo box
+// Driver photo, never from another year's kit: 2026 cutout (2026), year cutout (2024/25),
+// else saved Wikipedia portrait (data/images.js), else F1 headshot (~2014+), else live Wikipedia.
+function photoFor(x, cls, season = S.season) {
+  const y = Number(season);
+  const f1 = (y === 2026 && (driverPhoto(x.code) || driverPhoto(x.id)))
+    || driverPhotoYear(y, x.teamId, x.given, x.family)
+    || IMAGES.drivers[x.id] || f1Headshot(x.given, x.family, x.id);
+  return f1 ? imgTag(f1, x.name, cls, PHOTO_W[cls]) : wikiImg(x.wiki, cls, x.name);
+}
+// Saved-season rows (data/summary.js) have a full name only: the first word is the given name
+function photoByName(x, cls, season) {
+  const [given, ...family] = x.name.split(" ");
+  return photoFor({ ...x, given, family: family.join(" ") }, cls, season);
+}
+// Team logo: SVG, else saved Wikipedia picture, else live Wikipedia
+function logoFor(id, name, season = S.season, cls = "") {
+  const l = teamLogo(season, id);
+  if (l) return imgTag(l.src, name, `logo ${l.white ? "" : "chip"} ${cls}`);
+  if (IMAGES.teams[id]) return imgTag(IMAGES.teams[id], name, `logo chip ${cls}`, cls ? 120 : 60);
+  return wikiLogoImg(S.data?.teamWiki?.[id], `logo chip ${cls}`, name);
+}
+const bar = (teamId) => `<span class="tbar" style="background:${teamColor(teamId)}"></span>`;
+
+// --- Table cells ---
+const driverCell = (x, tag = "", cls = "dphoto") =>
+  `<span class="who">${photoFor(x, cls)}<span>${bar(x.teamId)}<b>${esc(x.code)}</b> ${driverLink(x.id, x.name)} ${flagImg(x.nat)}${tag}</span></span>`;
+const teamCell = (id, name, season) => id ? `<span class="who team">${logoFor(id, name, season)}${teamLink(id, name, season)}</span>` : esc(name);
+
+function deltaCell(x) {
+  if (x.diff === null || x.diff === undefined) return `<span class="tag">New</span>`;
+  if (x.diff > 0) return `<span class="up">▲${x.diff}</span>`;
+  if (x.diff < 0) return `<span class="down">▼${-x.diff}</span>`;
+  return `<span class="mut">–</span>`;
+}
+const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + fmtPts(Math.abs(v));
+const gainStr = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmtPts(Math.abs(v));
+const finishStr = (x) => x.classified ? "P" + x.finish : x.status === "Did not start" ? "DNS" : x.status === "Disqualified" ? "DSQ" : "DNF";
+
+// --- Building blocks shared by every championship page ---
+// What this championship is: the idea, the points, and an example from a real race
+function aboutHtml(key, ev) {
+  const e = EXPLAIN[key];
+  if (!e.points) return `<p class="intro">${e.idea}</p>`;
+  const ex = ev ? example(key, ev) : "";
+  return `<section class="about" aria-label="How it works">
+    <div><h2>What is it?</h2><p>${e.idea}</p></div>
+    <div><h2>How do you score?</h2><p>${e.points}</p></div>
+    ${ex ? `<div><h2>Example</h2><p>${esc(ex)}</p></div>` : ""}</section>`;
+}
+// The top three with a big picture. show: how the score is written
+function podiumHtml(rows, isD, show) {
+  return `<section class="podium" aria-label="Top three">${rows.slice(0, 3).map((x) => {
+    const teamId = isD ? x.teamId : x.id;
+    const pic = isD ? photoFor(x, "cardphoto") : logoFor(x.id, x.name, S.season, "lg");
+    return `<div class="pod" style="--team:${teamColor(teamId)}">${pic}<div>
+      <span class="num podrank">P${x.rank}</span>
+      <div class="podname">${isD ? driverLink(x.id, x.name) + " " + flagImg(x.nat) : teamLink(x.id, x.name) + " " + flagImg(S.data.teamNat[x.id])}</div>
+      ${isD && x.teamId ? `<div class="mut">${teamLink(x.teamId, x.team)}</div>` : ""}
+      <div class="num podval">${show(x)}</div></div></div>`;
+  }).join("")}</section>`;
+}
+function chartHtml(d, opts, isD) {
+  const series = pointsSeries(d, opts);
+  if (!series.some((s) => s.points.some(Boolean))) return "";
+  const href = (s) => link(isD ? { driver: s.id } : { team: s.id });
+  return `<div class="chartcard">${chartSvg(series, d.events.map((e) => (e.sprint ? "" : "R" + e.round)), teamColor, $("content").clientWidth, href)}</div>`;
+}
+// Season table on the left, last race on the right (below each other on a small screen)
+const twoCols = (main, sideTitle, side) => `<div class="cols"><div>${main}</div><aside><h2 class="title sech">${sideTitle}</h2>${side}</aside></div>`;
+const lastTitle = (ev) => `Last race: <a class="plain" href="${raceHref(ev.key)}">${esc(ev.name)}</a>`;
+
+// --- Our own championships: Position Gain family and Reverse share one page ---
+const MODE = {
+  pg: { metric: "pg", unit: "Places", show: gainStr },
+  pgnn: { metric: "pgnn", unit: "Places", show: gainStr },
+  pgc: { metric: "pgc", unit: "Pts", show: fmtPts },
+  pgns: { metric: "pgc", split: false, unit: "Pts", show: fmtPts },
+  ters: { metric: "ters", unit: "Pts", show: fmtPts },
+};
+// The four ways to count Position Gain, each with its current leader
+function modeCards(d) {
+  return `<nav class="modes" aria-label="Ways to count Position Gain">${PG_MODES.map(([k, l, text]) => {
+    const m = MODE[k], top = api.computeTable(d, { metric: m.metric, split: m.split ?? true })[0];
+    return `<a class="mode" href="${link({ mode: k, round: S.round })}" data-stay ${k === S.pgmode ? 'aria-current="true"' : ""}><b>${l}</b><span>${text}</span>
+      ${top ? `<span class="mut">Leader: ${esc(top.name)} <span class="num">${m.show(top.value)}</span></span>` : ""}</a>`;
+  }).join("")}</nav>`;
+}
+function eventRows(ev, key) {
+  const m = MODE[key];
+  const order = key === "ters" ? [...ev.drivers].filter((x) => ev.ters.has(x.id)).sort((a, b) => b.finish - a.finish)
+    : m.metric === "pgc" ? ev.byGain.filter((x) => ev.pgcSplit.has(x.id))
+      : [...ev.byGain, ...ev.drivers.filter((x) => !x.classified)]; // retired cars at the bottom
+  return order.map((x, i) => ({ x, rank: i + 1, value: x.classified ? m.show(api.scoreIn(ev, x, m.metric, m.split ?? true)) : "–" }));
+}
+const eventTable = (ev, key, full) => table(["#", "Driver", ...(full ? ["Team"] : []), "Start → finish", MODE[key].unit], eventRows(ev, key).filter(({ x }) => matchQ(x.name, x.code, x.team)).map(({ x, rank, value }) =>
+  `<tr><td class="pos">${rank}</td><td>${driverCell(x, "", full ? "dphoto" : "dphoto sm")}</td>${full ? `<td>${teamCell(x.teamId, x.team)}</td>` : ""}<td class="num">${x.grid} → ${finishStr(x)}</td><td class="pts">${value}</td></tr>`));
+
+function ownChampionship(d, key, R) {
+  const m = MODE[key];
+  const opts = { metric: m.metric, split: m.split ?? true };
+  const ev = R || d.events.at(-1);
+  const top = (key === "ters" ? "" : modeCards(d)) + aboutHtml(key, d.events.at(-1));
+  if (R) return [top + `<h2 class="title sech">${raceLink(R)}</h2>` + eventTable(R, key, true), R.name];
+  const all = api.tableWithChanges(d, opts);
+  const avg = m.metric === "pgc"; // average start and finish show where the gains come from
+  const rows = all.filter((x) => matchQ(x.name, x.code, x.team)).map((x) => {
+    const [q, r] = avg ? avgQF(d, x.id) : [];
+    return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td>${driverCell(x)}</td><td>${teamCell(x.teamId, x.team)}</td>${avg ? `<td class="num">${q}</td><td class="num">${r}</td>` : ""}<td class="pts">${m.show(x.value)}</td></tr>`;
+  });
+  const main = `<h2 class="title sech">Season standings</h2>` + table(["#", "Δ", "Driver", "Team", ...(avg ? ["Avg start", "Avg finish"] : []), m.unit], rows);
+  return [top + podiumHtml(all, true, (x) => `${m.show(x.value)} ${m.unit.toLowerCase()}`) + chartHtml(d, opts, true) + twoCols(main, lastTitle(ev), eventTable(ev, key)),
+    `${rows.length} drivers • arrows compare with the previous event`];
+}
+
+// --- Drivers' and Constructors' Championship ---
+function realChampionship(d, isD) {
+  const opts = { who: isD ? "drivers" : "teams", metric: "real" };
+  const sd = rescore(d, S.scoring); // alternative scoring re-scores events; "official" returns d itself
+  const all = api.tableWithChanges(sd, opts);
+  if (S.scoring === "quali" && all.every((x) => !x.value)) return [aboutHtml(S.tab) + `<div class="card"><div class="cm">No qualifying data for this season.</div></div>`, ""];
+  const last = sd.events.at(-1);
+  // Drivers: who can still finish where (only while the season is running, official scoring)
+  const ptsLeft = isD && sd === d ? api.pointsLeft(d) : 0;
+  const reach = api.finishRange(all, ptsLeft);
+  const gap = new Map(all.map((x, i) => [x.id, !i ? "—" : all[i - 1].value === x.value ? "0" : "−" + fmtPts(all[i - 1].value - x.value)]));
+  const p2 = all.filter((x) => reach.get(x.id).best <= 2 && reach.get(x.id).worst >= 2);
+  const tagFor = (x) => reach.get(x.id).worst === 1 ? `<span class="tag champ">Champion</span>`
+    : ptsLeft > 0 && p2.length > 1 && p2.includes(x) ? `<span class="tag">P2 fight</span>` : "";
+  const rankCell = (x) => ptsLeft > 0
+    ? `<td class="pos"><button type="button" class="rankbtn" data-rank="${x.rank}" aria-label="Who can still finish P${x.rank}">${x.rank}</button></td>`
+    : `<td class="pos">${x.rank}</td>`;
+  const rows = all.filter((x) => matchQ(x.name, x.code || "", x.team || ""));
+  const sw = rows.some((x) => x.swins);
+  const cars = !isD && rows.some((x) => teamCarPhotoYear(S.season, x.id)); // no car pictures before 2019
+  const main = `<h2 class="title sech">Season standings</h2>` + (ptsLeft > 0 ? `<div id="reachNote" class="reachnote" aria-live="polite">${REACH_HINT}</div>` : "") + (isD
+    ? table(["#", "Δ", "Driver", "Team", "Wins", ...(sw ? ["Sprints"] : []), "Gap", "Pts"], rows.map((x) => {
+      const r = reach.get(x.id);
+      return `<tr data-reach="${r.best}-${r.worst}" data-code="${esc(x.code)}">${rankCell(x)}<td>${deltaCell(x)}</td><td>${driverCell(x, tagFor(x))}</td><td>${teamCell(x.teamId, x.team)}</td><td class="num">${x.wins}</td>${sw ? `<td class="num">${x.swins || ""}</td>` : ""}<td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
+    }))
+    : table(["#", "Δ", "Team", ...(cars ? ["Car"] : []), "Drivers", "Wins", "Gap", "Pts"], rows.map((x) =>
+      `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${logoFor(x.id, x.name)}<span>${bar(x.id)}${teamLink(x.id, x.name)} ${flagImg(d.teamNat[x.id])}</span></span></td>${cars ? `<td>${carFor(x.id, x.name)}</td>` : ""}<td>${teamDrivers(d, x.id)}</td><td class="num">${x.wins}</td><td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`)));
+  const side = isD
+    ? table([S.scoring === "quali" ? "Quali" : "Finish", "Driver", "Pts"], [...last.drivers].filter((x) => x.classified).sort((a, b) => a.finish - b.finish).slice(0, 10).map((x) =>
+      `<tr><td class="pos ${medalClass(x.finish)}">P${x.finish}</td><td>${driverCell(x, "", "dphoto sm")}</td><td class="pts">${fmtPts(x.realPoints)}</td></tr>`))
+    : table(["#", "Team", "Pts"], lastRoundTeams(last).map((t, i) =>
+      `<tr><td class="pos ${medalClass(i + 1)}">${i + 1}</td><td>${teamCell(t.id, t.name)}</td><td class="pts">${fmtPts(t.v)}</td></tr>`));
+  return [aboutHtml(S.tab) + podiumHtml(all, isD, (x) => `${fmtPts(x.value)} pts`) + chartHtml(sd, opts, isD) + (ptsLeft > 0 ? battlesHtml(all, reach, ptsLeft) : "") + twoCols(main, lastTitle(last), side),
+    `${rows.length} ${isD ? "drivers" : "teams"} • arrows compare with the previous event`];
+}
+const carFor = (id, name, cls = "carphoto", w = 130) => imgTag(teamCarPhotoYear(S.season, id), name + " car", cls, w);
+function teamDrivers(d, id) {
+  const m = new Map();
+  for (const ev of d.events) for (const x of ev.drivers) if (x.teamId === id) m.set(x.id, x);
+  return [...m.values()].map((x) => driverLink(x.id, x.family || x.name)).join(", ");
+}
+
+// --- Race pages ---
+// All results in one big table: a start and a finish column for every event (sprints before the Grand Prix)
+function matrixHtml(d) {
+  const drvs = api.getDriverStandings(d).filter((x) => matchQ(x.name, x.code, x.team));
+  const start = (row) => (/^\d+$/.test(row.gridRaw) && Number(row.gridRaw) > 0 ? row.gridRaw : "PL");
+  const body = drvs.map((x) => {
+    const cells = d.events.map((ev) => {
+      const row = ev.drivers.find((y) => y.id === x.id);
+      return row ? `<td class="num">${start(row)}</td><td class="${row.classified ? "pts" : "mut num"} ${medalClass(row.finish)}">${finishStr(row)}</td>` : `<td class="num mut">–</td><td class="num mut">–</td>`;
+    });
+    const [q, r] = avgQF(d, x.id);
+    return `<tr><td class="drv">${bar(x.teamId)}<b>${esc(x.code)}</b> <span class="drvname">${driverLink(x.id, x.name)}</span></td><td class="pts avg">${q}</td><td class="pts avg">${r}</td>${cells.join("")}</tr>`;
+  });
+  const flagOf = (ev) => flagImg(d.schedule.find((s) => s.round === ev.round)?.country);
+  return [aboutHtml("qr") + `<p class="mut note">Left number: starting place. Right number: finish. PL: started from the pit lane. DNF: did not finish, DNS: did not start, DSQ: disqualified. Pick a race for its full result.</p>
+    <div class="tscroll"><table class="matrix"><thead><tr><th rowspan="2">Driver</th><th colspan="2">Average</th>${d.events.map((ev) => `<th colspan="2"><a class="plain" href="${raceHref(ev.key)}" title="${esc(ev.name)}">${flagOf(ev)} R${ev.round}${ev.sprint ? " sprint" : ""}</a></th>`).join("")}</tr>
+    <tr>${`<th>Start</th><th>Finish</th>`.repeat(d.events.length + 1)}</tr></thead><tbody>${body.join("")}</tbody></table></div>`,
+  `${d.events.length} events × ${drvs.length} drivers`];
+}
+function racePage(d, R) {
+  const s = d.schedule.find((x) => x.round === R.round) || {};
+  const i = d.events.indexOf(R);
+  const step = (ev, label) => ev ? `<a class="button" href="${raceHref(ev.key)}">${label}: ${esc(ev.name.replace(" Grand Prix", ""))}</a>` : "";
+  const w = R.drivers.find((x) => x.finish === 1);
+  const mover = R.byGain[0];
+  const fact = (label, x, value) => x ? `<div class="pod" style="--team:${teamColor(x.teamId)}">${photoFor(x, "cardphoto")}<div><span class="mut">${label}</span><div class="podname">${driverLink(x.id, x.name)} ${flagImg(x.nat)}</div><div class="mut">${teamLink(x.teamId, x.team)}</div><div class="num podval">${value}</div></div></div>` : "";
+  const last = [...R.drivers].filter((x) => x.classified).sort((a, b) => b.finish - a.finish)[0];
+  const hasPower = R.powerList?.length > 0;
+  const rows = R.drivers.filter((x) => matchQ(x.name, x.code, x.team)).sort((a, b) => (a.finish ?? 99) - (b.finish ?? 99)).map((x) =>
+    `<tr><td class="pos ${medalClass(x.finish)}">${finishStr(x)}</td><td>${driverCell(x)}</td><td>${teamCell(x.teamId, x.team)}</td><td class="num">${x.grid}</td><td class="num">${x.gain === null ? "–" : gainStr(x.gain)}</td><td class="pts">${fmtPts(x.realPoints)}</td><td class="num">${fmtPts(R.pgcSplit.get(x.id) || 0)}</td><td class="num">${fmtPts(R.ters.get(x.id) || 0)}</td>${hasPower ? `<td class="num">${fmtPts(R.power.get(x.id) || 0)}</td>` : ""}<td class="mut">${esc(x.status)}</td></tr>`);
+  return [`<div class="racehead"><div>${flagImg(s.country)} <b>${esc(s.circuit || "")}</b> <span class="mut">Round ${R.round} · ${esc(R.date)}</span></div><div class="actions">${step(d.events[i - 1], "Previous")}${step(d.events[i + 1], "Next")}</div></div>
+    <section class="podium">${fact("Winner", w, "P1")}${fact("Most places gained", mover, mover && gainStr(mover.gain))}${fact("Last to finish", last, last && "P" + last.finish)}</section>
+    <p class="mut note">The last columns show what this result is worth in each championship.</p>`
+    + table(["Finish", "Driver", "Team", "Start", "Gain", "F1 pts", "PGC", "Reverse", ...(hasPower ? ["Power"] : []), "Status"], rows), `${R.drivers.length} drivers`];
+}
+function tracksHtml(d) {
+  const cards = d.schedule.filter((s) => matchQ(s.name, s.circuit, s.country)).map((s) => {
+    const rd = d.rounds.find((r) => r.round === s.round);
+    const sp = d.sprints.find((r) => r.round === s.round);
+    const scenic = trackCardPhoto(s.circuitId);
+    const img = scenic ? imgTag(scenic, s.name, "trackimg", 400) : wikiGpImg(S.season, s.name, s.wiki, "trackimg", s.name);
+    const won = (w, icon, label) => `<div class="twin">${sym(icon, label)} ${logoFor(w.teamId, w.team)} ${driverLink(w.id, w.name)} ${flagImg(w.nat)}</div>`;
+    return `<div class="tcard" ${rd ? `data-href="${raceHref(rd.key)}"` : ""}>
+      <div class="timg">${img}<span class="tround">R${s.round}</span>${sp ? `<a class="tsprint" href="${raceHref(sp.key)}">Sprint</a>` : ""}</div>
+      <div class="tbody"><div class="tname">${flagImg(s.country)} ${rd ? raceLink(rd) : esc(s.name)}</div>
+      <div class="tmeta">${esc(s.circuit)}</div>${rd?.winner ? won(rd.winner, "u", "Race winner") : `<div class="twin mut">${sym("s", "Race date")} ${esc(s.date)}</div>`}${sp?.winner ? won(sp.winner, "y", "Sprint winner") : ""}</div>
+    </div>`;
+  });
+  return [aboutHtml("tracks") + (cards.length ? `<div class="trackgrid">${cards.join("")}</div>` : `<div class="empty">No results</div>`), `${d.schedule.length} races`];
+}
+
+// --- Power Rankings ---
+function powerPage(d, R) {
+  const lastP = [...d.rounds].reverse().find((r) => r.powerList?.length);
+  const top = (IS_ADMIN ? powerEditorHtml(d, R) : "") + aboutHtml("power", lastP);
+  const listTable = (ev, full) => table(["Rank", "Driver", ...(full ? ["Team"] : []), "Score", "Pts"], ev.powerList.filter((x) => matchQ(x.name, x.code, x.team)).map((x) =>
+    `<tr><td class="pos ${medalClass(x.rank)}">P${x.rank}</td><td>${driverCell(x, "", full ? "dphoto" : "dphoto sm")}</td>${full ? `<td>${teamCell(x.teamId, x.team)}</td>` : ""}<td class="num">${x.score ?? "–"}</td><td class="pts">${fmtPts(x.pts)}</td></tr>`));
+  const none = (what) => top + `<div class="card"><div class="cb">No Power Rankings for ${esc(what)}</div><div class="cm">${IS_ADMIN ? "Enter drivers and scores in the editor above, then save." : `We collect them since 2026. <a href="${link({ season: DEFAULT_SEASON })}">Open ${DEFAULT_SEASON}</a>`}</div></div>`;
+  if (R) return [R.powerList?.length ? top + `<h2 class="title sech">${raceLink(R)}</h2>` + listTable(R, true) : none(R.name), R.name];
+  if (!lastP) return [none(S.season), ""];
+  const sort = S.powerSort || "pts";
+  const all = api.tableWithChanges(d, { metric: "power", powerSort: sort });
+  const th = (col, label) => `<button type="button" class="thsort" data-sort="${col}" aria-pressed="${sort === col}">${label}${sort === col ? " ▼" : ""}</button>`;
+  const on = (col) => (sort === col ? "colActive" : "");
+  const rows = all.filter((x) => matchQ(x.name, x.code, x.team)).map((x) =>
+    `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td>${driverCell(x)}</td><td>${teamCell(x.teamId, x.team)}</td><td class="num ${on("avg")}">${x.avgScore?.toFixed(2) ?? "–"}</td><td class="num ${on("score")}">${x.scoreCount ? fmtPts(x.scoreSum) : "–"}</td><td class="num">${x.wins}</td><td class="pts ${on("pts")}">${fmtPts(x.value)}</td></tr>`);
+  const main = `<h2 class="title sech">Season standings</h2>` + table(["#", "Δ", "Driver", "Team", th("avg", "Avg score"), th("score", "Score sum"), "Number 1s", th("pts", "Pts")], rows);
+  const show = { pts: (x) => `${fmtPts(x.value)} pts`, avg: (x) => `${x.avgScore?.toFixed(2) ?? "–"} avg`, score: (x) => `${fmtPts(x.scoreSum)} total` }[sort];
+  return [top + podiumHtml(all, true, show) + chartHtml(d, { metric: "power" }, true) + twoCols(main, lastTitle(lastP), listTable(lastP)),
+    `${rows.length} drivers • arrows compare with the previous Grand Prix`];
+}
+
+// --- History ---
+const SYSTEMS = [["real", "Formula 1", "The real points"], ["pgc", "PGC", "Best overtaker, F1 points"], ["pgns", "PGNS", "The same, ties not shared"], ["pg", "Position Gain", "Most places won"], ["ters", "Reverse", "Last finisher wins"]];
+const systemHref = (k, y) => link({ season: y, ...(k === "real" ? { tab: "drivers" } : k === "ters" ? { tab: "ters" } : { tab: "pg", mode: k }) });
+const seasonsSaved = Object.keys(SUMMARY.seasons).sort((a, b) => b - a);
+
+// Champion of every saved season under each system (data/summary.js), plus where the real champion placed in PGC
+function whoWouldWin() {
+  const rows = seasonsSaved.map((k) => SUMMARY.seasons[k]).filter((y) => matchQ(y.season, ...SYSTEMS.flatMap(([k]) => [y.champions[k]?.name, y.champions[k]?.code]))).map((y) => {
+    const cells = SYSTEMS.map(([k]) => {
+      const c = y.champions[k];
+      if (!c) return `<td class="mut">—</td>`;
+      const row = y.drivers.find((x) => x.id === c.id);
+      return `<td class="${k !== "real" && c.id === y.champions.real?.id ? "same" : ""}">${bar(c.teamId)}${driverLink(c.id, c.name, y.season)} ${flagImg(row?.nat)}${c.others.length ? ` <span class="mut">tied with ${c.others.map(esc).join(", ")}</span>` : ""}</td>`;
+    });
+    const r = y.drivers.find((x) => x.id === y.champions.real?.id)?.ranks.pgc;
+    return `<tr><td class="num">${seasonLink(y.season, { tab: "history" })}</td>${cells.join("")}<td class="num">${r ? "P" + r : "—"}</td></tr>`;
+  });
+  return `<h2 class="title sech">What if? Every champion since ${seasonsSaved.at(-1)}</h2>
+    <p class="intro">Same races, different rules. The first column is what really happened, the others show who would have won under our championships. Marked names won both ways. The last column is where the real champion finished in PGC.</p>`
+    + table(["Season", ...SYSTEMS.map(([, l]) => l), "Champion in PGC"], rows);
+}
+function historyHtml(d) {
+  const c = api.getChampions(d);
+  const y = SUMMARY.seasons[S.season];
+  const chips = `<nav class="years" aria-label="Seasons">${seasonsSaved.map((s) => `<a class="year" href="${link({ season: s })}" data-stay ${s === S.season ? 'aria-current="true"' : ""}>${s}</a>`).join("")}</nav>`;
+  const champs = `<section class="podium two">
+    ${c.driver ? `<div class="pod" style="--team:${teamColor(c.driver.teamId)}">${photoFor(c.driver, "cardphoto")}<div><span class="mut">World champion</span><div class="podname">${driverLink(c.driver.id, c.driver.name)} ${flagImg(c.driver.nat)}</div><div class="mut">${teamLink(c.driver.teamId, c.driver.team)}</div><div class="num podval">${fmtPts(c.driver.value)} pts · ${c.driver.wins} wins</div></div></div>` : ""}
+    ${c.team ? `<div class="pod" style="--team:${teamColor(c.team.id)}">${logoFor(c.team.id, c.team.name, S.season, "lg")}<div><span class="mut">Champion team</span><div class="podname">${teamLink(c.team.id, c.team.name)} ${flagImg(d.teamNat[c.team.id])}</div><div class="num podval">${fmtPts(c.team.value)} pts · ${c.team.wins} wins</div></div></div>` : ""}</section>`;
+  const other = y ? `<h2 class="title sech">Same season, other rules</h2><p class="intro">Who would have won ${S.season} under our own championships? Pick one to see its full table.</p>
+    <div class="cards">${SYSTEMS.slice(1).map(([k, l, text]) => {
+      const w = y.champions[k];
+      return `<div class="card sys"><a href="${systemHref(k, S.season)}"><b>${l}</b></a><span class="mut">${text}</span>${w ? driverCell({ ...(d.events.flatMap((e) => e.drivers).find((x) => x.id === w.id) || w) }) : ""}</div>`;
+    }).join("")}</div>` : "";
+  const flagOf = (r) => flagImg(d.schedule.find((s) => s.round === r.round)?.country);
+  const winners = `<h2 class="title sech">Race winners</h2>` + table(["Driver", "Team", "Wins", "Races won"], c.winners.filter((w) => matchQ(w.name, w.code, w.team)).map((w) =>
+    `<tr><td>${driverCell({ ...w, ...d.events.flatMap((e) => e.drivers).find((x) => x.id === w.id) })}</td><td>${teamCell(w.teamId, w.team)}</td><td class="pts">${w.wins}</td><td>${w.races.map((r) => `<a class="racechip" href="${raceHref(r.round)}">${flagOf(r)} ${esc(r.name.replace(" Grand Prix", ""))}</a>`).join("")}</td></tr>`));
+  return [`<p class="intro">Look back at any season: who won it, who won which race, and who would have won it under our own rules. Pick a year, or an older one (from ${MIN_SEASON}) in the list at the top.</p>${chips}
+    <h2 class="title sech">${S.season}: ${c.rounds} races, ${c.differentWinners} different winners</h2>${champs}${other}${winners}${whoWouldWin()}`, `${S.season} season`];
+}
+
+// --- Records: all-time bests over the saved seasons (data/summary.js) ---
+function recordsHtml() {
+  const cards = SUMMARY.records.map((r) => {
+    const years = String(r.season).split(", ");
+    const row = SUMMARY.seasons[years.at(-1)].drivers.find((x) => x.id === r.holder.id) || r.holder;
+    const tab = { bestPgSeason: { tab: "pg" }, mostPgcTitles: { tab: "pg", mode: "pgc" }, mostTersTitles: { tab: "ters" } }[r.key] || { tab: "drivers" };
+    const where = r.race ? `<a class="plain" href="${raceHref(r.round, years[0])}">${esc(r.race)} ${years[0]}</a>${r.grid ? `, from ${r.grid} to ${r.finish}` : ""}` : years.map((y) => seasonLink(y, tab)).join(", ");
+    const others = r.others?.length ? `<div class="cm">Shared with ${r.others.map((n) => {
+      const y = seasonsSaved.find((s) => SUMMARY.seasons[s].drivers.some((x) => x.name === n));
+      return driverLink(SUMMARY.seasons[y].drivers.find((x) => x.name === n).id, n, y);
+    }).join(", ")}</div>` : "";
+    return `<div class="card rec">${photoByName(row, "cardphoto", years.at(-1))}<div>
+      <h2>${esc(r.label)}</h2><div class="num recv">${r.value}</div>
+      <div class="podname">${driverLink(r.holder.id, r.holder.name, years.at(-1))} ${flagImg(row.nat)}</div>
+      <div class="cm">${where}</div>${others}<p class="cm">${RECORD_NOTE[r.key] || ""}</p></div></div>`;
+  });
+  return [`<p class="intro">The best numbers of all ${seasonsSaved.length} seasons from ${seasonsSaved.at(-1)} to ${seasonsSaved[0]}. <a href="${link({ tab: "pg", mode: "pgc" })}">PGC</a> and <a href="${link({ tab: "ters" })}">Reverse</a> are our own championships.</p><div class="records">${cards.join("")}</div>`,
+    `${seasonsSaved.length} seasons`];
+}
+
+// --- Driver and team pages ---
+const rk = (r) => (r ? "P" + r : "—");
+const RANKS = [["real", "Championship"], ["pg", "PG"], ["pgnn", "PGNN"], ["pgc", "PGC"], ["pgns", "PGNS"], ["ters", "Reverse"], ["power", "Power"]];
+function rankBoxes(ranks) {
+  return `<div class="rkgrid">${RANKS.map(([k, l]) => {
+    const href = link(k === "real" ? { tab: S.team ? "teams" : "drivers" } : k === "ters" || k === "power" ? { tab: k } : { tab: "pg", mode: k });
+    return `<a class="rkbox" href="${href}"><span class="mut">${l}</span><b class="num">${rk(ranks[k])}</b></a>`;
+  }).join("")}</div>`;
+}
+function driverPage(d, id) {
+  const x = api.computeTable(d, { metric: "real" }).find((y) => y.id === id);
+  const p = driverProfile(d, id);
+  const races = table(["Event", "Start", "Finish", "Gain", "Status"], p.races.map((r) =>
+    `<tr><td>${raceLink(r)}</td><td class="num">${esc(r.grid || "–")}</td><td class="num ${medalClass(r.finish)}">${r.finish ? "P" + r.finish : "–"}</td><td class="num">${r.gain === null ? "–" : gainStr(r.gain)}</td><td class="mut">${esc(r.status)}</td></tr>`));
+  const h2h = p.h2h.map((h) => `<div class="card"><div class="ct">Against ${driverLink(h.mate.id, h.mate.name)} · ${h.races} races</div>
+    <div class="cm">Qualifying <b class="num">${h.quali[0]}–${h.quali[1]}</b> · Race <b class="num">${h.race[0]}–${h.race[1]}</b></div></div>`).join("");
+  const career = seasonsSaved.map((y) => ({ y, r: SUMMARY.seasons[y].drivers.find((z) => z.id === id) })).filter((c) => c.r);
+  const careerT = table(["Season", "Team", "Rank", "Pts", "Wins", "PGC"], career.map(({ y, r }) =>
+    `<tr><td class="num">${seasonLink(y, { tab: S.tab, driver: id })}</td><td>${teamCell(r.teamId, r.team, y)}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points.real)}</td><td class="num">${r.wins}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
+  return [`<div class="phead" style="border-left-color:${teamColor(x.teamId)}">${photoFor(x, "cardphoto")}
+      <div><h2>${esc(x.name)}</h2><div class="pmeta">${flagImg(x.nat)} ${teamCell(x.teamId, x.team)} <span class="mut">${esc(S.season)}</span></div></div>
+      <a class="button" href="${link({})}">Close</a></div>
+    <p class="mut note">Place in every championship this season. Pick one to see its table.</p>${rankBoxes(p.ranks)}
+    <div class="cols even"><div><h2 class="title sech">Race by race</h2>${races}</div>
+    <div><h2 class="title sech">Against teammates</h2><div class="cards">${h2h || `<div class="cm mut">No teammate this season.</div>`}</div>
+    ${career.length ? `<h2 class="title sech">Career ${career.at(-1).y}–${career[0].y}</h2>${careerT}` : ""}</div></div>`, ""];
+}
+function teamPage(d, id) {
+  const t = api.computeTable(d, { who: "teams", metric: "real" }).find((y) => y.id === id);
+  const p = teamProfile(d, id);
+  const drivers = p.drivers.map((x) => `<div class="pod" style="--team:${teamColor(id)}">${photoFor(x, "cardphoto")}<div><span class="mut">${x.starts} races</span>
+    <div class="podname">${driverLink(x.id, x.name)} ${flagImg(x.nat)}</div><div class="num podval">${fmtPts(x.points)} pts</div><div class="mut">${x.wins} wins · best finish ${x.best ? "P" + x.best : "–"}</div></div></div>`).join("");
+  const races = table(["Event", "Cars", "Pts"], p.races.map((r) =>
+    `<tr><td>${raceLink(r)}</td><td>${[...r.cars].sort((a, b) => (a.finish ?? 99) - (b.finish ?? 99)).map((x) => `<span class="carres">${driverLink(x.id, x.code)} <span class="num ${medalClass(x.finish)}">${finishStr(x)}</span></span>`).join("")}</td><td class="pts">${fmtPts(r.points)}</td></tr>`));
+  const past = seasonsSaved.map((y) => ({ y, r: SUMMARY.seasons[y].teams.find((z) => z.id === id), dr: SUMMARY.seasons[y].drivers.filter((z) => z.teamId === id) })).filter((c) => c.r);
+  const pastT = table(["Season", "Drivers", "Rank", "Pts", "Wins", "PGC"], past.map(({ y, r, dr }) =>
+    `<tr><td class="num">${seasonLink(y, { tab: S.tab, team: id })}</td><td>${dr.map((x) => driverLink(x.id, x.name, y)).join(", ")}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points)}</td><td class="num">${r.wins}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
+  return [`<div class="phead" style="border-left-color:${teamColor(id)}">${logoFor(id, t.name, S.season, "xl")}
+      <div><h2>${esc(t.name)}</h2><div class="pmeta">${flagImg(d.teamNat[id])} <span class="mut">${esc(S.season)} · ${fmtPts(t.value)} pts · ${t.wins} wins</span></div></div>
+      ${carFor(id, t.name, "bigcar", 420)}<a class="button" href="${link({})}">Close</a></div>
+    <p class="mut note">Both cars together, in every championship this season.</p>${rankBoxes(p.ranks)}
+    <h2 class="title sech">Drivers</h2><section class="podium">${drivers}</section>
+    <div class="cols even"><div><h2 class="title sech">Race by race</h2>${races}</div>
+    ${past.length ? `<div><h2 class="title sech">Seasons since ${seasonsSaved.at(-1)}</h2>${pastT}</div>` : ""}</div>`, ""];
+}
+
 function render() {
   const badRound = S.data && S.round && !api.getRound(S.data, S.round); // link to a round this season lacks
-  const badDriver = S.data && S.driver && !S.data.events.some((ev) => ev.drivers.some((x) => x.id === S.driver)); // not in this season
+  const drives = (test) => S.data.events.some((ev) => ev.drivers.some(test));
+  const badDriver = S.data && S.driver && !drives((x) => x.id === S.driver); // not in this season
+  const badTeam = S.data && S.team && !drives((x) => x.teamId === S.team);
   if (badRound) S.round = "";
   if (badDriver) S.driver = "";
-  if (badRound || badDriver) history.replaceState(null, "", viewHash() || location.pathname + location.search); // fix the entry in place so Back isn't trapped
+  if (badTeam) S.team = "";
+  if (badRound || badDriver || badTeam) history.replaceState(null, "", viewHash() || location.pathname + location.search); // fix the entry in place so Back isn't trapped
   markTab();
-  fillRounds();
   const d = S.data;
   if (!d) return;
+  fillRounds();
   $("updated").textContent = `Source: ${d.source} • ${d.completed} rounds`;
   const R = S.round ? api.getRound(d, S.round) : null;
-  let html = "", stat = "";
-
-  if (S.tab === "records") {
-    html = recordsHtml();
-    stat = `All-time records • ${Object.keys(SUMMARY.seasons).length} saved seasons`;
-  } else if (S.driver) {
-    html = profileHtml(d, S.driver);
-    stat = "Driver profile";
-  } else if (S.tab === "tracks") {
-    const cards = d.schedule.filter((s) => matchQ(s.name, s.circuit)).map((s) => {
-      const rd = d.rounds.find((r) => r.round === s.round);
-      const sp = d.sprints.find((r) => r.round === s.round);
-      const scenic = trackCardPhoto(s.circuitId);
-      const img = scenic ? imgTag(scenic, s.name, "trackimg") : wikiGpImg(S.season, s.name, s.wiki, "trackimg", s.name);
-      const winLogo = (w) => imgTag(logoSrc(S.season, w.teamId), w.name, "logo-chip sm");
-      const win = rd && rd.winner
-        ? `<div class="twin">${sym("u", "Race winner")} ${winLogo(rd.winner) || `<b>${esc(rd.winner.code)}</b>`} <span>${esc(rd.winner.name)}</span></div>`
-        : `<div class="twin mut">${sym("s", "Race date")} ${esc(s.date)}</div>`;
-      const swin = sp && sp.winner
-        ? `<div class="twin">${sym("y", "Sprint winner")} ${winLogo(sp.winner) || `<b>${esc(sp.winner.code)}</b>`} <span>${esc(sp.winner.name)}</span></div>`
-        : "";
-      return `<div class="tcard" data-round="${s.round}">
-        <div class="timg">${img}<span class="tround">R${s.round}</span>${sp ? `<span class="tsprint">Sprint</span>` : ""}</div>
-        <div class="tbody"><div class="tname">${rd ? `<button type="button" class="dlink">${esc(s.name)}</button>` : esc(s.name)}</div>
-        <div class="tmeta">${esc(s.circuit)}</div>${win}${swin}</div>
-      </div>`;
-    });
-    html = cards.length ? `<div class="trackgrid">${cards.join("")}</div>` : `<div class="empty">No results</div>`;
-    stat = `${d.schedule.length} tracks • click a card for Grid/Race detail`;
-  } else if (S.tab === "drivers" || S.tab === "teams") {
-    const isD = S.tab === "drivers";
-    const opts = { who: isD ? "drivers" : "teams", metric: "real" };
-    const sd = rescore(d, S.scoring); // alternative scoring re-scores events; "official" returns d itself
-    if (sd.events.length >= 2) {
-      const all = api.tableWithChanges(sd, opts);
-      const rows = all.filter((x) => matchQ(x.name, x.code || ""));
-      const last = sd.events[sd.events.length - 1];
-      // Drivers: who can still finish where (only while the season is running, official scoring)
-      const ptsLeft = isD && sd === d ? api.pointsLeft(d) : 0;
-      const reach = api.finishRange(all, ptsLeft);
-      const gap = new Map(all.map((x, i) => [x.id, !i ? "—" : all[i - 1].value === x.value ? "0" : "−" + fmtPts(all[i - 1].value - x.value)]));
-      const p2 = all.filter((x) => reach.get(x.id).best <= 2 && reach.get(x.id).worst >= 2);
-      const tagFor = (x) => reach.get(x.id).worst === 1 ? `<span class="tag champ">Champion</span>`
-        : ptsLeft > 0 && p2.length > 1 && p2.includes(x) ? `<span class="tag">P2 fight</span>` : "";
-      const rankCell = (x) => ptsLeft > 0
-        ? `<td class="pos"><button type="button" class="rankbtn" data-rank="${x.rank}" aria-label="Who can still finish P${x.rank}">${x.rank}</button></td>`
-        : `<td class="pos">${x.rank}</td>`;
-      let left;
-      if (isD) {
-        const top = [...last.drivers].filter((x) => x.classified).sort((a, b) => a.finish - b.finish).slice(0, 10);
-        left = table([S.scoring === "quali" ? "Quali" : "Finish", "Driver", "Pts"], top.map((x) =>
-          `<tr><td class="pos ${medalClass(x.finish)}">P${x.finish}</td><td>${drvResult(x)}</td><td class="pts">${fmtPts(x.realPoints)}</td></tr>`));
-      } else {
-        left = table(["Team", "Pts"], lastRoundTeams(last).map((t, i) =>
-          `<tr><td class="${medalClass(i + 1)}"><span class="who">${teamImgFor(d, t.id, t.name, "logo-chip", "logo")}${esc(t.name)}</span></td><td class="pts">${fmtPts(t.v)}</td></tr>`));
-      }
-      const right = (ptsLeft > 0 ? `<div id="reachNote" class="reachnote" aria-live="polite">${REACH_HINT}</div>` : "") +
-        table(isD ? ["#", "Δ", "Driver", "Team", "W"].concat(rows.some((x) => x.swins) ? ["SW"] : []).concat(["Gap", "Pts"]) : ["#", "Δ", "Team", "W", "Pts"],
-        rows.map((x) => {
-          const bar = `<span class="tbar" style="background:${teamColor(isD ? x.teamId : x.id)}"></span>`;
-          if (isD) {
-            const ph = photoFor(x, "dphoto");
-            const r = reach.get(x.id);
-            return `<tr data-reach="${r.best}-${r.worst}" data-code="${esc(x.code)}">${rankCell(x)}<td>${deltaCell(x)}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${dlink(x)} ${tagFor(x)}</span></span></td><td>${esc(x.team)}</td><td class="num">${x.wins}</td>${x.swins ? `<td class="num">${x.swins}</td>` : (rows.some((y) => y.swins) ? "<td></td>" : "")}<td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
-          }
-          const logo = teamImgFor(d, x.id, x.name, "logo-chip", "logo");
-          const car = teamImgFor(d, x.id, x.name, "carphoto", "car");
-          return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${logo}${car}<span>${bar}${esc(x.name)}</span></span></td><td class="num">${x.wins}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
-        }));
-      const noQuali = S.scoring === "quali" && all.every((x) => !x.value);
-      const chart = isD ? `<div class="chartcard">${chartSvg(pointsSeries(sd), sd.events.map((e) => (e.sprint ? "" : "R" + e.round)), teamColor, $("content").clientWidth)}</div>` : "";
-      html = noQuali ? `<div class="card"><div class="cm">No qualifying data for this season.</div></div>`
-        : chart + (ptsLeft > 0 ? battlesHtml(all, reach, ptsLeft) : "") + standingsView(last, left, right);
-      stat = `${rows.length} ${isD ? "drivers" : "teams"} • arrows vs previous event`;
-    } else {
-      const rows = api.computeTable(sd, opts).filter((x) => matchQ(x.name, x.code || ""));
-      const hasSw2 = rows.some((x) => x.swins);
-      html = table(isD ? ["#", "Driver", "Team", "Wins"].concat(hasSw2 ? ["SW"] : []).concat(["Pts"]) : ["#", "Team", "Wins", "Pts"],
-        rows.map((x, i) => {
-          const bar = `<span class="tbar" style="background:${teamColor(isD ? x.teamId : x.id)}"></span>`;
-          if (isD) {
-            const ph = photoFor(x, "dphoto");
-            return `<tr><td class="pos">${i + 1}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td>${esc(x.team)}</td><td class="num">${x.wins}</td>${hasSw2 ? `<td class="num">${x.swins || ""}</td>` : ""}<td class="pts">${fmtPts(x.value)}</td></tr>`;
-          }
-          const logo = teamImgFor(d, x.id, x.name, "logo-chip", "logo");
-          return `<tr><td class="pos">${i + 1}</td><td><span class="who">${logo}<span>${bar}${esc(x.name)}</span></span></td><td class="num">${x.wins}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
-        }));
-      stat = `${rows.length} ${isD ? "drivers" : "teams"}`;
-    }
-  } else if (S.tab === "qr") {
-    if (!R) {
-      // Big matrix like Excel: drivers as rows, Grid/Race columns per event
-      // (sprint columns come before the GP on sprint weekends)
-      const drvs = api.getDriverStandings(d).filter((x) => matchQ(x.name, x.code, x.team));
-      const sprintByRound = new Map(d.sprints.map((s) => [s.round, s]));
-      const cols = [];
-      for (const rd of d.rounds) {
-        const sp = sprintByRound.get(rd.round);
-        if (sp) cols.push({ ev: sp, q: `R${rd.round}S-Q`, r: `R${rd.round}S-R` });
-        cols.push({ ev: rd, q: `R${rd.round} Q`, r: `R${rd.round} R` });
-      }
-      const shortStatus = (s) => s === "Did not start" ? "DNS" : s === "Disqualified" ? "DSQ" : "DNF";
-      const body = drvs.map((x) => {
-        const cells = [`<td class="drv"><b>${esc(x.code)}</b> ${esc(x.name)}</td>`];
-        let gS = 0, gN = 0, fS = 0, fN = 0;
-        for (const c of cols) {
-          const row = c.ev.drivers.find((y) => y.id === x.id);
-          if (!row) { cells.push(`<td class="num">–</td>`, `<td class="num">–</td>`); continue; }
-          const raw = String(row.gridRaw);
-          const gd = /^\d+$/.test(raw) && Number(raw) > 0 ? Number(raw) : null;
-          cells.push(`<td class="num">${gd === null ? "PL" : gd}</td>`);
-          if (row.classified) cells.push(`<td class="pts">P${row.finish}</td>`);
-          else cells.push(`<td class="mut num">${shortStatus(row.status)}</td>`);
-          if (gd !== null) { gS += gd; gN++; }
-          if (row.classified) { fS += row.finish; fN++; }
-        }
-        const avg = (s, n) => n ? (Math.round(s / n * 10) / 10) : "–";
-        cells.push(`<td class="pts avg">${avg(gS, gN)}</td>`, `<td class="pts avg">${avg(fS, fN)}</td>`);
-        return `<tr>${cells.join("")}</tr>`;
-      });
-      const head = ["Driver", ...cols.flatMap((c) => [c.q, c.r]), "AVG Q", "AVG R"];
-      html = `<div class="tscroll"><table class="matrix"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div>`;
-      stat = `${cols.length} events × ${drvs.length} drivers • AVG-Q: all events, AVG-R: classified only`;
-    } else {
-      const list = R.drivers.filter((x) => matchQ(x.name, x.code, x.team));
-      html = table(["Grid", "Driver", "Finish", "Gain", "Status"],
-        [...list].sort((a, b) => (a.grid - b.grid)).map((x) =>
-          `<tr><td class="pos">${x.grid}</td><td>${drvResult(x)}</td><td class="${medalClass(x.finish)}">${x.finish === null || x.finish === undefined ? "–" : "P" + x.finish}</td><td class="pts">${x.gain === null ? "–" : (x.gain > 0 ? "+" : "") + x.gain}</td><td class="mut">${esc(x.status)}</td></tr>`));
-      stat = R.name + ` • ${list.length} drivers`;
-    }
-  } else if (S.tab === "pg") {
-    // Single tab, championship picker on top: pg / pgnn / pgc / pgns
-    const mode = S.pgmode || "pg";
-    const isPts = mode === "pgc" || mode === "pgns";
-    const split = mode === "pgc";
-    const metric = isPts ? "pgc" : mode;
-    const label = (PG_MODES.find(([k]) => k === mode) || [])[1] || mode.toUpperCase();
-    const short = isPts ? "Pts" : mode === "pgnn" ? "PGNN" : "PG";
-    const lastEv = d.events[d.events.length - 1];
-    if (R) {
-      const map = isPts ? (split ? R.pgcSplit : R.pgns) : null;
-      const list = R.byGain.filter((x) => (!map || map.has(x.id)) && matchQ(x.name, x.code));
-      html = table(isPts ? ["#", "Driver", "Grid → Finish", "Gain", "Pts"] : ["#", "Driver", "Grid → Finish", short],
-        list.map((x, i) => {
-          const v = isPts ? map.get(x.id) : mode === "pgnn" ? Math.max(0, x.gain) : x.gain;
-          const vCell = isPts ? fmtPts(v) : (v > 0 ? "+" : "") + v;
-          const mid = isPts ? `<td>${x.grid} → ${x.finish}</td><td class="num">+${x.gain}</td>` : `<td>${x.grid} → ${x.finish}</td>`;
-          return `<tr><td class="pos">${i + 1}</td><td>${drvResult(x)}</td>${mid}<td class="pts">${vCell}</td></tr>`;
-        }));
-      stat = `${R.name} • ${label}`;
-    } else if (d.events.length >= 2) {
-      const rows = api.tableWithChanges(d, { who: "drivers", metric, split }).filter((x) => matchQ(x.name, x.code));
-      const map = isPts ? (split ? lastEv.pgcSplit : lastEv.pgns) : null;
-      // PG/PGNN left panel: full grid (unclassified at bottom); PGC/PGNS: scorers only
-      const fullGrid = [...lastEv.drivers].sort((a, b) => (b.gain ?? -999) - (a.gain ?? -999));
-      const leftList = isPts
-        ? lastEv.byGain.filter((x) => map.has(x.id))
-        : fullGrid;
-      const left = table(isPts ? ["#", "Driver", "Grid → Finish", "Pts"] : ["#", "Driver", "Grid → Finish", short], leftList.map((x, i) => {
-        const gf = `${x.grid} → ${x.finish ?? (x.status === "Did not start" ? "DNS" : "DNF")}`;
-        let vCell;
-        if (isPts) vCell = fmtPts(map.get(x.id));
-        else if (x.gain === null || x.gain === undefined) vCell = `<span class="mut">–</span>`;
-        else { const v = mode === "pgnn" ? Math.max(0, x.gain) : x.gain; vCell = (v > 0 ? "+" : "") + v; }
-        return `<tr><td class="pos">${i + 1}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${gf}</td><td class="pts">${vCell}</td></tr>`;
-      }));
-      const right = isPts
-        ? table(["#", "Δ", "Driver", "Team", "AVG Q", "AVG R", short],
-          rows.map((x) => {
-            const [oq, of] = avgQF(d, x.id);
-            return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${esc(x.team)}</td><td class="num">${oq}</td><td class="num">${of}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
-          }))
-        : table(["#", "Δ", "Driver", "Team", short],
-          rows.map((x) => {
-            const vCell = (x.value > 0 ? "+" : "") + x.value;
-            return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${esc(x.team)}</td><td class="pts">${vCell}</td></tr>`;
-          }));
-      html = standingsView(lastEv, left, right);
-      stat = `${rows.length} drivers • ${label} • arrows vs previous event`;
-    } else {
-      const rows = api.computeTable(d, { who: "drivers", metric, split }).filter((x) => matchQ(x.name, x.code));
-      html = table(["#", "Driver", "Team", short],
-        rows.map((x, i) => {
-          const vCell = isPts ? fmtPts(x.value) : (x.value > 0 ? "+" : "") + x.value;
-          return `<tr><td class="pos">${i + 1}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${esc(x.team)}</td><td class="pts">${vCell}</td></tr>`;
-        }));
-      stat = `${rows.length} drivers • season total`;
-    }
-  } else if (S.tab === "ters") {
-    if (R) {
-      const cls = [...R.drivers].filter((x) => x.classified).sort((a, b) => b.finish - a.finish);
-      const list = cls.filter((x) => R.ters.has(x.id) && matchQ(x.name, x.code));
-      html = table(["Rev #", "Driver", "Finish", "Pts"],
-        list.map((x, i) => `<tr><td class="pos">${i + 1}</td><td>${drvResult(x)}</td><td>P${x.finish}</td><td class="pts">${fmtPts(R.ters.get(x.id))}</td></tr>`));
-      stat = `${R.name} • back-to-front`;
-    } else if (d.events.length >= 2) {
-      const rows = api.tableWithChanges(d, { who: "drivers", metric: "ters" }).filter((x) => matchQ(x.name, x.code));
-      const last = d.events[d.events.length - 1];
-      const cls = [...last.drivers].filter((x) => x.classified).sort((a, b) => b.finish - a.finish);
-      const left = table(["Rev #", "Driver", "Pts"], cls.filter((x) => last.ters.has(x.id)).map((x, i) =>
-        `<tr><td class="pos">${i + 1}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td class="pts">${fmtPts(last.ters.get(x.id))}</td></tr>`));
-      const right = table(["#", "Δ", "Driver", "Team", "Pts"],
-        rows.map((x) => `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${esc(x.team)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`));
-      html = standingsView(last, left, right);
-      stat = `${rows.length} drivers • arrows vs previous round`;
-    } else {
-      const rows = api.computeTable(d, { who: "drivers", metric: "ters" }).filter((x) => matchQ(x.name, x.code));
-      html = table(["#", "Driver", "Team", "Pts"],
-        rows.map((x, i) => `<tr><td class="pos">${i + 1}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${esc(x.team)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`));
-      stat = `${rows.length} drivers • season total`;
-    }
-  } else if (S.tab === "power") {
-    const editor = IS_ADMIN ? powerEditorHtml(d, R) : "";
-    if (R) {
-      const list = (R.powerList || []).filter((x) => matchQ(x.name, x.code, x.team));
-      if (list.length) {
-        html = editor + table(["Rank", "Driver", "Team", "Score", "Pts"],
-          list.map((x) => {
-            const bar = `<span class="tbar" style="background:${teamColor(x.teamId)}"></span>`;
-            const ph = photoFor(x, "dphoto");
-            return `<tr><td class="pos ${medalClass(x.rank)}">P${x.rank}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td>${esc(x.team)}</td><td class="num">${x.score !== null ? x.score : "-"}</td><td class="pts">${fmtPts(x.pts)}</td></tr>`;
-          }));
-        stat = `${R.name} • Power Rankings (${list.length} drivers)`;
-      } else {
-        html = editor + `<div class="card"><div class="cb">No Power Rankings for ${esc(R.name)}</div><div class="cm">${IS_ADMIN ? "Enter drivers and scores in the editor above, then save." : "Rankings appear here after each Grand Prix."}</div></div>`;
-        stat = `${R.name} • No Power Rankings data yet`;
-      }
-    } else {
-      const sort = S.powerSort || "pts";
-      const rows = api.tableWithChanges(d, { who: "drivers", metric: "power", powerSort: sort }).filter((x) => matchQ(x.name, x.code, x.team));
-      const hasAny = rows.some((x) => x.value > 0 || (x.scoreCount || 0) > 0);
-
-      const sortBar = `
-        <div class="powerSortBar">
-          <span class="mut">Sort by:</span>
-          <button class="button ${sort === "pts" ? "primary" : ""}" data-sort="pts">Total points (25-1)</button>
-          <button class="button ${sort === "avg" ? "primary" : ""}" data-sort="avg">Average score</button>
-          <button class="button ${sort === "score" ? "primary" : ""}" data-sort="score">Total score</button>
-        </div>
-      `;
-
-      const thSort = (col, label) => {
-        const isActive = sort === col;
-        return `<span class="${isActive ? "sortActive" : "sortable"}" data-sort="${col}">${label}${isActive ? ` <span class="sortArrow">▼</span>` : ""}</span>`;
-      };
-
-      const tableHtml = table([
-        "#",
-        "Δ",
-        "Driver",
-        "Team",
-        thSort("avg", "Avg"),
-        thSort("score", "Score sum"),
-        "Wins",
-        thSort("pts", "Pts"),
-      ], rows.map((x) => {
-        const bar = `<span class="tbar" style="background:${teamColor(x.teamId)}"></span>`;
-        const ph = photoFor(x, "dphoto");
-        const avgStr = x.avgScore !== null && x.avgScore !== undefined ? x.avgScore.toFixed(2) : "-";
-        const scoreStr = x.scoreCount > 0 ? (Number.isInteger(x.scoreSum) ? String(x.scoreSum) : x.scoreSum.toFixed(1)) : "-";
-        return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td>${esc(x.team)}</td><td class="num ${sort === "avg" ? "colActive" : ""}">${avgStr}</td><td class="num ${sort === "score" ? "colActive" : ""}">${scoreStr}</td><td class="num">${x.wins}</td><td class="pts ${sort === "pts" ? "colActive" : ""}">${fmtPts(x.value)}</td></tr>`;
-      }));
-
-      const right = sortBar + tableHtml;
-
-      const lastWithPower = [...d.rounds].reverse().find((r) => r.powerList && r.powerList.length);
-      if (lastWithPower) {
-        const list = lastWithPower.powerList.filter((x) => matchQ(x.name, x.code, x.team));
-        const left = table(["Rank", "Driver", "Score", "Pts"],
-          list.map((x) => {
-            const ph = photoFor(x, "dphoto sm");
-            return `<tr><td class="pos ${medalClass(x.rank)}">P${x.rank}</td><td><span class="who">${ph}<span><b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td class="num">${x.score !== null ? x.score : "-"}</td><td class="pts">${fmtPts(x.pts)}</td></tr>`;
-          }));
-        html = editor + standingsView(lastWithPower, left, right);
-        stat = `${S.season} championship, then ${lastWithPower.name}`;
-      } else {
-        html = editor + (hasAny ? right : `<div class="card"><div class="cb">No Power Rankings entered yet for ${esc(S.season)}</div><div class="cm">${IS_ADMIN ? "Enter drivers and scores in the editor above, then save." : "Rankings appear here after each Grand Prix."}</div></div>`);
-        stat = `${S.season} Aramco Power Rankings Championship`;
-      }
-    }
-  } else if (S.tab === "history") {
-    const c = api.getChampions(d);
-    const dph = c.driver ? photoFor(c.driver, "cardphoto") : "";
-    const dcol = c.driver ? teamColor(c.driver.teamId) : "";
-    const tcol = c.team ? teamColor(c.team.id) : "";
-    const tlogo = c.team ? teamImgFor(d, c.team.id, c.team.name, "logo-chip lg", "logo") : "";
-    html = `<div class="cards">
-      <div class="card"><div class="ct">Drivers' Champion</div><div class="cb">${dph}<span><span class="tbar" style="background:${dcol}"></span><b>${c.driver ? esc(c.driver.code) : "—"}</b> ${c.driver ? esc(c.driver.name) : ""}</span></div><div class="cm">${c.driver ? fmtPts(c.driver.value) + " pts • " + c.driver.wins + " wins" : ""}</div></div>
-      <div class="card"><div class="ct">Constructors' Champion</div><div class="cb">${tlogo}<b><span class="tbar" style="background:${tcol}"></span>${c.team ? esc(c.team.name) : "—"}</b></div><div class="cm">${c.team ? fmtPts(c.team.value) + " pts • " + c.team.wins + " wins" : ""}</div></div>
-      <div class="card"><div class="ct">Season</div><div class="cb"><b>${esc(S.season)}</b></div><div class="cm">${c.rounds} rounds • ${c.differentWinners} different winners</div></div>
-    </div>
-    <h2 class="title sech">Who won where</h2>` + table(["Driver", "Team", "Wins", "Races won"],
-      c.winners.filter((w) => matchQ(w.name, w.code, w.team)).map((w) =>
-        `<tr><td><b>${esc(w.code)}</b> ${esc(w.name)}</td><td>${esc(w.team)}</td><td class="pts">${w.wins}</td><td>${w.races.map((r) => `<span class="racechip">R${r.round} ${esc(r.name.replace(" Grand Prix", ""))}</span>`).join("")}</td></tr>`))
-      + whoWouldWin();
-    stat = `${S.season} season overview`;
-  }
+  const page = {
+    tracks: () => tracksHtml(d),
+    drivers: () => realChampionship(d, true),
+    teams: () => realChampionship(d, false),
+    qr: () => (R ? racePage(d, R) : matrixHtml(d)),
+    pg: () => ownChampionship(d, S.pgmode, R),
+    ters: () => ownChampionship(d, "ters", R),
+    power: () => powerPage(d, R),
+    history: () => historyHtml(d),
+    records: recordsHtml,
+  }[S.tab];
+  // A season without a finished race has a calendar only
+  const [html, stat] = S.driver ? driverPage(d, S.driver) : S.team ? teamPage(d, S.team)
+    : d.events.length || S.tab === "tracks" || S.tab === "records" ? page()
+      : [`<div class="card"><div class="cb">${esc(S.season)} has not started yet</div><div class="cm">Results appear here after the first race. <a href="${link({ tab: "tracks" })}">See the calendar</a></div></div>`, ""];
+  if (S.tab === "qr" && R && !S.driver && !S.team) $("title").textContent = R.name;
   $("content").innerHTML = html;
   $("statLine").textContent = stat;
   if (S.tab === "drivers") initReach();
   if (S.tab === "power") {
-    if (IS_ADMIN) initPowerEditor(d);
-    document.querySelectorAll("[data-sort]").forEach((el) => {
-      el.onclick = (e) => {
-        e.stopPropagation();
-        const s = el.dataset.sort;
-        if (s && s !== S.powerSort) {
-          S.powerSort = s;
-          const pSel = $("powerSort");
-          if (pSel) pSel.value = s;
-          render();
-        }
-      };
-    });
+    if (IS_ADMIN && $("prInput")) initPowerEditor(d);
+    for (const el of document.querySelectorAll("[data-sort]")) el.onclick = () => { S.powerSort = el.dataset.sort; render(); };
   }
   hydrateWiki($("content"));
   dressTables($("content"));
   initChart();
   showNextRace();
   syncHash();
-  const tg = document.querySelector("#content .trackgrid");
-  if (tg) tg.onclick = (e) => {
-    const c = e.target.closest(".tcard");
-    if (!c) return;
-    const r = api.getRound(S.data, c.dataset.round);
-    if (!r) return; // no detail for unrun races yet
-    S.round = c.dataset.round;
-    S.tab = "qr"; S.driver = "";
-    render();
-  };
+  if (TO_TOP) window.scrollTo(0, 0);
+  TO_TOP = false;
 }
 
 // --- Aramco Power Rankings Editor ---

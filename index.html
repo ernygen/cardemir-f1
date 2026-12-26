@@ -19,7 +19,6 @@
   <h1 id="title" class="title"></h1>
   <section class="controls">
     <input id="search" type="search" placeholder="Search driver or team" aria-label="Search driver or team" />
-    <select id="pgMode" aria-label="Championship"></select>
     <select id="scoring" aria-label="Scoring system"></select>
     <select id="powerSort" aria-label="Sort" style="display:none;"></select>
     <select id="roundFilter" aria-label="Round"></select>
@@ -27,19 +26,8 @@
   <div id="nextRace" class="nextrace" hidden></div>
   <section class="meta"><span id="statLine">loading...</span><span id="updated"></span></section>
   <section id="content"></section>
-  <details class="how">
-    <summary>Rules</summary>
-    <ul>
-      <li><b>QR:</b> starting grid → race result.</li>
-      <li><b>PG:</b> grid − finish (position gain). <b>PGNN:</b> negatives count as 0.</li>
-      <li><b>PGC:</b> top 10 gainers per event score 25-18-15… points; ties split slot points, tiebreak by real finish.</li>
-      <li><b>PGNS:</b> same but no split — straight positional points.</li>
-      <li><b>Reverse:</b> classified finishers scored back-to-front (last gets 25), no DNFs.</li>
-      <li>Data: saved seasons 2000–2026 + Jolpica F1 API (live).</li>
-    </ul>
-  </details>
 </main>
-<p class="notice">Data: Jolpica F1 API. Driver, car and track photos © Formula One.</p>
+<p class="notice">Data: Jolpica F1 API, seasons 2000 to 2026 saved here. Driver, car and track photos and team logos © Formula One and the teams, older ones from Wikipedia. Flags: flag-icons.</p>
 <p class="notice">This project is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE and related marks are trade marks of Formula One Licensing B.V.</p>
 <footer class="footer"><a href="https://ernygen.github.io/cardemir/"><img src="./images/brand/cardemir-hand.svg" alt="Cardemir" width="1664" height="492" /></a> – Eren Aygen</footer>
 <script type="module" src="./app.js?v=14"></script>

@@ -102,12 +102,12 @@ export function computeRound(roundNo, name, date, rows, sprint = false, qualiRow
     }
     const ok = isClassified(r.status) && pos !== null;
     const effGrid = grid !== null && grid > 0 ? grid : plGrid;
-    if (pos === 1) winner = { id: r.Driver.driverId, code: code(r), name: fullName(r), team: r.Constructor.name, teamId: r.Constructor.constructorId };
+    if (pos === 1) winner = { id: r.Driver.driverId, code: code(r), name: fullName(r), team: r.Constructor.name, teamId: r.Constructor.constructorId, nat: r.Driver.nationality || "" };
     classified.push({
       id: r.Driver.driverId, code: code(r), name: fullName(r),
       given: r.Driver.givenName, family: r.Driver.familyName,
       team: r.Constructor.name, teamId: r.Constructor.constructorId,
-      wiki: r.Driver.url || null,
+      wiki: r.Driver.url || null, nat: r.Driver.nationality || "",
       grid: effGrid, gridRaw: String(rawGrid ?? ""), finish: pos, status: r.status,
       realPoints: pts(r.points), classified: ok,
       gain: ok ? effGrid - pos : null,
@@ -170,7 +170,7 @@ export async function loadSeason(year) {
 export function buildSeason(year, { schedJson, resRows, sprintRows, qualiRows, driverStd, teamStd }) {
   const schedule = (schedJson.MRData.RaceTable.Races || []).map((r) => ({
     round: Number(r.round), name: r.raceName, date: r.date, time: r.time || null,
-    circuit: r.Circuit.circuitName, circuitId: r.Circuit.circuitId, wiki: r.Circuit.url || null,
+    circuit: r.Circuit.circuitName, circuitId: r.Circuit.circuitId, wiki: r.Circuit.url || null, country: r.Circuit.Location?.country || "",
     sprint: Boolean(r.Sprint),
   }));
   const group = (rows) => {
@@ -184,9 +184,10 @@ export function buildSeason(year, { schedJson, resRows, sprintRows, qualiRows, d
   const schedByRound = new Map(schedule.map((s) => [s.round, s]));
   const qualiByRound = group(qualiRows);
   // Team Wikipedia links (for old-season images)
-  const teamWiki = {};
+  const teamWiki = {}, teamNat = {};
   for (const { row } of [...resRows, ...sprintRows]) {
     if (row.Constructor && row.Constructor.url) teamWiki[row.Constructor.constructorId] = row.Constructor.url;
+    if (row.Constructor?.nationality) teamNat[row.Constructor.constructorId] = row.Constructor.nationality;
   }
   const rounds = [...group(resRows).entries()]
     .sort((a, b) => a[0] - b[0])
@@ -216,7 +217,7 @@ export function buildSeason(year, { schedJson, resRows, sprintRows, qualiRows, d
     for (const d of rd.drivers) drivers.set(d.id, { id: d.id, code: d.code, name: d.name, team: d.team, teamId: d.teamId });
   }
   const res = {
-    source: `f1:${year}`, season: year, schedule, rounds, sprints, events, teamWiki,
+    source: `f1:${year}`, season: year, schedule, rounds, sprints, events, teamWiki, teamNat,
     completed: rounds.length,
     drivers: [...drivers.values()],
   };
@@ -273,6 +274,7 @@ export function applyPowerRankings(data, year = "2026") {
           team: found ? found.team : "",
           teamId: found ? found.teamId : "",
           wiki: found ? found.wiki : null,
+          nat: found?.nat || "",
           given: found ? found.given : "",
           family: found ? found.family : "",
           score,
@@ -343,6 +345,15 @@ function powerCmp(sort) {
   return (a, b) => keys.reduce((r, k) => r || k(a, b), 0) || b.wins - a.wins;
 }
 
+// What one driver scores in one event under a championship
+export function scoreIn(ev, d, metric, split = true) {
+  if (metric === "real") return d.realPoints;
+  if (metric === "pg") return d.gain ?? 0;
+  if (metric === "pgnn") return Math.max(0, d.gain ?? 0);
+  if (metric === "pgc") return (split ? ev.pgcSplit : ev.pgns).get(d.id) || 0;
+  return ev[metric]?.get(d.id) || 0; // ters, power
+}
+
 // Cumulative table up to an event. metric: real|pg|pgnn|pgc|ters|power
 // (pgns = metric pgc + split:false). upto: last included event seq (Infinity = all).
 // GPs + sprints computed together (sprint is a separate event).
@@ -356,7 +367,7 @@ export function computeTable(data, { who = "drivers", metric = "real", upto = In
           if (!agg.has(pr.id)) {
             agg.set(pr.id, {
               id: pr.id, code: pr.code, name: pr.name, given: pr.given || "", family: pr.family || "",
-              team: pr.team || "", teamId: pr.teamId || "", wiki: pr.wiki || null,
+              team: pr.team || "", teamId: pr.teamId || "", wiki: pr.wiki || null, nat: pr.nat || "",
               value: 0, wins: 0, swins: 0, scoreSum: 0, scoreCount: 0, avgScore: null,
             });
           }
@@ -376,16 +387,13 @@ export function computeTable(data, { who = "drivers", metric = "real", upto = In
     }
     for (const d of rd.drivers) {
       if (!agg.has(d.id)) {
-        agg.set(d.id, { id: d.id, code: d.code, name: d.name, given: d.given, family: d.family, team: d.team, teamId: d.teamId, wiki: d.wiki || null, value: 0, wins: 0, swins: 0 });
+        agg.set(d.id, { id: d.id, code: d.code, name: d.name, given: d.given, family: d.family, team: d.team, teamId: d.teamId, wiki: d.wiki || null, nat: d.nat || "", value: 0, wins: 0, swins: 0 });
       }
       const a = agg.get(d.id);
       a.team = d.team; a.teamId = d.teamId;
       if (!a.wiki && d.wiki) a.wiki = d.wiki;
-      if (metric === "real") { a.value += d.realPoints; if (d.finish === 1) { if (rd.sprint) a.swins++; else a.wins++; } }
-      else if (metric === "pg") { if (d.gain !== null) a.value += d.gain; }
-      else if (metric === "pgnn") { if (d.gain !== null) a.value += Math.max(0, d.gain); }
-      else if (metric === "pgc") { a.value += (split ? rd.pgcSplit : rd.pgns).get(d.id) || 0; }
-      else if (metric === "ters") { a.value += rd.ters.get(d.id) || 0; }
+      a.value += scoreIn(rd, d, metric, split);
+      if (metric === "real" && d.finish === 1) { if (rd.sprint) a.swins++; else a.wins++; }
     }
   }
 
@@ -429,11 +437,7 @@ export function computeTable(data, { who = "drivers", metric = "real", upto = In
         continue;
       }
       for (const d of rd.drivers) {
-        if (metric === "real") add(d.teamId, d.team, d.realPoints, d.finish === 1 && !rd.sprint);
-        else if (metric === "pg" && d.gain !== null) add(d.teamId, d.team, d.gain, false);
-        else if (metric === "pgnn" && d.gain !== null) add(d.teamId, d.team, Math.max(0, d.gain), false);
-        else if (metric === "pgc") add(d.teamId, d.team, (split ? rd.pgcSplit : rd.pgns).get(d.id) || 0, false);
-        else if (metric === "ters") add(d.teamId, d.team, rd.ters.get(d.id) || 0, false);
+        add(d.teamId, d.team, scoreIn(rd, d, metric, split), metric === "real" && d.finish === 1 && !rd.sprint);
       }
     }
     if (metric === "power") {
@@ -475,10 +479,10 @@ export function getChampions(data) {
   for (const r of data.rounds) {
     if (!r.winner) continue;
     if (!wm.has(r.winner.id)) {
-      wm.set(r.winner.id, { id: r.winner.id, code: r.winner.code, name: r.winner.name, team: r.winner.team, wins: 0, races: [] });
+      wm.set(r.winner.id, { ...r.winner, id: r.winner.id, code: r.winner.code, name: r.winner.name, team: r.winner.team, wins: 0, races: [] });
     }
     const w = wm.get(r.winner.id);
-    w.team = r.winner.team;
+    w.team = r.winner.team; w.teamId = r.winner.teamId;
     w.wins++;
     w.races.push({ round: r.round, name: r.name });
   }

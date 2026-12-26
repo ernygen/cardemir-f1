@@ -1,7 +1,9 @@
 // Driver photos: 2026 F1 CDN cutout for 2026 lineup, else universal F1 headshot (~2014+), else Wikipedia portrait.
-// Team logo/car: 2026 F1 CDN when mapped, else Wikipedia. Track cards: F1 scenic when mapped.
+// Team logos: SVG (F1 CDN, else Wikipedia). Cars and track cards: F1 CDN. Flags: flag-icons SVG.
+// Every photo is asked for at the size it is shown (sized), so the browser never shrinks a big one into a blur.
 const IMG = "https://media.formula1.com/image/upload";
 const VER = "v1740000001";
+const HEAD = "ar_4:5,c_crop,g_north,w_0.75/c_scale"; // the cutouts are full length: head and shoulders only
 
 // constructorId (Jolpica) -> F1 slug + official team colour (OpenF1 team_colour)
 export const TEAM_META = {
@@ -73,7 +75,7 @@ export function driverPhoto(idOrCode) {
   const s = DRIVER_2026[key] || DRIVER_2026[up] || DRIVER_2026[low];
   if (!s) return null;
   const [team, drv] = s;
-  return `${IMG}/c_lfill,w_440/q_auto/d_common:f1:2026:fallback:driver:2026fallbackdriverright.webp/${VER}/common/f1/2026/${team}/${drv}01/2026${team}${drv}01right.webp`;
+  return `${IMG}/${HEAD},w_440/q_auto/d_common:f1:2026:fallback:driver:2026fallbackdriverright.webp/${VER}/common/f1/2026/${team}/${drv}01/2026${team}${drv}01right.webp`;
 }
 
 // Universal F1 headshot (real photos for the 2014+ era):
@@ -98,8 +100,8 @@ export function f1Headshot(given, family, driverId) {
   return `${IMG}/d_driver_fallback_image.png/content/dam/fom-website/drivers/${g[0]}/${slug}_${disp}/${slug.toLowerCase()}.png.transform/1col/image.png`;
 }
 
-// Year-correct team car/logo from the F1 CDN. 2024/2025: same pattern as 2026 with year slugs (hash-verified).
-// 2019-2023: older content/dam pattern. Other years: null (callers fall back to Wikipedia).
+// Year-correct team car from the F1 CDN. 2024/2025: same pattern as 2026 with year slugs (hash-verified).
+// 2019-2023: older content/dam pattern. Other years: null.
 const YEAR_TEAM_SLUG = {
   2024: { rb: "rb", audi: "kicksauber", sauber: "kicksauber", haas: "haas" },
   2025: { rb: "racingbulls", audi: "kicksauber", sauber: "kicksauber", haas: "haasf1team" },
@@ -109,52 +111,48 @@ const OLD_TEAM_SLUG = {
   aston_martin: "aston-martin", alfa: "alfa-romeo-racing", mercedes: "mercedes", ferrari: "ferrari",
   mclaren: "mclaren", williams: "williams", alphatauri: "alphatauri", renault: "renault", alpine: "alpine",
 };
-function teamYearAsset(year, constructorId, kind) {
+export function teamCarPhotoYear(year, constructorId) {
   const y = Number(year);
-  if (y === 2026) return kind === "car" ? teamCarPhoto(constructorId) : teamLogo(constructorId);
-  if (y === 2024 || y === 2025) {
-    const slug = YEAR_TEAM_SLUG[y][constructorId] || (TEAM_META[constructorId] || {}).slug;
-    if (!slug) return null;
-    return kind === "car"
-      ? `${IMG}/c_lfill,w_320/q_auto/d_common:f1:2026:fallback:car:2026fallbackcarright.webp/${VER}/common/f1/${y}/${slug}/${y}${slug}carright.webp`
-      : `${IMG}/c_lfill,w_200/q_auto/${VER}/common/f1/${y}/${slug}/${y}${slug}logo.webp`;
+  if (y >= 2024 && y <= 2026) {
+    const slug = teamSlug(y, constructorId);
+    return slug && `${IMG}/c_lfill,w_320/q_auto/d_common:f1:2026:fallback:car:2026fallbackcarright.webp/${VER}/common/f1/${y}/${slug}/${y}${slug}carright.webp`;
   }
-  if (y >= 2019 && y <= 2023) {
-    let slug = OLD_TEAM_SLUG[constructorId];
-    if (!slug) return null;
-    if (constructorId === "alfa" && y >= 2022) slug = "alfa-romeo";
-    return kind === "car"
-      ? `${IMG}/content/dam/fom-website/teams/${y}/${slug}.png.transform/4col/image.png`
-      : `${IMG}/content/dam/fom-website/teams/${y}/${slug}-logo.png.transform/2col/image.png`;
-  }
-  return null;
+  const old = y >= 2019 && y <= 2023 && oldTeamSlug(y, constructorId);
+  return old ? `${IMG}/content/dam/fom-website/teams/${y}/${old}.png.transform/4col/image.png` : null;
 }
-export const teamCarPhotoYear = (year, id) => teamYearAsset(year, id, "car");
+const teamSlug = (y, id) => YEAR_TEAM_SLUG[y]?.[id] || TEAM_META[id]?.slug || null;
+const oldTeamSlug = (y, id) => (id === "alfa" && y >= 2022 ? "alfa-romeo" : OLD_TEAM_SLUG[id]);
+
+// Logos of teams that are gone: the SVG files Wikipedia has. The rest stay pictures (data/images.js).
+const WIKI_SVG = {
+  alphatauri: "en/0/09/Scuderia_Alpha-Tauri.svg", brawn: "commons/2/24/Brawn_GP_logo.svg", caterham: "en/6/61/Caterham_F1_Team_logo.svg",
+  force_india: "en/e/e8/Force_India.svg", honda: "commons/2/2a/Logo_Honda_F1_Racing.svg", hrt: "commons/8/8d/HRT_F1_TEAM_2012.svg",
+  lotus_racing: "en/c/ce/Lotus_f1_racing.svg", minardi: "commons/3/3c/Minardi_F1_Team.svg", racing_point: "commons/4/48/BWT_Racing_Point_Logo.svg",
+  sauber: "en/b/b7/Sauber_Motorsport_SVG_logo_%282023%29.svg",
+  renault: "en/1/1d/Renault_F1_Team_logo_2019.svg", super_aguri: "en/c/c0/SuperAguri_logo.svg", toro_rosso: "en/4/4f/Scuderia_Toro_Rosso_logo.svg",
+  toyota: "commons/0/0e/Panasonic_Toyota_Racing_logo.svg",
+};
+// {src, white}: white logos sit on the dark page, the others need a light box. null: no SVG.
+// The F1 CDN has SVGs from 2024 on; earlier seasons of the same team get the 2024 one.
+export function teamLogo(year, id) {
+  const y = id === "cadillac" || id === "audi" ? 2026 : Math.min(2026, Math.max(2024, Number(year)));
+  const slug = id === "sauber" && Number(year) < 2024 ? null : teamSlug(y, id);
+  if (slug) return { src: `${IMG}/${VER}/common/f1/${y}/${slug}/${y}${slug}logowhite.svg`, white: true };
+  if (WIKI_SVG[id]) return { src: "https://upload.wikimedia.org/wikipedia/" + WIKI_SVG[id], white: false };
+  const old = Number(year) >= 2019 && oldTeamSlug(Number(year), id);
+  return old ? { src: `${IMG}/content/dam/fom-website/teams/${year}/${old}-logo.png.transform/2col/image.png`, white: false } : null;
+}
 
 // 2024/2025 driver cutout in that year's team kit (same CDN pattern as 2026). Slug: first 3 letters of given + family name.
 export function driverPhotoYear(year, teamId, given, family) {
   const y = Number(year);
   if (y !== 2024 && y !== 2025) return null;
-  const team = YEAR_TEAM_SLUG[y][teamId] || (TEAM_META[teamId] || {}).slug;
+  const team = teamSlug(y, teamId);
   const drv = (lettersOnly(given).slice(0, 3) + lettersOnly(family).slice(0, 3)).toLowerCase() + "01";
   if (!team || drv.length < 8) return null;
-  return `${IMG}/c_lfill,w_440/q_auto/d_common:f1:2026:fallback:driver:2026fallbackdriverright.webp/${VER}/common/f1/${y}/${team}/${drv}/${y}${team}${drv}right.webp`;
+  return `${IMG}/${HEAD},w_440/q_auto/d_common:f1:2026:fallback:driver:2026fallbackdriverright.webp/${VER}/common/f1/${y}/${team}/${drv}/${y}${team}${drv}right.webp`;
 }
-export const teamLogoYear = (year, id) => teamYearAsset(year, id, "logo");
-
 export const hasTeam = (id) => Boolean(TEAM_META[id]);
-
-export function teamCarPhoto(constructorId) {
-  const m = TEAM_META[constructorId];
-  if (!m) return null;
-  return `${IMG}/c_lfill,w_320/q_auto/d_common:f1:2026:fallback:car:2026fallbackcarright.webp/${VER}/common/f1/2026/${m.slug}/2026${m.slug}carright.webp`;
-}
-
-export function teamLogo(constructorId) {
-  const m = TEAM_META[constructorId];
-  if (!m) return null;
-  return `${IMG}/c_lfill,w_200/q_auto/${VER}/common/f1/2026/${m.slug}/2026${m.slug}logo.webp`;
-}
 
 // Track cards (formula1.com/en/racing/2026) — circuitId -> card slug
 const TRACK_CARD = {
@@ -264,7 +262,7 @@ export function wikiGpImg(season, raceName, fallbackUrl, cls, alt = "") {
 function fill(imgs, src) {
   for (const im of imgs) {
     if (!im.isConnected) continue;
-    if (src) { im.src = src; im.classList.remove("wiload"); }
+    if (src) { im.src = sized(src, im.clientWidth * (window.devicePixelRatio || 1) || 330); im.classList.remove("wiload"); }
     else im.remove();
   }
 }
@@ -303,9 +301,38 @@ export async function hydrateWiki(root) {
   if (jobs.length) await Promise.all(jobs);
 }
 
-// hide <img> silently on error (missing photo won't break tables)
-export function imgTag(src, alt, cls) {
+// Ask the source for a picture about w pixels wide, so the browser never has to shrink a big one a lot.
+export function sized(url, w) {
+  if (url.includes(".transform/")) { // F1 headshots and old cars: fixed column sizes
+    const col = [93, 206, 319].findIndex((c) => c >= w) + 1 || 4;
+    return url.replace(/\/\dcol\//, `/${col}col/`);
+  }
+  if (url.includes("wikimedia.org") && url.includes("/thumb/")) { // Wikipedia serves these widths only
+    return url.replace(/\/(\d+)px-/, (m, have) => `/${Math.min(have, [60, 120, 250, 330, 500].find((s) => s >= w) || 500)}px-`);
+  }
+  // a Wikipedia original that is smaller than the usual thumbnail: it still has a 120 px version
+  const o = w <= 120 && url.match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/(\w+)\/(\w\/\w\w)\/([^/?]+\.(?:jpe?g|png))/i);
+  if (o) return `https://thumb.wikimedia.org/wikipedia/${o[1]}/thumb/${o[2]}/${o[3]}/120px-${o[3]}`;
+  return url.replace(/,w_\d+\/q_auto/, `,w_${Math.round(w)}/q_auto`);
+}
+
+// w: width on the page, for photos. A missing picture removes itself, so it won't break tables.
+export function imgTag(src, alt, cls, w = 0) {
   if (!src) return "";
-  const safe = alt.replace(/"/g, "");
-  return `<img class="${cls}" src="${src}" alt="${safe}" loading="lazy" onerror="this.remove()" />`;
+  const safe = String(alt).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const set = w ? ` srcset="${[1, 1.5, 2, 3].map((x) => `${sized(src, w * x)} ${x}x`).join(", ")}"` : "";
+  return `<img class="${cls}" src="${w ? sized(src, w) : src}"${set} alt="${safe}" loading="lazy" onerror="this.remove()" />`;
+}
+
+// Nationality or country (as the API writes them) -> flag-icons code
+const FLAG = Object.fromEntries(`Argentine Argentina ar|Australian Australia au|Austrian Austria at|Azerbaijan az|Bahrain bh|Belgian Belgium be|Brazilian Brazil br
+British UK gb|Canadian Canada ca|Chilean cl|Chinese China cn|Colombian co|Czech cz|Danish dk|Dutch Netherlands nl|Finnish fi|French France fr|German Germany de
+Hungarian Hungary hu|Indian India in|Indonesian id|Irish ie|Italian Italy it|Japanese Japan jp|Korea kr|Liechtensteiner li|Malaysian Malaysia my|Mexican Mexico mx
+Monegasque Monaco mc|Morocco ma|New_Zealander nz|Polish pl|Portuguese Portugal pt|Qatar qa|Russian Russia ru|Saudi_Arabia sa|Singapore sg|South_African South_Africa za
+Spanish Spain es|Swedish Sweden se|Swiss Switzerland ch|Thai th|Turkey tr|UAE ae|American USA United_States us|Uruguayan uy|Venezuelan ve`
+  .split(/[|\n]/).flatMap((l) => { const w = l.split(" "); return w.slice(0, -1).map((k) => [k.replace("_", " "), w.at(-1)]); }));
+export const flagCode = (name) => FLAG[name] || null;
+export function flagImg(name) {
+  const c = flagCode(name);
+  return c ? `<img class="flag" src="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${c}.svg" alt="${name}" title="${name}" width="24" height="18" loading="lazy" onerror="this.remove()" />` : "";
 }

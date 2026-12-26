@@ -18,7 +18,9 @@ It's plain HTML, CSS and ES modules, with no build step and no dependencies. Git
 | Calendar and results | [Jolpica F1 API](https://api.jolpi.ca/ergast/f1/), live for the current season |
 | Finished seasons | Saved in `data/<year>.json` (2000–2026), so they load without any API call |
 | History, careers, records | `data/summary.js`, built from the saved seasons |
-| Logos, cars, driver photos | © Formula One (`media.formula1.com`): team logos and cars by year 2019–2026, driver cutouts 2024–2026, headshots ~2014+ |
+| Cars, driver photos | © Formula One (`media.formula1.com`): cars by year 2019–2026, driver cutouts 2024–2026, headshots ~2014+ |
+| Team logos | SVG files: F1's white logos from 2024 on (also used for earlier seasons of the same team), Wikipedia for teams that are gone (`WIKI_SVG` in `assets.js`) |
+| Flags | [flag-icons](https://github.com/lipis/flag-icons) SVG through jsDelivr; nationality and country names are mapped in `assets.js` |
 | Older photos and logos | Wikipedia, collected once into `data/images.js`; no car images before 2019 |
 | Team colours | OpenF1 `team_colour` |
 
@@ -35,6 +37,8 @@ node scripts/snapshot-images.mjs              # find Wikipedia photos and logos 
 - `cardemir.css` is the shared Cardemir design language (field: F1), copied from the design file 1.1. Two changes: fonts load from `fonts/`, and the menu folds at 1180 px instead of 960.
 - `styles.css` holds only what this site adds. Use the variables, cut corners top left and bottom right. Numbers and tags use Cardemir Timing (digits of equal width), not Cardemir Pixel. Phone titles use Cardemir Condensed.
 - Titles use the Cardemir typeface, not Aygen Hand as the design file says: the thin handwriting is hard to read next to data. The footer signature keeps it. The name on a driver profile is in Cardy.
+- Photos are asked for at the size they are shown (`sized` in `assets.js`, widths in `PHOTO_W` in `app.js`). If you change a photo box in `styles.css`, change its width there too, or it gets blurry.
+- The texts that explain each championship are in `explain.js`.
 - Logos are in `images/brand/`. The F1 notice at the bottom of the page must stay.
 
 ## Power Rankings

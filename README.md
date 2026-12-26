@@ -30,19 +30,21 @@ Every championship below is built from the same race results; only the scoring c
 | **Power Rankings** | 25-1 by the order of F1's Aramco Power Rankings for each Grand Prix |
 | **Qualifying** | 25-18-15… by qualifying position; "wins" are poles |
 
-PG, PGNN, PGC and PGNS share one **Position Gain** tab with a selector at the top.
+PG, PGNN, PGC and PGNS share one **Position Gain** tab with four cards at the top. Every championship page starts with what it is, how you score, and an example from a real race.
 
 ## Features
 
 - **Scoring selector:** re-score any season with the 2010+, 2003–09 or 1991–2002 points, without sprints, or as a qualifying championship. (Under 1991 points, Massa wins 2008.)
-- **Points chart:** the top 10's cumulative points, race by race.
+- **Points chart:** the top 10 of every championship, race by race.
 - **Driver profiles:** click any name to see their rank in every championship, every race, the qualifying/race head-to-head with teammates, and their whole career.
+- **Team pages:** click any team for its car, drivers, every race and every season since 2000.
+- **Everything is linked:** drivers, teams, races and seasons, with flags and logos.
 - **History:** champions of every season since 1950, who won where, and who would have been champion under each system for every season since 2000.
 - **Records:** all-time bests since 2000, such as the biggest single-race gain, a win from furthest back, and the most PGC and Reverse titles.
-- **Tracks and Grid / Race:** the calendar as track cards, plus a grid-to-finish matrix with average qualifying and race positions.
+- **Tracks and Results:** the calendar as track cards, a page for every race, and one big table with every start and finish.
 - **Next race countdown:** shown while the season still has races to run.
-- **Shareable links:** the season, tab, round, driver and scoring are all in the URL, e.g. [`#s=2021&t=drivers&sc=s2003`](https://ernygen.github.io/cardemir-f1/#s=2021&t=drivers&sc=s2003).
-- **Works on phones:** tabs scroll, and tables drop their less important columns.
+- **Shareable links:** the season, tab, round, driver, team and scoring are all in the URL, e.g. [`#s=2021&t=drivers&sc=s2003`](https://ernygen.github.io/cardemir-f1/#s=2021&t=drivers&sc=s2003).
+- **Works on phones:** the menu folds, and tables drop their less important columns.
 
 ## Data & credits
 

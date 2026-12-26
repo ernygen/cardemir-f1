@@ -38,8 +38,15 @@ export function seasonSummary(data) {
       ranks[k] = i >= 0 ? i + 1 : null;
       points[k] = i >= 0 ? tables[k][i].value : null;
     }
-    return { id: x.id, code: x.code, name: x.name, team: x.team, teamId: x.teamId, ranks, points, wins: x.wins, starts: starts.get(x.id) || 0 };
+    return { id: x.id, code: x.code, name: x.name, nat: x.nat, team: x.team, teamId: x.teamId, ranks, points, wins: x.wins, starts: starts.get(x.id) || 0 };
   });
+
+  // Teams: the real championship plus their place in our own ones
+  const teamTables = Object.fromEntries(["real", "pgc", "ters"].map((k) => [k, computeTable(data, { who: "teams", metric: k })]));
+  const teams = teamTables.real.map((x) => ({
+    id: x.id, name: x.name, points: x.value, wins: x.wins,
+    ranks: Object.fromEntries(Object.entries(teamTables).map(([k, t]) => [k, t.findIndex((y) => y.id === x.id) + 1])),
+  }));
 
   const season = String(data.season);
   const holder = (d) => ({ id: d.id, name: d.name });
@@ -49,14 +56,14 @@ export function seasonSummary(data) {
     if (top) records.push({ key, label, season, ...top });
   };
   best("biggestGain", "Biggest single-race gain", gps.flatMap((ev) => ev.drivers.filter((d) => d.gain !== null)
-    .map((d) => ({ holder: holder(d), value: d.gain, race: ev.name }))));
+    .map((d) => ({ holder: holder(d), value: d.gain, race: ev.name, round: ev.key, grid: d.grid, finish: d.finish }))));
   best("winFromBack", "Win from furthest back", gps.filter((ev) => ev.winner).map((ev) => {
     const w = ev.drivers.find((d) => d.finish === 1);
-    return w && { holder: holder(w), value: w.grid, race: ev.name };
+    return w && { holder: holder(w), value: w.grid, race: ev.name, round: ev.key };
   }));
   best("mostWinsSeason", "Most wins in a season", tables.real.map((x) => ({ holder: holder(x), value: x.wins })));
   best("bestPgSeason", "Most positions gained in a season", tables.pg.map((x) => ({ holder: holder(x), value: x.value })));
-  return { season, champions, drivers, records };
+  return { season, champions, drivers, teams, records };
 }
 
 // Best of each per-season record (earlier season wins a tie) + title counts under PGC and Reverse.

@@ -5,8 +5,8 @@ export const TAB_KEYS = ["tracks", "drivers", "teams", "qr", "pg", "ters", "powe
 export const PG_MODE_KEYS = ["pg", "pgnn", "pgc", "pgns"];
 export const SCORING_KEYS = ["official", "s2010", "s2003", "s1991", "nosprint", "quali"];
 
-const DEFAULTS = { season: DEFAULT_SEASON, tab: "drivers", mode: "pg", round: "", driver: "", scoring: "official" };
-const KEYS = { season: "s", tab: "t", mode: "m", round: "r", driver: "d", scoring: "sc" };
+const DEFAULTS = { season: DEFAULT_SEASON, tab: "drivers", mode: "pg", round: "", driver: "", team: "", scoring: "official" };
+const KEYS = { season: "s", tab: "t", mode: "m", round: "r", driver: "d", team: "c", scoring: "sc" };
 
 export function parseHash(hash, { min, max }) {
   const p = new URLSearchParams(String(hash || "").replace(/^#/, ""));
@@ -18,6 +18,7 @@ export function parseHash(hash, { min, max }) {
     mode: pick(p.get("m"), PG_MODE_KEYS, DEFAULTS.mode),
     round: /^\d+S?$/.test(p.get("r") || "") ? p.get("r") : "",
     driver: /^[a-z0-9_]+$/.test(p.get("d") || "") ? p.get("d") : "",
+    team: /^[a-z0-9_]+$/.test(p.get("c") || "") ? p.get("c") : "",
     scoring: pick(p.get("sc"), SCORING_KEYS, DEFAULTS.scoring),
   };
 }
