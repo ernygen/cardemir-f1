@@ -2,6 +2,11 @@
    Red = accent, blue = gains only, team colours are data. Pixel font only at 18 or 36 px. */
 :root { color-scheme:dark; --blue:#3f7dff; --down:#ff8a80; --fill:rgba(185,195,201,.12); --row:rgba(185,195,201,.05); }
 
+/* Cardemir Symbols: type the letter, get the symbol. a car, b flag, c Cardemir C, f football, g controller, k helmet,
+   l tyre, o code, p spray can, s stopwatch, u trophy, y lightning */
+@font-face { font-family:'Cardemir Symbols'; src:url('./fonts/Cardemir-Symbols.woff2') format('woff2'); font-display:block; }
+.cs { display:inline-block; flex:none; min-width:1em; text-align:center; color:var(--accent-small); font:normal 400 1.3em/1 'Cardemir Symbols'; vertical-align:-.12em; }
+
 /* Cut corners for this site's own pieces: same corners, sizes from the guide */
 .tcard { --cut:16px; }
 .controls input, .controls select, .season, .powerRow select, .battle, .rkbox, .nextrace { --cut:9px; }

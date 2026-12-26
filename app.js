@@ -188,6 +188,9 @@ function fillRounds() {
     evs.map((r) => `<option value="${r.key}" ${String(r.key) === S.round ? "selected" : ""}>${r.sprint ? `R${r.round}S` : `R${r.round}`} — ${esc(r.name)}</option>`).join("");
 }
 
+// Cardemir Symbols icon: u trophy, y lightning, s stopwatch (full list in styles.css)
+const sym = (letter, label) => `<span class="cs" role="img" aria-label="${label}" title="${label}">${letter}</span>`;
+
 function table(head, rows) {
   return `<div class="tscroll"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("") || `<tr><td colspan="${head.length}" class="empty">No results</td></tr>`}</tbody></table></div>`;
 }
@@ -443,10 +446,10 @@ function render() {
       const img = scenic ? imgTag(scenic, s.name, "trackimg") : wikiGpImg(S.season, s.name, s.wiki, "trackimg", s.name);
       const winLogo = (w) => imgTag(logoSrc(S.season, w.teamId), w.name, "logo-chip sm");
       const win = rd && rd.winner
-        ? `<div class="twin"><span class="mut">Race</span> ${winLogo(rd.winner) || `<b>${esc(rd.winner.code)}</b>`} <span>${esc(rd.winner.name)}</span></div>`
-        : `<div class="twin mut">${esc(s.date)}</div>`;
+        ? `<div class="twin">${sym("u", "Race winner")} ${winLogo(rd.winner) || `<b>${esc(rd.winner.code)}</b>`} <span>${esc(rd.winner.name)}</span></div>`
+        : `<div class="twin mut">${sym("s", "Race date")} ${esc(s.date)}</div>`;
       const swin = sp && sp.winner
-        ? `<div class="twin"><span class="mut">Sprint</span> ${winLogo(sp.winner) || `<b>${esc(sp.winner.code)}</b>`} <span>${esc(sp.winner.name)}</span></div>`
+        ? `<div class="twin">${sym("y", "Sprint winner")} ${winLogo(sp.winner) || `<b>${esc(sp.winner.code)}</b>`} <span>${esc(sp.winner.name)}</span></div>`
         : "";
       return `<div class="tcard" data-round="${s.round}">
         <div class="timg">${img}<span class="tround">R${s.round}</span>${sp ? `<span class="tsprint">Sprint</span>` : ""}</div>
