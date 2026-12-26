@@ -31,7 +31,9 @@ select, input, textarea { border:1px solid #6f8a84; background:var(--ink); color
 .empty { padding:18px; color:var(--iron); text-align:center; }
 .nextrace { margin-bottom:14px; padding:10px 14px; border:1px solid var(--accent); }
 .nextrace[hidden] { display:none; }
-.sech { margin:36px 0 18px; }
+/* Titles in Cardemir (brand guidelines 5.3) instead of Aygen Hand: thin red handwriting is hard to read next to data. The footer keeps the handwriting. */
+.title { font:400 2.5rem/1.15 'Cardemir', var(--font-body); }
+.sech { margin:40px 0 18px; font-size:1.75rem; line-height:1.2; }
 .sech:first-child { margin-top:8px; }
 
 /* Tables: words left, numbers right, pixel numbers */
@@ -154,6 +156,8 @@ td.colActive { background:var(--row); }
 .footer img { display:block; width:130px; height:auto; }
 
 @media (max-width:600px) {
+  .title { font-size:1.75rem; }
+  .sech { font-size:1.4rem; }
   body { padding-inline:8px; }
   .header { gap:10px; padding:0 12px; }
   .header .logo { width:110px; }
