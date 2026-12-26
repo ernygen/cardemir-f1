@@ -78,13 +78,16 @@ img.wiload:not([src]) { visibility:hidden; }
 .card .ct, .card .cm { color:var(--iron); font-size:.875rem; }
 .card .cb { display:flex; align-items:center; gap:10px; margin:8px 0; font-size:1.2rem; font-weight:600; line-height:1.25; }
 .rec .recv { margin-left:auto; font-size:36px; }
-.rkgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; }
+.rkgrid { display:grid; grid-template-columns:repeat(8,1fr); gap:10px; }
+.rkgrid > :first-child { grid-column:span 2; } /* 7 boxes fill 8 cells: no box alone on a row */
+@media (max-width:1000px) { .rkgrid { grid-template-columns:repeat(4,1fr); } }
 .rkbox { display:flex; flex-direction:column; gap:4px; padding:10px 12px; border:1px solid var(--border); font-size:.875rem; }
 .rkbox b { font-size:36px; }
 .phead { display:flex; align-items:center; gap:16px; margin-bottom:18px; padding-left:14px; border-left:4px solid; }
 .phead h2 { margin-bottom:8px; font-weight:400; }
 .phead .given, .phead .family { display:block; }
 .phead .given { font:400 2.4rem/1 'Aygen Hand', var(--font-body); } /* first name by hand, surname cut from iron */
+.phead .given.tail { padding-bottom:.65em; } /* room for the tail of g, y and the like */
 .phead .family { font:400 2.5rem/1.1 'Cardemir', var(--font-body); }
 .phead .button { margin-left:auto; }
 
