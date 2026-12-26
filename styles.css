@@ -1,17 +1,13 @@
 /* Cardemir F1 additions on top of cardemir.css (the shared design language: colours, type, cuts, header, panel, card, button).
    Red = accent, blue = gains only, team colours are data. Numbers and tags in Cardemir Timing: every digit has the same width. */
-:root { color-scheme:dark; --font-num:'Cardemir Timing', var(--font-body); --blue:#3f7dff; --down:#ff8a80; --fill:rgba(185,195,201,.12); --row:rgba(185,195,201,.05); }
+:root { color-scheme:dark; --fill:rgba(185,195,201,.12); --row:rgba(185,195,201,.05); }
 
-@font-face { font-family:'Cardemir Timing'; src:url('./fonts/Cardemir-Timing.woff2') format('woff2'); font-display:swap; }
-@font-face { font-family:'Cardemir Condensed'; src:url('./fonts/Cardemir-Condensed.woff2') format('woff2'); font-display:swap; } /* titles on phones */
-/* Cardemir Symbols: type the letter, get the symbol. a car, b flag, c Cardemir C, f football, g controller, k helmet,
-   l tyre, o code, p spray can, s stopwatch, u trophy, y lightning */
-@font-face { font-family:'Cardemir Symbols'; src:url('./fonts/Cardemir-Symbols.woff2') format('woff2'); font-display:block; }
-.cs { display:inline-block; flex:none; min-width:1em; text-align:center; color:var(--accent-small); font:normal 400 1.3em/1 'Cardemir Symbols'; vertical-align:-.12em; }
+.symbol { flex:none; min-width:1em; text-align:center; color:var(--accent-small); }
 
 /* No home page, so every page uses the whole window */
 .panel { max-width:2000px; }
-.intro { max-width:80ch; }
+/* Longer text starts on the left, one short line still sits in the middle */
+.intro, .note { text-wrap:balance; width:fit-content; margin-inline:auto; text-align:left; }
 .controls { max-width:960px; margin-inline:auto; }
 
 /* Cut corners for this site's own pieces: same corners, sizes from the guide */
@@ -34,13 +30,11 @@ select, input, textarea { border:1px solid #6f8a84; background:var(--ink); color
 .controls input, .controls select { flex:1; min-width:0; min-height:44px; padding:10px 14px; }
 .meta { display:flex; justify-content:space-between; gap:10px; margin:0 0 16px; color:var(--iron); font-size:.875rem; }
 .mut { color:var(--iron); }
-.note { margin:-4px 0 12px; font-size:.875rem; text-align:center; }
+.note { margin-block:-4px 12px; font-size:.875rem; }
 .empty { padding:18px; color:var(--iron); text-align:center; }
 .nextrace { margin-bottom:14px; padding:10px 14px; border:1px solid var(--accent); }
 .nextrace[hidden] { display:none; }
-/* Titles in Cardemir (brand guidelines 5.3) instead of Aygen Hand: thin red handwriting is hard to read next to data. The footer keeps the handwriting. */
-.title { font:400 2.5rem/1.15 'Cardemir', var(--font-body); }
-.sech { margin:40px 0 18px; font-size:1.75rem; line-height:1.2; }
+.sech { margin:40px 0 18px; }
 .sech:first-child { margin-top:8px; }
 
 /* Tables: words left, numbers right */
@@ -55,8 +49,6 @@ tbody tr:hover { background:var(--row); }
 td.num, td.pts, th.right { text-align:right; }
 td.pos { width:52px; }
 td.pos + td, table:has(td.pos) th:first-child + th, td.num + td:not(.num,.pts), td.pts + td:not(.num,.pts), th.right + th:not(.right) { padding-left:12px; }
-.up { color:var(--blue); }
-.down { color:var(--down); }
 td.pos.m1 { background:var(--accent); color:var(--on-accent); }
 td.pos.m2, td.pos.m3 { background:var(--fill); }
 td.m1:not(.pos) { color:var(--accent-small); }
@@ -111,7 +103,7 @@ img.wiload:not([src]) { visibility:hidden; }
 .pod { display:flex; align-items:center; gap:18px; padding:14px 18px 14px 14px; border:1px solid var(--border); background:linear-gradient(90deg, color-mix(in srgb, var(--team) 26%, transparent), transparent 70%); }
 .podname { font-size:1.2rem; font-weight:600; line-height:1.3; }
 .podrank { color:var(--iron); font-size:28px; }
-.podval { margin-top:6px; font-size:28px; }
+.podval { margin-top:6px; font-size:28px; white-space:normal; }
 
 /* Season table and last race next to each other */
 .cols { display:grid; grid-template-columns:minmax(0,1fr); gap:0 40px; }
@@ -136,7 +128,7 @@ td.same { background:var(--fill); }
 .rkbox:hover { border-color:var(--accent); }
 .pmeta { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
 .phead { display:flex; align-items:center; gap:16px; margin-bottom:18px; padding-left:14px; border-left:4px solid; }
-.phead h2 { margin-bottom:6px; font:400 3.5rem/1.1 'Cardy', 'Aygen Hand', var(--font-body); }
+.phead .name { margin-bottom:6px; }
 .phead .button { margin-left:auto; }
 .phead .bigcar + .button { margin-left:0; }
 
@@ -217,8 +209,6 @@ td.colActive { background:var(--row); }
 @media (max-width:1000px) { .modes { grid-template-columns:repeat(2,1fr); } }
 
 @media (max-width:600px) {
-  .title { font-family:'Cardemir Condensed', var(--font-body); font-size:2rem; }
-  .sech { font-size:1.6rem; }
   body { padding-inline:8px; }
   .header { gap:10px; padding:0 12px; }
   .header .logo { width:110px; }
@@ -235,5 +225,4 @@ td.colActive { background:var(--row); }
   .drvname { display:none; } /* the matrix keeps only the code, so the results fit next to it */
   .rkgrid { grid-template-columns:repeat(2,1fr); }
   .phead { flex-wrap:wrap; }
-  .phead h2 { font-size:2.6rem; }
 }

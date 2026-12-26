@@ -34,9 +34,9 @@ node scripts/snapshot-images.mjs              # find Wikipedia photos and logos 
 
 ## Design
 
-- `cardemir.css` is the shared Cardemir design language (field: F1), copied from the design file 1.1. Two changes: fonts load from `fonts/`, and the menu folds at 1180 px instead of 960.
-- `styles.css` holds only what this site adds. Use the variables, cut corners top left and bottom right. Numbers and tags use Cardemir Timing (digits of equal width), not Cardemir Pixel. Phone titles use Cardemir Condensed.
-- Titles use the Cardemir typeface, not Aygen Hand as the design file says: the thin handwriting is hard to read next to data. The footer signature keeps it. The name on a driver profile is in Cardy.
+- `cardemir.css` is the shared Cardemir design language (field: F1), copied from section 9 of the design file 1.3. Three changes: fonts load from `fonts/`, the unused Pixel font is out, and the menu folds at 1180 px instead of 960.
+- `styles.css` holds only what this site adds. Use the variables, cut corners top left and bottom right.
+- The name on a driver or team page is in Cardy (`.name`), never below 40 px. Pages use the full window width instead of the 992 px in the design file.
 - Photos are asked for at the size they are shown (`sized` in `assets.js`, widths in `PHOTO_W` in `app.js`). If you change a photo box in `styles.css`, change its width there too, or it gets blurry.
 - The texts that explain each championship are in `explain.js`.
 - Logos are in `images/brand/`. The F1 notice at the bottom of the page must stay.

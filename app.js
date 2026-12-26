@@ -184,7 +184,7 @@ function fillRounds() {
 }
 
 // Cardemir Symbols icon: u trophy, y lightning, s stopwatch (full list in styles.css)
-const sym = (letter, label) => `<span class="cs" role="img" aria-label="${label}" title="${label}">${letter}</span>`;
+const sym = (letter, label) => `<span class="symbol" role="img" aria-label="${label}" title="${label}">${letter}</span>`;
 
 function table(head, rows) {
   return `<div class="tscroll"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("") || `<tr><td colspan="${head.length}" class="empty">No results</td></tr>`}</tbody></table></div>`;
@@ -628,7 +628,7 @@ function driverPage(d, id) {
   const careerT = table(["Season", "Team", "Rank", "Pts", "Wins", "PGC"], career.map(({ y, r }) =>
     `<tr><td class="num">${seasonLink(y, { tab: S.tab, driver: id })}</td><td>${teamCell(r.teamId, r.team, y)}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points.real)}</td><td class="num">${r.wins}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
   return [`<div class="phead" style="border-left-color:${teamColor(x.teamId)}">${photoFor(x, "cardphoto")}
-      <div><h2>${esc(x.name)}</h2><div class="pmeta">${flagImg(x.nat)} ${teamCell(x.teamId, x.team)} <span class="mut">${esc(S.season)}</span></div></div>
+      <div><h2 class="name">${esc(x.name)}</h2><div class="pmeta">${flagImg(x.nat)} ${teamCell(x.teamId, x.team)} <span class="mut">${esc(S.season)}</span></div></div>
       <a class="button" href="${link({})}">Close</a></div>
     <p class="mut note">Place in every championship this season. Pick one to see its table.</p>${rankBoxes(p.ranks)}
     <div class="cols even"><div><h2 class="title sech">Race by race</h2>${races}</div>
@@ -646,7 +646,7 @@ function teamPage(d, id) {
   const pastT = table(["Season", "Drivers", "Rank", "Pts", "Wins", "PGC"], past.map(({ y, r, dr }) =>
     `<tr><td class="num">${seasonLink(y, { tab: S.tab, team: id })}</td><td>${dr.map((x) => driverLink(x.id, x.name, y)).join(", ")}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points)}</td><td class="num">${r.wins}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
   return [`<div class="phead" style="border-left-color:${teamColor(id)}">${logoFor(id, t.name, S.season, "xl")}
-      <div><h2>${esc(t.name)}</h2><div class="pmeta">${flagImg(d.teamNat[id])} <span class="mut">${esc(S.season)} · ${fmtPts(t.value)} pts · ${t.wins} wins</span></div></div>
+      <div><h2 class="name">${esc(t.name)}</h2><div class="pmeta">${flagImg(d.teamNat[id])} <span class="mut">${esc(S.season)} · ${fmtPts(t.value)} pts · ${t.wins} wins</span></div></div>
       ${carFor(id, t.name, "bigcar", 420)}<a class="button" href="${link({})}">Close</a></div>
     <p class="mut note">Both cars together, in every championship this season.</p>${rankBoxes(p.ranks)}
     <h2 class="title sech">Drivers</h2><section class="podium">${drivers}</section>
