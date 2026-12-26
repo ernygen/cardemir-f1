@@ -312,7 +312,7 @@ function profileHtml(d, id) {
     `<tr><td><a href="${formatHash({ season: y, tab: S.tab, driver: id })}">${y}</a></td><td>${esc(r.team)}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points.real)}</td><td class="num">${r.wins}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
   return `<div class="profile">
     <div class="phead" style="border-left-color:${teamColor(x.teamId)}">${photoFor(x, "cardphoto")}
-      <div><h2>${esc(x.name)}</h2><div class="mut">${esc(x.team)} · ${esc(S.season)}</div></div>
+      <div><h2><span class="given">${esc(x.given)}</span> <span class="family">${esc(x.family)}</span></h2><div class="mut">${esc(x.team)} · ${esc(S.season)}</div></div>
       <button type="button" class="button" data-close>Close</button></div>
     <div class="rkgrid">${ranks}</div>
     <h2 class="title sech">Head-to-head with teammates</h2><div class="cards">${h2h || `<div class="cm mut">No teammate this season.</div>`}</div>
