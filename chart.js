@@ -14,7 +14,7 @@ export function pointsSeries(data, { top = 10 } = {}) {
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// W = width on screen, so the 18 px pixel labels stay 18 px on a phone. Second driver of a team gets a dashed line.
+// W = width on screen, so the 20 px labels stay 20 px on a phone. Second driver of a team gets a dashed line.
 export function chartSvg(series, labels, colorOf, W = 800) {
   const H = W < 600 ? 280 : 380, L = 44, R = 22, T = 12, B = 30;
   const mate = (s, i) => (series.findIndex((o) => o.teamId === s.teamId) < i ? " mate" : "");
