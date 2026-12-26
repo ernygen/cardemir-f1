@@ -34,7 +34,7 @@ node scripts/snapshot-images.mjs              # find Wikipedia photos and logos 
 
 - `cardemir.css` is the shared Cardemir design language (field: F1), copied from the design file 1.1. Two changes: fonts load from `fonts/`, and the menu folds at 1180 px instead of 960.
 - `styles.css` holds only what this site adds. Use the variables, cut corners top left and bottom right. Numbers and tags use Cardemir Timing (digits of equal width), not Cardemir Pixel. Phone titles use Cardemir Condensed.
-- Titles use the Cardemir typeface, not Aygen Hand as the design file says: the thin handwriting is hard to read next to data. The footer signature and the first name on a driver profile keep it.
+- Titles use the Cardemir typeface, not Aygen Hand as the design file says: the thin handwriting is hard to read next to data. The footer signature keeps it. The name on a driver profile is in Cardy.
 - Logos are in `images/brand/`. The F1 notice at the bottom of the page must stay.
 
 ## Power Rankings

@@ -84,16 +84,8 @@ img.wiload:not([src]) { visibility:hidden; }
 .rkbox { display:flex; flex-direction:column; gap:4px; padding:10px 12px; border:1px solid var(--border); font-size:.875rem; }
 .rkbox b { font-size:36px; }
 .phead { display:flex; align-items:center; gap:16px; margin-bottom:18px; padding-left:14px; border-left:4px solid; }
-.phead h2 { margin-bottom:8px; font-weight:400; }
-.phead .given, .phead .family { display:block; }
-.phead .given { font:400 2.4rem/1 'Aygen Hand', var(--font-body); } /* first name by hand, surname cut from iron */
-.phead .given.tail { padding-bottom:.65em; } /* room for the tail of g, y and the like */
-.phead .family { font:400 2.5rem/1.1 'Cardemir', var(--font-body); }
+.phead h2 { margin-bottom:6px; font:400 3.5rem/1.1 'Cardy', 'Aygen Hand', var(--font-body); }
 .phead .button { margin-left:auto; }
-@media (min-width:820px) { /* room for the whole name on one line */
-  .phead h2 { display:flex; align-items:baseline; gap:20px; }
-  .phead .given.tail { padding-bottom:.4em; } /* keeps the tail off the team name */
-}
 
 /* Tags */
 .tag { display:inline-block; margin-left:6px; padding:1px 8px; border:1px solid var(--border); color:var(--text); font:400 20px/1.2 var(--font-num); white-space:nowrap; vertical-align:middle; }
@@ -179,6 +171,5 @@ td.colActive { background:var(--row); }
   .dphoto { width:40px; height:50px; }
   .rkgrid { grid-template-columns:repeat(2,1fr); }
   .phead { flex-wrap:wrap; }
-  .phead .given { font-size:1.9rem; }
-  .phead .family { font-family:'Cardemir Condensed', var(--font-body); font-size:2rem; }
+  .phead h2 { font-size:2.6rem; }
 }
