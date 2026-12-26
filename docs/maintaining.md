@@ -30,6 +30,12 @@ node scripts/build-summary.mjs                # rebuild History / careers / Reco
 node scripts/snapshot-images.mjs              # find Wikipedia photos and logos for new drivers and teams
 ```
 
+## Design
+
+- `cardemir.css` is the shared Cardemir design language (field: F1), copied from the design file 1.1. Two changes: fonts load from `fonts/`, and the menu folds at 1180 px instead of 960.
+- `styles.css` holds only what this site adds. Use the variables, cut corners top left and bottom right, and the pixel font at 18 or 36 px only.
+- Logos are in `images/brand/`. The F1 notice at the bottom of the page must stay.
+
 ## Power Rankings
 
 - The data lives in `powerData.js`, one line per Grand Prix in ranking order: `20: "NOR 9.8,VER 9.6,…"`.

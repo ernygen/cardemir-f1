@@ -1,0 +1,175 @@
+/* Cardemir design language 1.1 */
+@font-face { font-family: 'Aygen Hand'; src: url('./fonts/AygenHand-Regular.woff2') format('woff2'); font-display: swap; size-adjust: 150%; ascent-override: 66%; descent-override: 34%; }
+@font-face { font-family: 'Cardemir Pixel'; src: url('./fonts/CardemirPixel-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Cardemir'; src: url('./fonts/Cardemir-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Cardy'; src: url('./fonts/Cardy-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Barlow'; font-weight: 400; src: url('./fonts/barlow-latin-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Barlow'; font-weight: 400; src: url('./fonts/barlow-latin-ext-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0100-0130, U+0132-0151, U+0154-02AF; }
+@font-face { font-family: 'Barlow'; font-weight: 600; src: url('./fonts/barlow-latin-600-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Barlow'; font-weight: 600; src: url('./fonts/barlow-latin-ext-600-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0100-0130, U+0132-0151, U+0154-02AF; }
+
+:root {
+    --ink: #0a0c0b;
+    --text: #eef4f1;
+    --iron: #b9c3c9;
+    --mint: #8fd3c7;
+    --panel: rgba(10, 14, 13, 0.82);
+    --border: rgba(143, 211, 199, 0.18);
+    --font-title: 'Aygen Hand', cursive;
+    --font-body: Bahnschrift, 'Barlow', sans-serif;
+    --font-pixel: 'Cardemir Pixel', Bahnschrift, 'Barlow', sans-serif;
+}
+
+/* The field sets the accent: <body data-field="f1"> */
+body { --accent: var(--mint); --accent-small: var(--accent); --on-accent: var(--ink); }
+body[data-field="f1"] { --accent: #e10600; --accent-small: #ff4a3d; --on-accent: #ffffff; }
+body[data-field="sport"] { --accent: #ffffff; --title-line: linear-gradient(90deg, #7a0c14 33.3%, #ffffff 33.3% 66.6%, #0c4424 66.6%); }
+body[data-field="design"],
+body[data-field="art"] { --accent: #ffd23f; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 84px 16px 40px;
+    background: var(--ink);
+    color: var(--text);
+    font: 400 1rem/1.5 var(--font-body);
+}
+
+h1, h2, h3, p { margin: 0; }
+img { max-width: 100%; }
+a { color: var(--accent-small); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Cut corners: top left and bottom right */
+.panel, .card, .card > img, .button, .tags li { border-radius: var(--cut) 0; corner-shape: bevel; }
+@supports not (corner-shape: bevel) {
+    .panel, .card, .card > img, .button, .tags li {
+        border-radius: 0;
+        clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+    }
+}
+
+/* Header */
+.header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 60px;
+    padding: 0 20px;
+    background: rgba(10, 12, 11, 0.96);
+    border-bottom: 1px solid var(--border);
+}
+.header .logo { flex: none; width: 142px; }
+.header .logo img { display: block; width: 100%; max-height: 44px; object-fit: contain; object-position: left; }
+.menu { display: flex; gap: 4px; margin: 0 auto; }
+.menu a {
+    position: relative;
+    padding: 19px 11px;
+    color: var(--iron);
+    line-height: 22px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.menu a::after {
+    content: '';
+    position: absolute;
+    inset: auto 11px 11px;
+    height: 3px;
+    background: var(--accent);
+    clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+}
+.menu a:hover, .menu a[aria-current] { color: var(--text); }
+.menu a:hover::after, .menu a[aria-current]::after { transform: none; }
+.menu-button { display: none; }
+@media (max-width: 1180px) { /* guide says 960; nine menu items need more room */
+    .menu-button { display: block; margin-left: auto; padding: 10px 0 10px 16px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+    .menu { position: absolute; inset: 100% 0 auto; display: none; margin: 0; padding: 6px 20px 18px; background: var(--ink); border-bottom: 1px solid var(--border); }
+    .header.open .menu { display: grid; }
+    .menu a { padding: 11px 0; }
+    .menu a::after { inset: auto auto 6px 0; width: 48px; }
+}
+
+/* Panel, title, grid, card */
+.panel {
+    --cut: 26px;
+    width: 100%;
+    max-width: 992px;
+    margin: 0 auto 24px;
+    padding: 2.2rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+.title {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    color: var(--accent);
+    font: 400 2.1rem/1.25 var(--font-title);
+    text-align: center;
+    background: linear-gradient(var(--accent), var(--accent)) center bottom / 60px 2px no-repeat;
+}
+body[data-field="sport"] .title { background: var(--title-line) center bottom / 72px 3px no-repeat; }
+.intro { max-width: 68ch; margin: 0 auto 24px; color: var(--iron); text-align: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+.card {
+    --cut: 16px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s ease;
+}
+.card:hover { border-color: var(--accent); }
+.card > img { display: block; width: 100%; aspect-ratio: 16 / 10; margin-bottom: 14px; object-fit: cover; }
+.card h3 { font: 600 1.2rem/1.25 var(--font-body); }
+.card p { margin-top: 4px; color: var(--iron); }
+
+/* Tags: pixel font, 18 px or a multiple */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.tags li {
+    --cut: 6px;
+    padding: 2px 10px;
+    border: 1px solid var(--border);
+    color: var(--accent-small);
+    font: 400 18px/1.2 var(--font-pixel);
+}
+
+/* Button */
+.button {
+    --cut: 9px;
+    display: inline-block;
+    padding: 10px 20px;
+    border: 1px solid var(--accent);
+    background: none;
+    color: var(--accent-small);
+    font: 600 1rem/1.4 var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.button:hover, .button:focus-visible, .button.primary { background: var(--accent); color: var(--on-accent); }
+
+/* Form */
+.field { display: grid; gap: 6px; max-width: 480px; margin: 0 auto 16px; }
+.field label { font-weight: 600; }
+.field input, .field select, .field textarea { width: 100%; padding: 11px 14px; border: 1px solid #6f8a84; border-radius: 0; background: var(--ink); color: var(--text); font: inherit; }
+.field small { color: var(--iron); font-size: 0.875rem; }
+.field .error { color: #ff8a80; }
+
+/* Table: words left, numbers right */
+.table { overflow-x: auto; }
+.table table { width: 100%; border-collapse: collapse; }
+.table th { padding: 8px 14px 8px 0; border-bottom: 2px solid var(--accent); font-weight: 600; text-align: left; }
+.table td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--border); }
+.table .number { font: 400 18px/1.2 var(--font-pixel); text-align: right; }
+
+.notice { max-width: 68ch; margin: 24px auto 0; color: var(--iron); font-size: 0.875rem; text-align: center; }
+.footer { padding: 16px; color: var(--iron); font: 400 1.8rem/1.4 var(--font-title); text-align: center; }
+
+@media (max-width: 480px) { .panel { padding: 1.4rem; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

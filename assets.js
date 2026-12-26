@@ -18,6 +18,15 @@ export const TEAM_META = {
   cadillac:     { slug: "cadillac",      color: "#909090" },
 };
 
+// Teams of 2000–2025 that are gone: approximate livery colours, picked by hand and light enough for the dark page
+const OLD_TEAM_COLOR = {
+  arrows: "#F58220", bar: "#D9D9D9", benetton: "#3FA9F5", jaguar: "#1F9D55", jordan: "#F7D417", minardi: "#B8B8B8", prost: "#4C6EF5",
+  sauber: "#52E252", toyota: "#E0455A", renault: "#FFD800", honda: "#A8D08D", toro_rosso: "#5B7BFF", bmw_sauber: "#7FB2E5",
+  mf1: "#C9574B", spyker_mf1: "#F28C28", spyker: "#F28C28", super_aguri: "#F2F2F2", force_india: "#FF80C7", brawn: "#C6F135",
+  lotus_racing: "#3E9B4F", hrt: "#A79B7B", virgin: "#D6415B", lotus_f1: "#D4AF37", marussia: "#C7473C", caterham: "#2FA866", manor: "#5C9DFF",
+  alfa: "#C92D4B", racing_point: "#F596C8", alphatauri: "#8FA9C4",
+};
+
 // driver code / driverId -> [team slug, driver slug] (formula1.com/en/drivers 2026)
 export const DRIVER_2026 = {
   RUS: ["mercedes", "georus"], ANT: ["mercedes", "andant"],
@@ -165,7 +174,7 @@ export function trackCardPhoto(circuitId) {
 }
 
 export function teamColor(constructorId) {
-  return (TEAM_META[constructorId] || {}).color || "#e10600";
+  return TEAM_META[constructorId]?.color || OLD_TEAM_COLOR[constructorId] || "#b9c3c9"; // before 2000: neutral iron
 }
 
 // Old-season images: thumbnails from Ergast-provided Wikipedia links.

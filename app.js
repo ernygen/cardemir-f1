@@ -1,18 +1,19 @@
-import { DEFAULT_SEASON, MIN_SEASON, MAX_SEASON } from "./config.js?v=13";
-import * as api from "./providers/f1ApiProvider.js?v=13";
-import { IMAGES } from "./data/images.js?v=13";
-import { parseHash, formatHash } from "./urlState.js?v=13";
-import { SUMMARY } from "./data/summary.js?v=13";
-import { rescore, SCORING_LABELS } from "./scoring.js?v=13";
-import { pointsSeries, chartSvg } from "./chart.js?v=13";
-import { driverProfile } from "./profile.js?v=13";
-import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=13";
-import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=13";
+import { DEFAULT_SEASON, MIN_SEASON, MAX_SEASON } from "./config.js?v=14";
+import * as api from "./providers/f1ApiProvider.js?v=14";
+import { IMAGES } from "./data/images.js?v=14";
+import { parseHash, formatHash } from "./urlState.js?v=14";
+import { SUMMARY } from "./data/summary.js?v=14";
+import { rescore, SCORING_LABELS } from "./scoring.js?v=14";
+import { pointsSeries, chartSvg } from "./chart.js?v=14";
+import { driverProfile } from "./profile.js?v=14";
+import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogoYear, teamLogo, trackCardPhoto, teamColor, hasTeam, imgTag, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
+import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
 
 const $ = (id) => document.getElementById(id);
 const TABS = [
-  ["tracks", "Tracks"], ["drivers", "Drivers' Championship"], ["teams", "Constructors' Championship"],
-  ["qr", "Grid / Race"], ["pg", "Position Gain"], ["ters", "Reverse Championship"],
+  // key, menu label, page title (when longer)
+  ["tracks", "Tracks"], ["drivers", "Drivers", "Drivers' Championship"], ["teams", "Constructors", "Constructors' Championship"],
+  ["qr", "Grid / Race"], ["pg", "Position Gain"], ["ters", "Reverse", "Reverse Championship"],
   ["power", "Power Rankings"],
   ["history", "History"], ["records", "Records"],
 ];
@@ -68,9 +69,22 @@ function syncHash() {
   const push = cur.season !== S.season || cur.tab !== S.tab || cur.driver !== S.driver;
   history[push ? "pushState" : "replaceState"](null, "", h || location.pathname + location.search);
 }
+// Menu links carry the season, so they also work in a new tab
+function markTab() {
+  for (const a of $("tabs").children) {
+    a.href = formatHash({ season: S.season, tab: a.dataset.t }) || "./";
+    if (a.dataset.t === S.tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  const [, label, title] = TABS.find(([k]) => k === S.tab);
+  $("title").textContent = S.driver ? "Driver profile" : title || label;
+}
+function setMenu(open) {
+  document.querySelector(".header").classList.toggle("open", open);
+  $("menuButton").setAttribute("aria-expanded", String(open));
+}
 function syncControls() {
   $("season").value = S.season;
-  [...$("tabs").children].forEach((x) => x.classList.toggle("active", x.dataset.t === S.tab));
+  markTab();
   $("pgMode").value = S.pgmode;
   $("scoring").value = S.scoring;
 }
@@ -81,15 +95,19 @@ async function boot() {
   const years = [];
   for (let y = Number(MAX_SEASON); y >= Number(MIN_SEASON); y--) years.push(String(y));
   $("season").innerHTML = years.map((y) => `<option ${y === S.season ? "selected" : ""}>${y}</option>`).join("");
-  $("tabs").innerHTML = TABS.map(([k, l]) => `<button data-t="${k}" class="${k === S.tab ? "active" : ""}">${l}</button>`).join("");
+  $("tabs").innerHTML = TABS.map(([k, l]) => `<a data-t="${k}">${l}</a>`).join("");
   $("tabs").onclick = (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    S.tab = b.dataset.t;
+    const a = e.target.closest("a");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; // let the browser open a new tab
+    e.preventDefault();
+    S.tab = a.dataset.t;
     S.driver = "";
-    [...$("tabs").children].forEach((x) => x.classList.toggle("active", x === b));
+    setMenu(false);
     render();
+    window.scrollTo(0, 0);
   };
+  $("menuButton").onclick = () => setMenu($("menuButton").getAttribute("aria-expanded") !== "true");
+  document.addEventListener("click", (e) => { if (!e.target.closest(".header")) setMenu(false); });
   $("season").onchange = async () => { S.season = $("season").value; S.round = ""; PR_SELECTED_ROUND = null; await refresh(); };
   $("search").oninput = () => { S.q = $("search").value.toLocaleLowerCase("en"); render(); };
   $("roundFilter").onchange = () => {
@@ -120,7 +138,11 @@ async function boot() {
     render();
     window.scrollTo(0, 0);
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.driver) { S.driver = ""; render(); } });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if ($("menuButton").getAttribute("aria-expanded") === "true") { setMenu(false); $("menuButton").focus(); }
+    else if (S.driver) { S.driver = ""; render(); }
+  });
   window.addEventListener("popstate", () => {
     const loaded = S.data && S.data.season;
     readHash();
@@ -140,7 +162,7 @@ async function refresh() {
     render();
   } catch (e) {
     $("statLine").textContent = "Error: " + e.message;
-    $("content").innerHTML = `<div class="card"><div class="cb">Couldn't load this season</div><div class="cm">Check your connection/API, then retry.</div><div class="actions"><button id="retry">Retry</button></div></div>`;
+    $("content").innerHTML = `<div class="card"><div class="cb">Couldn't load this season</div><div class="cm">Check your connection/API, then retry.</div><div class="actions"><button id="retry" class="button">Retry</button></div></div>`;
     const b = $("retry");
     if (b) b.onclick = () => { cache.delete(S.season); refresh(); };
   } finally { S.loading = false; }
@@ -150,7 +172,7 @@ function fillRounds() {
   const sel = $("roundFilter");
   const pgm = $("pgMode");
   pgm.style.display = S.tab === "pg" ? "" : "none";
-  document.querySelector(".seasonbox").style.visibility = S.tab === "records" ? "hidden" : "";
+  $("season").style.visibility = S.tab === "records" ? "hidden" : "";
   $("search").style.display = S.tab === "records" ? "none" : "";
   $("scoring").style.display = !S.driver && (S.tab === "drivers" || S.tab === "teams") ? "" : "none";
   const pSort = $("powerSort");
@@ -163,25 +185,29 @@ function fillRounds() {
   if (!show) return;
   const evs = S.data.events;
   sel.innerHTML = `<option value="">Season total (${evs.length} events)</option>` +
-    evs.map((r) => `<option value="${r.key}" ${String(r.key) === S.round ? "selected" : ""}>${r.sprint ? `⚡R${r.round}S` : `R${r.round}`} — ${esc(r.name)}</option>`).join("");
+    evs.map((r) => `<option value="${r.key}" ${String(r.key) === S.round ? "selected" : ""}>${r.sprint ? `R${r.round}S` : `R${r.round}`} — ${esc(r.name)}</option>`).join("");
 }
 
 function table(head, rows) {
   return `<div class="tscroll"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("") || `<tr><td colspan="${head.length}" class="empty">No results</td></tr>`}</tbody></table></div>`;
 }
 
-// Phones: mark secondary columns (class hm, hidden ≤600px). Team only goes in tables that also list the driver.
-const MOBILE_HIDE = ["Status", "Gap", "SW"];
-function markMobileColumns(root) {
+// Headers above number columns align right. Phones: mark secondary columns (class hm, hidden ≤600px);
+// Team only goes in tables that also list the driver.
+const MOBILE_HIDE = ["Status", "Gap", "SW", "Score sum", "Avg"];
+function dressTables(root) {
   for (const t of root.querySelectorAll("table")) {
-    const heads = [...t.tHead?.rows[0]?.cells || []].map((c) => c.textContent);
+    const ths = [...t.tHead?.rows[0]?.cells || []];
+    const first = t.tBodies[0]?.rows[0];
+    ths.forEach((th, i) => th.classList.toggle("right", Boolean(first?.cells[i]?.matches(".num, .pts"))));
+    const heads = ths.map((c) => c.textContent);
     const hide = heads.map((h, i) => (MOBILE_HIDE.includes(h) || (h === "Team" && heads.includes("Driver")) ? i : -1)).filter((i) => i >= 0);
     if (!hide.length) continue;
     for (const r of t.rows) if (r.cells.length === heads.length) hide.forEach((i) => r.cells[i].classList.add("hm"));
   }
 }
 
-// Race top 3: gold-silver-bronze (by finish)
+// Race top 3 (by finish)
 function medalClass(finish) {
   return finish === 1 ? "m1" : finish === 2 ? "m2" : finish === 3 ? "m3" : "";
 }
@@ -236,7 +262,7 @@ function whoWouldWin() {
   const rows = Object.values(SUMMARY.seasons).sort((a, b) => b.season - a.season)
     .filter((y) => matchQ(y.season, ...cols.flatMap(([k]) => [y.champions[k]?.name, y.champions[k]?.code])))
     .map((y) => `<tr><td><a href="${formatHash({ season: y.season, tab: "history" })}">${y.season}</a></td>${cols.map(([k]) => cell(y.champions[k])).join("")}${pgcRank(y)}</tr>`);
-  return `<h3 class="sech">Who would be champion — ${Object.keys(SUMMARY.seasons).length} seasons</h3>
+  return `<h2 class="title sech">Who would be champion, ${Object.keys(SUMMARY.seasons).length} seasons</h2>
     <p class="mut note">Last column: where the real champion finished in PGC.</p>` + table(["Year", ...cols.map(([, l]) => l), "Champion in PGC"], rows);
 }
 
@@ -276,7 +302,7 @@ function profileHtml(d, id) {
     .map(([k, l]) => `<div class="rkbox"><span class="mut">${l}</span><b class="num">${rk(p.ranks[k])}</b></div>`).join("");
   const races = table(["Event", "Grid", "Finish", "Gain", "Status"], p.races.map((r) =>
     `<tr><td>${esc(r.name)}</td><td class="num">${esc(r.grid || "–")}</td><td class="num ${medalClass(r.finish)}">${r.finish ? "P" + r.finish : "–"}</td><td class="num">${r.gain === null ? "–" : (r.gain > 0 ? "+" : "") + r.gain}</td><td class="mut">${esc(r.status)}</td></tr>`));
-  const h2h = p.h2h.map((h) => `<div class="card h2h"><div class="ct">vs ${esc(h.mate.name)} · ${h.races} races</div>
+  const h2h = p.h2h.map((h) => `<div class="card"><div class="ct">vs ${esc(h.mate.name)} · ${h.races} races</div>
     <div class="cm">Qualifying <b class="num">${h.quali[0]}–${h.quali[1]}</b> · Race <b class="num">${h.race[0]}–${h.race[1]}</b></div></div>`).join("");
   const career = Object.values(SUMMARY.seasons).map((y) => ({ y: y.season, r: y.drivers.find((z) => z.id === id) })).filter((c) => c.r);
   const careerT = table(["Year", "Team", "Rank", "Pts", "Wins", "PGC"], career.reverse().map(({ y, r }) =>
@@ -284,18 +310,18 @@ function profileHtml(d, id) {
   return `<div class="profile">
     <div class="phead" style="border-left-color:${teamColor(x.teamId)}">${photoFor(x, "cardphoto")}
       <div><h2>${esc(x.name)}</h2><div class="mut">${esc(x.team)} · ${esc(S.season)}</div></div>
-      <button type="button" class="pclose" data-close>Close</button></div>
+      <button type="button" class="button" data-close>Close</button></div>
     <div class="rkgrid">${ranks}</div>
-    <h3 class="sech">Head-to-head with teammates</h3><div class="cards">${h2h || `<div class="cm mut">No teammate this season.</div>`}</div>
-    <h3 class="sech">Race by race</h3>${races}
-    <h3 class="sech">Career ${career.length ? career.at(-1).y + "–" + career[0].y : ""}</h3>${careerT}</div>`;
+    <h2 class="title sech">Head-to-head with teammates</h2><div class="cards">${h2h || `<div class="cm mut">No teammate this season.</div>`}</div>
+    <h2 class="title sech">Race by race</h2>${races}
+    <h2 class="title sech">Career ${career.length ? career.at(-1).y + "–" + career[0].y : ""}</h2>${careerT}</div>`;
 }
 
 // Result rows: team logo (logoSrc), else 2026 photo, else F1 headshot, else Wikipedia portrait, else code (+ name)
 function drvResult(x) {
   const src = logoSrc(S.season, x.teamId);
   if (src) {
-    const logo = imgTag(src, x.name, "logo sm");
+    const logo = imgTag(src, x.name, "logo-chip sm");
     if (logo) return `<span class="who">${logo}${dlink(x)}</span>`;
   } else {
     const ph = photoFor(x, "dphoto sm");
@@ -304,14 +330,14 @@ function drvResult(x) {
   return `<b>${esc(x.code)}</b> ${esc(x.name)}`;
 }
 function deltaCell(x) {
-  if (x.diff === null || x.diff === undefined) return `<span class="newtag">NEW</span>`;
+  if (x.diff === null || x.diff === undefined) return `<span class="tag">NEW</span>`;
   if (x.diff > 0) return `<span class="up">▲${x.diff}</span>`;
   if (x.diff < 0) return `<span class="down">▼${-x.diff}</span>`;
   return `<span class="mut">–</span>`;
 }
 
-function splitView(last, leftTable, rightTable) {
-  return `<div class="split"><div class="card lastrace"><div class="ct">Last race — R${last.key} ${esc(last.name)}</div>${leftTable}</div><div class="fullwrap">${rightTable}</div></div>`;
+function standingsView(last, lastTable, standings) {
+  return `${standings}<h2 class="title sech">Last race: R${last.key} ${esc(last.name)}</h2>${lastTable}`;
 }
 
 // --- Championship battles (drivers, season still running) ---
@@ -330,7 +356,7 @@ function battlesHtml(all, reach, ptsLeft) {
         <div class="bmeta">Only ${ptsLeft} pts left to win.</div></div>`;
     }
     const rivals = contenders.filter((x) => x !== holder).map((x) => `${esc(x.name.split(" ").pop())} <span class="num">${signed(x.value - holder.value)}</span>`);
-    return `<div class="battle"><div class="bhead"><span>${label}</span><span class="tag fight">Open · ${contenders.length} drivers</span></div>
+    return `<div class="battle"><div class="bhead"><span>${label}</span><span class="tag">Open · ${contenders.length} drivers</span></div>
       <div class="bname">${esc(holder.name)} holds it</div>
       <div class="bmeta">${rivals.join(", ")} · ${ptsLeft} pts left</div></div>`;
   });
@@ -395,6 +421,7 @@ function render() {
   if (badRound) S.round = "";
   if (badDriver) S.driver = "";
   if (badRound || badDriver) history.replaceState(null, "", viewHash() || location.pathname + location.search); // fix the entry in place so Back isn't trapped
+  markTab();
   fillRounds();
   const d = S.data;
   if (!d) return;
@@ -414,16 +441,16 @@ function render() {
       const sp = d.sprints.find((r) => r.round === s.round);
       const scenic = trackCardPhoto(s.circuitId);
       const img = scenic ? imgTag(scenic, s.name, "trackimg") : wikiGpImg(S.season, s.name, s.wiki, "trackimg", s.name);
-      const winLogo = (w) => imgTag(logoSrc(S.season, w.teamId), w.name, "logo sm");
+      const winLogo = (w) => imgTag(logoSrc(S.season, w.teamId), w.name, "logo-chip sm");
       const win = rd && rd.winner
-        ? `<div class="twin">🏆 ${winLogo(rd.winner) || `<b>${esc(rd.winner.code)}</b>`} <span>${esc(rd.winner.name)}</span></div>`
-        : `<div class="twin mut">⏳ ${esc(s.date)}</div>`;
+        ? `<div class="twin"><span class="mut">Race</span> ${winLogo(rd.winner) || `<b>${esc(rd.winner.code)}</b>`} <span>${esc(rd.winner.name)}</span></div>`
+        : `<div class="twin mut">${esc(s.date)}</div>`;
       const swin = sp && sp.winner
-        ? `<div class="twin">⚡ ${winLogo(sp.winner) || `<b>${esc(sp.winner.code)}</b>`} <span>${esc(sp.winner.name)}</span></div>`
+        ? `<div class="twin"><span class="mut">Sprint</span> ${winLogo(sp.winner) || `<b>${esc(sp.winner.code)}</b>`} <span>${esc(sp.winner.name)}</span></div>`
         : "";
       return `<div class="tcard" data-round="${s.round}">
-        <div class="timg">${img}<span class="tround">R${s.round}</span>${sp ? `<span class="tsprint">SPR</span>` : ""}</div>
-        <div class="tbody"><div class="tname">${esc(s.name)}</div>
+        <div class="timg">${img}<span class="tround">R${s.round}</span>${sp ? `<span class="tsprint">Sprint</span>` : ""}</div>
+        <div class="tbody"><div class="tname">${rd ? `<button type="button" class="dlink">${esc(s.name)}</button>` : esc(s.name)}</div>
         <div class="tmeta">${esc(s.circuit)}</div>${win}${swin}</div>
       </div>`;
     });
@@ -443,7 +470,7 @@ function render() {
       const gap = new Map(all.map((x, i) => [x.id, !i ? "—" : all[i - 1].value === x.value ? "0" : "−" + fmtPts(all[i - 1].value - x.value)]));
       const p2 = all.filter((x) => reach.get(x.id).best <= 2 && reach.get(x.id).worst >= 2);
       const tagFor = (x) => reach.get(x.id).worst === 1 ? `<span class="tag champ">Champion</span>`
-        : ptsLeft > 0 && p2.length > 1 && p2.includes(x) ? `<span class="tag fight">P2 fight</span>` : "";
+        : ptsLeft > 0 && p2.length > 1 && p2.includes(x) ? `<span class="tag">P2 fight</span>` : "";
       const rankCell = (x) => ptsLeft > 0
         ? `<td class="pos"><button type="button" class="rankbtn" data-rank="${x.rank}" aria-label="Who can still finish P${x.rank}">${x.rank}</button></td>`
         : `<td class="pos">${x.rank}</td>`;
@@ -454,7 +481,7 @@ function render() {
           `<tr><td class="pos ${medalClass(x.finish)}">P${x.finish}</td><td>${drvResult(x)}</td><td class="pts">${fmtPts(x.realPoints)}</td></tr>`));
       } else {
         left = table(["Team", "Pts"], lastRoundTeams(last).map((t, i) =>
-          `<tr><td class="${medalClass(i + 1)}"><span class="who">${teamImgFor(d, t.id, t.name, "logo", "logo")}${esc(t.name)}</span></td><td class="pts">${fmtPts(t.v)}</td></tr>`));
+          `<tr><td class="${medalClass(i + 1)}"><span class="who">${teamImgFor(d, t.id, t.name, "logo-chip", "logo")}${esc(t.name)}</span></td><td class="pts">${fmtPts(t.v)}</td></tr>`));
       }
       const right = (ptsLeft > 0 ? `<div id="reachNote" class="reachnote" aria-live="polite">${REACH_HINT}</div>` : "") +
         table(isD ? ["#", "Δ", "Driver", "Team", "W"].concat(rows.some((x) => x.swins) ? ["SW"] : []).concat(["Gap", "Pts"]) : ["#", "Δ", "Team", "W", "Pts"],
@@ -463,16 +490,16 @@ function render() {
           if (isD) {
             const ph = photoFor(x, "dphoto");
             const r = reach.get(x.id);
-            return `<tr data-reach="${r.best}-${r.worst}" data-code="${esc(x.code)}">${rankCell(x)}<td>${deltaCell(x)}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${dlink(x)} ${tagFor(x)}</span></span></td><td>${esc(x.team)}</td><td>${x.wins}</td>${x.swins ? `<td>${x.swins}</td>` : (rows.some((y) => y.swins) ? "<td></td>" : "")}<td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
+            return `<tr data-reach="${r.best}-${r.worst}" data-code="${esc(x.code)}">${rankCell(x)}<td>${deltaCell(x)}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${dlink(x)} ${tagFor(x)}</span></span></td><td>${esc(x.team)}</td><td class="num">${x.wins}</td>${x.swins ? `<td class="num">${x.swins}</td>` : (rows.some((y) => y.swins) ? "<td></td>" : "")}<td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
           }
-          const logo = teamImgFor(d, x.id, x.name, "logo", "logo");
+          const logo = teamImgFor(d, x.id, x.name, "logo-chip", "logo");
           const car = teamImgFor(d, x.id, x.name, "carphoto", "car");
-          return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${logo}${car}<span>${bar}${esc(x.name)}</span></span></td><td>${x.wins}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
+          return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${logo}${car}<span>${bar}${esc(x.name)}</span></span></td><td class="num">${x.wins}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
         }));
       const noQuali = S.scoring === "quali" && all.every((x) => !x.value);
-      const chart = isD ? `<h3 class="sech">Points race — top 10</h3><div class="card chartcard">${chartSvg(pointsSeries(sd), sd.events.map((e) => (e.sprint ? "" : "R" + e.round)), teamColor)}</div>` : "";
+      const chart = isD ? `<div class="chartcard">${chartSvg(pointsSeries(sd), sd.events.map((e) => (e.sprint ? "" : "R" + e.round)), teamColor, $("content").clientWidth)}</div>` : "";
       html = noQuali ? `<div class="card"><div class="cm">No qualifying data for this season.</div></div>`
-        : (ptsLeft > 0 ? battlesHtml(all, reach, ptsLeft) : "") + splitView(last, left, right) + chart;
+        : chart + (ptsLeft > 0 ? battlesHtml(all, reach, ptsLeft) : "") + standingsView(last, left, right);
       stat = `${rows.length} ${isD ? "drivers" : "teams"} • arrows vs previous event`;
     } else {
       const rows = api.computeTable(sd, opts).filter((x) => matchQ(x.name, x.code || ""));
@@ -482,10 +509,10 @@ function render() {
           const bar = `<span class="tbar" style="background:${teamColor(isD ? x.teamId : x.id)}"></span>`;
           if (isD) {
             const ph = photoFor(x, "dphoto");
-            return `<tr><td class="pos">${i + 1}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td>${esc(x.team)}</td><td>${x.wins}</td>${hasSw2 ? `<td>${x.swins || ""}</td>` : ""}<td class="pts">${fmtPts(x.value)}</td></tr>`;
+            return `<tr><td class="pos">${i + 1}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td>${esc(x.team)}</td><td class="num">${x.wins}</td>${hasSw2 ? `<td class="num">${x.swins || ""}</td>` : ""}<td class="pts">${fmtPts(x.value)}</td></tr>`;
           }
-          const logo = teamImgFor(d, x.id, x.name, "logo", "logo");
-          return `<tr><td class="pos">${i + 1}</td><td><span class="who">${logo}<span>${bar}${esc(x.name)}</span></span></td><td>${x.wins}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
+          const logo = teamImgFor(d, x.id, x.name, "logo-chip", "logo");
+          return `<tr><td class="pos">${i + 1}</td><td><span class="who">${logo}<span>${bar}${esc(x.name)}</span></span></td><td class="num">${x.wins}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
         }));
       stat = `${rows.length} ${isD ? "drivers" : "teams"}`;
     }
@@ -507,12 +534,12 @@ function render() {
         let gS = 0, gN = 0, fS = 0, fN = 0;
         for (const c of cols) {
           const row = c.ev.drivers.find((y) => y.id === x.id);
-          if (!row) { cells.push("<td>–</td>", "<td>–</td>"); continue; }
+          if (!row) { cells.push(`<td class="num">–</td>`, `<td class="num">–</td>`); continue; }
           const raw = String(row.gridRaw);
           const gd = /^\d+$/.test(raw) && Number(raw) > 0 ? Number(raw) : null;
-          cells.push(`<td>${gd === null ? "PL" : gd}</td>`);
+          cells.push(`<td class="num">${gd === null ? "PL" : gd}</td>`);
           if (row.classified) cells.push(`<td class="pts">P${row.finish}</td>`);
-          else cells.push(`<td class="mut">${shortStatus(row.status)}</td>`);
+          else cells.push(`<td class="mut num">${shortStatus(row.status)}</td>`);
           if (gd !== null) { gS += gd; gN++; }
           if (row.classified) { fS += row.finish; fN++; }
         }
@@ -521,7 +548,7 @@ function render() {
         return `<tr>${cells.join("")}</tr>`;
       });
       const head = ["Driver", ...cols.flatMap((c) => [c.q, c.r]), "AVG Q", "AVG R"];
-      html = `<div class="tablewrap"><table class="matrix"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div>`;
+      html = `<div class="tscroll"><table class="matrix"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div>`;
       stat = `${cols.length} events × ${drvs.length} drivers • AVG-Q: all events, AVG-R: classified only`;
     } else {
       const list = R.drivers.filter((x) => matchQ(x.name, x.code, x.team));
@@ -546,7 +573,7 @@ function render() {
         list.map((x, i) => {
           const v = isPts ? map.get(x.id) : mode === "pgnn" ? Math.max(0, x.gain) : x.gain;
           const vCell = isPts ? fmtPts(v) : (v > 0 ? "+" : "") + v;
-          const mid = isPts ? `<td>${x.grid} → ${x.finish}</td><td>+${x.gain}</td>` : `<td>${x.grid} → ${x.finish}</td>`;
+          const mid = isPts ? `<td>${x.grid} → ${x.finish}</td><td class="num">+${x.gain}</td>` : `<td>${x.grid} → ${x.finish}</td>`;
           return `<tr><td class="pos">${i + 1}</td><td>${drvResult(x)}</td>${mid}<td class="pts">${vCell}</td></tr>`;
         }));
       stat = `${R.name} • ${label}`;
@@ -570,14 +597,14 @@ function render() {
         ? table(["#", "Δ", "Driver", "Team", "AVG Q", "AVG R", short],
           rows.map((x) => {
             const [oq, of] = avgQF(d, x.id);
-            return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${esc(x.team)}</td><td>${oq}</td><td>${of}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
+            return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${esc(x.team)}</td><td class="num">${oq}</td><td class="num">${of}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
           }))
         : table(["#", "Δ", "Driver", "Team", short],
           rows.map((x) => {
             const vCell = (x.value > 0 ? "+" : "") + x.value;
             return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${esc(x.team)}</td><td class="pts">${vCell}</td></tr>`;
           }));
-      html = splitView(lastEv, left, right);
+      html = standingsView(lastEv, left, right);
       stat = `${rows.length} drivers • ${label} • arrows vs previous event`;
     } else {
       const rows = api.computeTable(d, { who: "drivers", metric, split }).filter((x) => matchQ(x.name, x.code));
@@ -603,7 +630,7 @@ function render() {
         `<tr><td class="pos">${i + 1}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td class="pts">${fmtPts(last.ters.get(x.id))}</td></tr>`));
       const right = table(["#", "Δ", "Driver", "Team", "Pts"],
         rows.map((x) => `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${esc(x.team)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`));
-      html = splitView(last, left, right);
+      html = standingsView(last, left, right);
       stat = `${rows.length} drivers • arrows vs previous round`;
     } else {
       const rows = api.computeTable(d, { who: "drivers", metric: "ters" }).filter((x) => matchQ(x.name, x.code));
@@ -620,7 +647,7 @@ function render() {
           list.map((x) => {
             const bar = `<span class="tbar" style="background:${teamColor(x.teamId)}"></span>`;
             const ph = photoFor(x, "dphoto");
-            return `<tr><td class="pos ${medalClass(x.rank)}">P${x.rank}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td>${esc(x.team)}</td><td>${x.score !== null ? x.score : "-"}</td><td class="pts">${fmtPts(x.pts)}</td></tr>`;
+            return `<tr><td class="pos ${medalClass(x.rank)}">P${x.rank}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td>${esc(x.team)}</td><td class="num">${x.score !== null ? x.score : "-"}</td><td class="pts">${fmtPts(x.pts)}</td></tr>`;
           }));
         stat = `${R.name} • Power Rankings (${list.length} drivers)`;
       } else {
@@ -634,10 +661,10 @@ function render() {
 
       const sortBar = `
         <div class="powerSortBar">
-          <span class="powerSortLabel">Sort by:</span>
-          <button class="powerSortBtn ${sort === "pts" ? "active" : ""}" data-sort="pts">Total points (25-1)</button>
-          <button class="powerSortBtn ${sort === "avg" ? "active" : ""}" data-sort="avg">Average score</button>
-          <button class="powerSortBtn ${sort === "score" ? "active" : ""}" data-sort="score">Total score</button>
+          <span class="mut">Sort by:</span>
+          <button class="button ${sort === "pts" ? "primary" : ""}" data-sort="pts">Total points (25-1)</button>
+          <button class="button ${sort === "avg" ? "primary" : ""}" data-sort="avg">Average score</button>
+          <button class="button ${sort === "score" ? "primary" : ""}" data-sort="score">Total score</button>
         </div>
       `;
 
@@ -660,7 +687,7 @@ function render() {
         const ph = photoFor(x, "dphoto");
         const avgStr = x.avgScore !== null && x.avgScore !== undefined ? x.avgScore.toFixed(2) : "-";
         const scoreStr = x.scoreCount > 0 ? (Number.isInteger(x.scoreSum) ? String(x.scoreSum) : x.scoreSum.toFixed(1)) : "-";
-        return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td>${esc(x.team)}</td><td ${sort === "avg" ? 'class="colActive"' : ""}><b>${avgStr}</b></td><td ${sort === "score" ? 'class="colActive"' : ""}><b>${scoreStr}</b></td><td>${x.wins}</td><td class="pts ${sort === "pts" ? "colActive" : ""}">${fmtPts(x.value)}</td></tr>`;
+        return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${ph}<span>${bar}<b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td>${esc(x.team)}</td><td class="num ${sort === "avg" ? "colActive" : ""}">${avgStr}</td><td class="num ${sort === "score" ? "colActive" : ""}">${scoreStr}</td><td class="num">${x.wins}</td><td class="pts ${sort === "pts" ? "colActive" : ""}">${fmtPts(x.value)}</td></tr>`;
       }));
 
       const right = sortBar + tableHtml;
@@ -671,10 +698,10 @@ function render() {
         const left = table(["Rank", "Driver", "Score", "Pts"],
           list.map((x) => {
             const ph = photoFor(x, "dphoto sm");
-            return `<tr><td class="pos ${medalClass(x.rank)}">P${x.rank}</td><td><span class="who">${ph}<span><b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td>${x.score !== null ? x.score : "-"}</td><td class="pts">${fmtPts(x.pts)}</td></tr>`;
+            return `<tr><td class="pos ${medalClass(x.rank)}">P${x.rank}</td><td><span class="who">${ph}<span><b>${esc(x.code)}</b> ${esc(x.name)}</span></span></td><td class="num">${x.score !== null ? x.score : "-"}</td><td class="pts">${fmtPts(x.pts)}</td></tr>`;
           }));
-        html = editor + splitView(lastWithPower, left, right);
-        stat = `${lastWithPower.name} Power Rankings (left) • ${S.season} Championship (right)`;
+        html = editor + standingsView(lastWithPower, left, right);
+        stat = `${S.season} championship, then ${lastWithPower.name}`;
       } else {
         html = editor + (hasAny ? right : `<div class="card"><div class="cb">No Power Rankings entered yet for ${esc(S.season)}</div><div class="cm">${IS_ADMIN ? "Enter drivers and scores in the editor above, then save." : "Rankings appear here after each Grand Prix."}</div></div>`);
         stat = `${S.season} Aramco Power Rankings Championship`;
@@ -683,15 +710,15 @@ function render() {
   } else if (S.tab === "history") {
     const c = api.getChampions(d);
     const dph = c.driver ? photoFor(c.driver, "cardphoto") : "";
-    const dcol = c.driver ? teamColor(c.driver.teamId) : "#e10600";
-    const tcol = c.team ? teamColor(c.team.id) : "#e10600";
-    const tlogo = c.team ? teamImgFor(d, c.team.id, c.team.name, "cardlogo", "logo") : "";
+    const dcol = c.driver ? teamColor(c.driver.teamId) : "";
+    const tcol = c.team ? teamColor(c.team.id) : "";
+    const tlogo = c.team ? teamImgFor(d, c.team.id, c.team.name, "logo-chip lg", "logo") : "";
     html = `<div class="cards">
-      <div class="card" style="border-top-color:${dcol}"><div class="ct">Drivers' Champion</div><div class="cb">${dph}<span><b>${c.driver ? esc(c.driver.code) : "—"}</b> ${c.driver ? esc(c.driver.name) : ""}</span></div><div class="cm">${c.driver ? fmtPts(c.driver.value) + " pts • " + c.driver.wins + " wins" : ""}</div></div>
-      <div class="card" style="border-top-color:${tcol}"><div class="ct">Constructors' Champion</div><div class="cb">${tlogo}<b>${c.team ? esc(c.team.name) : "—"}</b></div><div class="cm">${c.team ? fmtPts(c.team.value) + " pts • " + c.team.wins + " wins" : ""}</div></div>
+      <div class="card"><div class="ct">Drivers' Champion</div><div class="cb">${dph}<span><span class="tbar" style="background:${dcol}"></span><b>${c.driver ? esc(c.driver.code) : "—"}</b> ${c.driver ? esc(c.driver.name) : ""}</span></div><div class="cm">${c.driver ? fmtPts(c.driver.value) + " pts • " + c.driver.wins + " wins" : ""}</div></div>
+      <div class="card"><div class="ct">Constructors' Champion</div><div class="cb">${tlogo}<b><span class="tbar" style="background:${tcol}"></span>${c.team ? esc(c.team.name) : "—"}</b></div><div class="cm">${c.team ? fmtPts(c.team.value) + " pts • " + c.team.wins + " wins" : ""}</div></div>
       <div class="card"><div class="ct">Season</div><div class="cb"><b>${esc(S.season)}</b></div><div class="cm">${c.rounds} rounds • ${c.differentWinners} different winners</div></div>
     </div>
-    <h3 class="sech">Winners — who won where</h3>` + table(["Driver", "Team", "Wins", "Races won"],
+    <h2 class="title sech">Who won where</h2>` + table(["Driver", "Team", "Wins", "Races won"],
       c.winners.filter((w) => matchQ(w.name, w.code, w.team)).map((w) =>
         `<tr><td><b>${esc(w.code)}</b> ${esc(w.name)}</td><td>${esc(w.team)}</td><td class="pts">${w.wins}</td><td>${w.races.map((r) => `<span class="racechip">R${r.round} ${esc(r.name.replace(" Grand Prix", ""))}</span>`).join("")}</td></tr>`))
       + whoWouldWin();
@@ -702,7 +729,7 @@ function render() {
   if (S.tab === "drivers") initReach();
   if (S.tab === "power") {
     if (IS_ADMIN) initPowerEditor(d);
-    document.querySelectorAll(".powerSortBtn, [data-sort]").forEach((el) => {
+    document.querySelectorAll("[data-sort]").forEach((el) => {
       el.onclick = (e) => {
         e.stopPropagation();
         const s = el.dataset.sort;
@@ -716,7 +743,7 @@ function render() {
     });
   }
   hydrateWiki($("content"));
-  markMobileColumns($("content"));
+  dressTables($("content"));
   initChart();
   showNextRace();
   syncHash();
@@ -728,7 +755,6 @@ function render() {
     if (!r) return; // no detail for unrun races yet
     S.round = c.dataset.round;
     S.tab = "qr"; S.driver = "";
-    [...$("tabs").children].forEach((x) => x.classList.toggle("active", x.dataset.t === "qr"));
     render();
   };
 }
@@ -751,7 +777,7 @@ function powerEditorHtml(d, R) {
     <div class="powerHeader">
       <div class="powerTitle">Aramco Power Rankings editor</div>
       <div>
-        <button id="prToggleEditor" class="powerBtnSec">${PR_EDITOR_OPEN ? "Hide editor" : "Enter / edit scores"}</button>
+        <button id="prToggleEditor" class="button">${PR_EDITOR_OPEN ? "Hide editor" : "Enter / edit scores"}</button>
       </div>
     </div>
     <div id="prEditorBody" style="${PR_EDITOR_OPEN ? "" : "display:none;"}">
@@ -776,11 +802,11 @@ bearman 8,0
 alonso 7,8
 piastri 7,6">${esc(textVal)}</textarea>
       <div class="powerActions">
-        <button id="prSaveBtn" class="powerBtnPrimary">Save &amp; update rankings</button>
-        <button id="prClearBtn" class="powerBtnSec">Clear this round</button>
-        <button id="prExportBtn" class="powerBtnSec">Copy line for powerData.js</button>
-        <a class="powerLink" href="https://github.com/ernygen/cardemir-f1/edit/main/powerData.js" target="_blank" rel="noopener">Edit powerData.js on GitHub</a>
-        <button id="prResetAllBtn" class="powerBtnDanger">Reset all</button>
+        <button id="prSaveBtn" class="button primary">Save &amp; update rankings</button>
+        <button id="prClearBtn" class="button">Clear this round</button>
+        <button id="prExportBtn" class="button">Copy line for powerData.js</button>
+        <a href="https://github.com/ernygen/cardemir-f1/edit/main/powerData.js" target="_blank" rel="noopener">Edit powerData.js on GitHub</a>
+        <button id="prResetAllBtn" class="button">Reset all</button>
       </div>
     </div>
   </div>`;

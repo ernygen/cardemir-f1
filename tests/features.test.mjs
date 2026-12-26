@@ -225,3 +225,13 @@ test("nextRace: a time without Z is still UTC", () => {
   const n = nextRace([{ name: "A", date: "2027-03-07", time: "04:00:00" }], new Date("2027-01-01T00:00:00Z"));
   assert.equal(n.date.toISOString(), "2027-03-07T04:00:00.000Z");
 });
+
+test("teamColor: every team in the saved seasons has its own colour", async () => {
+  const { teamColor } = await import("../assets.js");
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const dir = new URL("../data/", import.meta.url);
+  const ids = new Set(readdirSync(dir).filter((f) => /^\d{4}\.json$/.test(f))
+    .flatMap((f) => [...readFileSync(new URL(f, dir), "utf8").matchAll(/"constructorId":\s*"(\w+)"/g)].map((m) => m[1])));
+  assert.ok(ids.size > 20);
+  assert.deepEqual([...ids].filter((id) => teamColor(id) === teamColor("unknown")), []);
+});
