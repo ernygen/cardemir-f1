@@ -90,6 +90,10 @@ img.wiload:not([src]) { visibility:hidden; }
 .phead .given.tail { padding-bottom:.65em; } /* room for the tail of g, y and the like */
 .phead .family { font:400 2.5rem/1.1 'Cardemir', var(--font-body); }
 .phead .button { margin-left:auto; }
+@media (min-width:820px) { /* room for the whole name on one line */
+  .phead h2 { display:flex; align-items:baseline; gap:20px; }
+  .phead .given.tail { padding-bottom:.4em; } /* keeps the tail off the team name */
+}
 
 /* Tags */
 .tag { display:inline-block; margin-left:6px; padding:1px 8px; border:1px solid var(--border); color:var(--text); font:400 20px/1.2 var(--font-num); white-space:nowrap; vertical-align:middle; }
