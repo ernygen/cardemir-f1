@@ -128,22 +128,20 @@ const oldTeamSlug = (y, id) => (id === "alfa" && y >= 2022 ? "alfa-romeo" : OLD_
 
 // Logos of teams that are gone: the SVG files Wikipedia has. The rest stay pictures (data/images.js).
 const WIKI_SVG = {
-  alphatauri: "en/0/09/Scuderia_Alpha-Tauri.svg", brawn: "commons/2/24/Brawn_GP_logo.svg", caterham: "en/6/61/Caterham_F1_Team_logo.svg",
-  force_india: "en/e/e8/Force_India.svg", honda: "commons/2/2a/Logo_Honda_F1_Racing.svg", hrt: "commons/8/8d/HRT_F1_TEAM_2012.svg",
-  lotus_racing: "en/c/ce/Lotus_f1_racing.svg", minardi: "commons/3/3c/Minardi_F1_Team.svg", racing_point: "commons/4/48/BWT_Racing_Point_Logo.svg",
-  sauber: "en/b/b7/Sauber_Motorsport_SVG_logo_%282023%29.svg",
-  renault: "en/1/1d/Renault_F1_Team_logo_2019.svg", super_aguri: "en/c/c0/SuperAguri_logo.svg",
-  toyota: "commons/0/0e/Panasonic_Toyota_Racing_logo.svg",
+  alphatauri: "en/0/09/Scuderia_Alpha-Tauri.svg", caterham: "en/6/61/Caterham_F1_Team_logo.svg",
+  hrt: "commons/8/8d/HRT_F1_TEAM_2012.svg",
+  lotus_racing: "en/c/ce/Lotus_f1_racing.svg", racing_point: "commons/4/48/BWT_Racing_Point_Logo.svg",
+  super_aguri: "en/c/c0/SuperAguri_logo.svg",
 };
 // Our own small white symbols (images/teams/<id>.svg), readable at 64 × 36
-const OWN_LOGO = new Set(["bar", "jaguar", "toro_rosso"]);
+const OWN_LOGO = new Set(["bar", "benetton", "bmw_sauber", "brawn", "force_india", "honda", "jaguar", "jordan", "minardi", "renault", "sauber", "toro_rosso", "toyota"]);
 // {src, white}: white logos sit on the dark page, the others need a light box. null: no SVG.
 // The F1 CDN has SVGs from 2024 on; earlier seasons of the same team get the 2024 one.
 export function teamLogo(year, id) {
   const y = id === "cadillac" || id === "audi" ? 2026 : Math.min(2026, Math.max(2024, Number(year)));
   const slug = id === "sauber" && Number(year) < 2024 ? null : teamSlug(y, id);
   if (slug) return { src: `${IMG}/${VER}/common/f1/${y}/${slug}/${y}${slug}logowhite.svg`, white: true };
-  if (OWN_LOGO.has(id)) return { src: `./images/teams/${id}.svg`, white: true, own: true };
+  if (OWN_LOGO.has(id)) return { src: `./images/teams/${id === "minardi" && Number(year) < 1998 ? "minardi_1997" : id}.svg`, white: true, own: true };
   if (WIKI_SVG[id]) return { src: "https://upload.wikimedia.org/wikipedia/" + WIKI_SVG[id], white: false };
   const old = Number(year) >= 2019 && oldTeamSlug(Number(year), id);
   return old ? { src: `${IMG}/content/dam/fom-website/teams/${year}/${old}-logo.png.transform/2col/image.png`, white: false } : null;
