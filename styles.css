@@ -78,6 +78,7 @@ td > .flag:first-child { margin:0 6px 0 0; }
 .bigcar { width:min(420px,36%); height:auto; margin-left:auto; }
 /* One frame for every logo: 64 × 28. The files have the same shape with the artwork in the middle, so other sizes only need a width */
 .logo { flex:none; width:64px; height:auto; aspect-ratio:64 / 28; object-fit:contain; vertical-align:middle; }
+.teamh { display:inline-block; width:64px; text-align:center; }
 .logo.chip { padding:3px 5px; background:var(--text); } /* many older logos are dark: light box */
 .logo.lg { width:160px; }
 .logo.lg.chip { padding:12px; }
@@ -275,7 +276,7 @@ td.colActive { background:var(--row); }
   .controls { flex-direction:column; }
   .hm, .carphoto { display:none; }
   .who { gap:6px; }
-  td .who > .logo { width:44px; }
+  td .who > .logo, .teamh { width:44px; }
   .dphoto { width:44px; height:55px; }
   .cardphoto, .rec > img.cardphoto { width:104px; height:130px; }
   .logo.lg, .logo.xl { width:120px; }

@@ -195,14 +195,19 @@ function table(head, rows) {
 // A header sits centred above its numbers; the numbers line up on the right among themselves. Phones: mark secondary columns (class hm, hidden ≤600px);
 // Team only goes in tables that also list the driver.
 const MOBILE_HIDE = ["Status", "Number 1s", "Gap", "Sprints", "Score sum", "Avg score", "Avg start", "Avg finish", "Gained", "Lost", "Best race", "Car", "Drivers", "PGC", "Reverse", "Power"];
+const running = () => S.data && api.pointsLeft(S.data) > 0; // races still to come
+const changeNote = (last) => running() ? ` • arrows compare with the previous ${last}` : "";
 function dressTables(root) {
   for (const t of root.querySelectorAll("table")) {
+    const change = [...t.tHead?.rows[0]?.cells || []].findIndex((th) => th.textContent === "Δ");
+    if (change >= 0 && !running()) for (const r of t.rows) if (r.cells.length > 1) r.cells[change].remove(); // a finished season: nothing moves any more
     const ths = [...t.tHead?.rows[0]?.cells || []];
     const first = t.tBodies[0]?.rows[0];
     ths.forEach((th, i) => th.classList.toggle("right", Boolean(first?.cells[i]?.matches(".num, .pts"))));
     if (t.matches(".matrix, .keep")) continue;
     ths.forEach((th, i) => {
       const cells = [...t.tBodies[0].rows].map((r) => r.cells[i]).filter(Boolean);
+      if (th.textContent === "Team" && cells[0]?.querySelector(".logo")) th.innerHTML = `<span class="teamh">Team</span>`; // centred over the logos
       if (th.textContent === "Δ") for (const c of [th, ...cells]) c.classList.add("mid");
       if (!th.matches(".right")) return;
       const longest = cells.map((c) => (c.textContent.trim().match(/^[+−±]?\d+(\.\d+)$/) || [])[1] || "").sort((x, y) => y.length - x.length)[0];
@@ -463,7 +468,7 @@ function ownChampionship(d, key, R) {
   });
   const main = `<h2 class="title sech">Season standings</h2>` + table(["#", "Δ", "Driver", "Team", "Avg start", "Avg finish", ...(updown ? ["Gained", "Lost"] : []), "Best race", m.unit], rows);
   return [top + podiumHtml(all, true, (x) => `${m.show(x.value)} ${m.unit.toLowerCase()}`) + chartHtml(d, opts, true) + twoCols(main, lastTitle(ev), eventTable(ev, key)),
-    `${rows.length} drivers • arrows compare with the previous event`];
+    `${rows.length} drivers${changeNote("event")}`];
 }
 
 // --- Drivers' and Constructors' Championship ---
@@ -499,7 +504,7 @@ function realChampionship(d, isD) {
     : table(["#", "Team", "Pts"], lastRoundTeams(last).map((t, i) =>
       `<tr><td class="pos ${medalClass(i + 1)}">${i + 1}</td><td>${teamCell(t.id, t.name)}</td><td class="pts">${fmtPts(t.v)}</td></tr>`));
   return [aboutHtml(S.tab) + podiumHtml(all, isD, (x) => `${fmtPts(x.value)} pts`) + chartHtml(sd, opts, isD) + (ptsLeft > 0 ? battlesHtml(all, reach, ptsLeft) : "") + twoCols(main, lastTitle(last), side),
-    `${rows.length} ${isD ? "drivers" : "teams"} • arrows compare with the previous event`];
+    `${rows.length} ${isD ? "drivers" : "teams"}${changeNote("event")}`];
 }
 const carFor = (id, name, cls = "carphoto", w = 130) => imgTag(teamCarPhotoYear(S.season, id), name + " car", cls, w);
 function teamDrivers(d, id) {
@@ -576,7 +581,7 @@ function powerPage(d, R) {
   const main = `<h2 class="title sech">Season standings</h2>` + table(["#", "Δ", "Driver", "Team", th("avg", "Avg score"), th("score", "Score sum"), "Number 1s", th("pts", "Pts")], rows);
   const show = { pts: (x) => `${fmtPts(x.value)} pts`, avg: (x) => `${x.avgScore?.toFixed(2) ?? "–"} avg`, score: (x) => `${fmtPts(x.scoreSum)} total` }[sort];
   return [top + podiumHtml(all, true, show) + chartHtml(d, { metric: "power" }, true) + twoCols(main, lastTitle(lastP), listTable(lastP)),
-    `${rows.length} drivers • arrows compare with the previous Grand Prix`];
+    `${rows.length} drivers${changeNote("Grand Prix")}`];
 }
 
 // --- History ---
