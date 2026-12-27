@@ -17,7 +17,7 @@ for (let y = from; y <= to; y++) {
   let raw;
   // Jolpica answers 403/429 when hit too fast: wait and retry the whole season
   for (let tries = 1; !raw; tries++) {
-    try { raw = await fetchSeasonRaw(y); }
+    try { raw = await fetchSeasonRaw(y, true); }
     catch (e) { if (tries >= 5) throw e; console.log(`${y}: ${e.message}, retrying in ${20 * tries}s`); await sleep(20000 * tries); }
   }
   const built = buildSeason(String(y), raw); // throws if the shape is wrong, before we save it

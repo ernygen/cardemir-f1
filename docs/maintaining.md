@@ -16,7 +16,7 @@ It's plain HTML, CSS and ES modules, with no build step and no dependencies. Git
 | What | Where it comes from |
 |---|---|
 | Calendar and results | [Jolpica F1 API](https://api.jolpi.ca/ergast/f1/), live for the current season |
-| Finished seasons | Saved in `data/<year>.json` (2000–2026), so they load without any API call |
+| Finished seasons | Saved in `data/<year>.json` (1991–2026), so they load without any API call |
 | History, careers, records | `data/summary.js`, built from the saved seasons |
 | Cars, driver photos | © Formula One (`media.formula1.com`): cars by year 2019–2026, driver cutouts 2024–2026, headshots ~2014+ |
 | Team logos | SVG files: F1's white logos from 2024 on (also used for earlier seasons of the same team), Wikipedia for teams that are gone (`WIKI_SVG` in `assets.js`) |

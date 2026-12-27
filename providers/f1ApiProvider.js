@@ -153,14 +153,16 @@ export function computeRound(roundNo, name, date, rows, sprint = false, qualiRow
 }
 
 // Raw API answers for one season. scripts/snapshot-seasons.mjs saves this to data/<year>.json.
-export async function fetchSeasonRaw(year) {
+// strict: a failed part is an error. The site shows a season without it, a saved file must not miss it.
+export async function fetchSeasonRaw(year, strict = false) {
+  const or = (empty) => (e) => { if (strict) throw e; return empty; };
   const [schedJson, resRows, sprintRows, qualiRows, driverStd, teamStd] = await Promise.all([
     fetchJson(`/${year}.json`),
     fetchAllRows(`/${year}/results.json`),
-    fetchAllRows(`/${year}/sprint.json`).catch(() => []),
-    fetchAllRows(`/${year}/qualifying.json`).catch(() => []),
-    fetchJson(`/${year}/driverStandings.json?limit=100`).catch(() => null),
-    fetchJson(`/${year}/constructorStandings.json?limit=100`).catch(() => null),
+    fetchAllRows(`/${year}/sprint.json`).catch(or([])),
+    fetchAllRows(`/${year}/qualifying.json`).catch(or([])),
+    fetchJson(`/${year}/driverStandings.json?limit=100`).catch(or(null)),
+    fetchJson(`/${year}/constructorStandings.json?limit=100`).catch(or(null)),
   ]);
   return { schedJson, resRows, sprintRows, qualiRows, driverStd, teamStd };
 }

@@ -5,12 +5,12 @@
 <h1 align="center">Cardemir F1 🏁</h1>
 
 <p align="center">
-  Formula 1 seasons, re-scored. Real results from 2000 to today, plus championships F1 never ran.<br>
+  Formula 1 seasons, re-scored. Real results from 1991 to today, plus championships F1 never ran.<br>
   <a href="https://ernygen.github.io/cardemir-f1/"><b>ernygen.github.io/cardemir-f1</b></a>
 </p>
 
 <p align="center">
-  <img alt="Seasons" src="https://img.shields.io/badge/seasons-2000%E2%80%932026-8fd3c7?style=flat-square">
+  <img alt="Seasons" src="https://img.shields.io/badge/seasons-1991%E2%80%932026-8fd3c7?style=flat-square">
   <img alt="Data" src="https://img.shields.io/badge/data-Jolpica%20F1%20API-e10600?style=flat-square">
 </p>
 
@@ -36,11 +36,11 @@ PG, PGNN, PGC and PGNS share one **Position Gain** tab with four cards at the to
 
 - **Scoring selector:** re-score any season with the 2010+, 2003–09 or 1991–2002 points, without sprints, or as a qualifying championship. (Under 1991 points, Massa wins 2008.)
 - **Points chart:** the top 5 of every championship, race by race.
-- **Driver profiles:** click any name to see their rank in every championship, every race, the qualifying/race head-to-head with every teammate since 2000, and their whole career.
-- **Team pages:** click any team for its car, drivers, every race and every season since 2000.
+- **Driver profiles:** click any name to see their rank in every championship, every race, the qualifying/race head-to-head with every teammate since 1991, and their whole career.
+- **Team pages:** click any team for its car, drivers, every race and every season since 1991.
 - **Everything is linked:** drivers, teams, races and seasons, with flags and logos.
-- **History:** champions of every season since 1950, who won where, and who would have been champion under each system for every season since 2000.
-- **Records:** all-time bests since 2000, such as the biggest single-race gain, a win from furthest back, and the most PGC and Reverse titles.
+- **History:** champions of every season since 1950, who won where, and who would have been champion under each system for every season since 1991.
+- **Records:** all-time bests since 1991, such as the biggest single-race gain, a win from furthest back, and the most PGC and Reverse titles.
 - **Tracks and Results:** the calendar as track cards, a page for every race, and one big table with every start and finish.
 - **Next race countdown:** shown while the season still has races to run.
 - **Shareable links:** the season, tab, round, driver, team and scoring are all in the URL, e.g. [`#s=2021&t=drivers&sc=s2003`](https://ernygen.github.io/cardemir-f1/#s=2021&t=drivers&sc=s2003).

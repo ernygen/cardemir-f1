@@ -655,10 +655,15 @@ function matesHtml(d, x, h2h) {
   });
   if (!seasonsSaved.includes(S.season)) saved.push({ year: S.season, h2h: h2h.map((h) => ({ ...h, mate: { ...h.mate, ...api.computeTable(d, { metric: "real" }).find((r) => r.id === h.mate.id) } })) });
   const duel = (label, [a, b]) => a + b ? `<div class="duel"><span class="mut">${label}</span><b class="num${a > b ? " ahead" : ""}">${a}</b><span class="dbar" aria-hidden="true"><i style="width:${a / (a + b) * 100}%"></i></span><b class="num${b > a ? " ahead" : ""}">${b}</b></div>` : "";
+  // Results before 2003 are incomplete: say so instead of showing a small number as if it were everything
+  const qualiNote = (m) => {
+    const known = m.quali[0] + m.quali[1];
+    return known === 0 ? `<div class="cm">Qualifying results not available</div>` : known < m.races * 0.8 ? `<div class="cm">Qualifying results of ${known} races only</div>` : "";
+  };
   const cards = careerMates(saved).map((m) => `<div class="matecard" style="--team:${teamColor(m.mate.teamId)}">${photoByName(m.mate, "dphoto", String(m.years.at(-1)))}
     <div><div class="podname">${driverLink(m.mate.id, m.mate.name, String(m.years.at(-1)))} ${flagImg(m.mate.nat)}</div>
     <div class="cm">${yearRanges(m.years)} · ${m.races} ${m.races === 1 ? "race" : "races"} together</div>
-    ${duel("Qualifying", m.quali)}${duel("Race", m.race)}</div></div>`).join("");
+    ${duel("Qualifying", m.quali)}${qualiNote(m)}${duel("Race", m.race)}</div></div>`).join("");
   return cards ? `<p class="mut note">Who finished ahead more often. Left: ${esc(x.family || x.name)}, right: the teammate.</p><div class="mates">${cards}</div>` : `<div class="empty">No teammates.</div>`;
 }
 function driverPage(d, id) {
@@ -675,7 +680,7 @@ function driverPage(d, id) {
     <p class="mut note">Place in every championship this season. Pick one to see its table.</p>${rankBoxes(p.ranks)}
     <div class="cols even"><div><h2 class="title sech">Race by race</h2>${races}</div>
     <div><h2 class="title sech">All teammates</h2>${matesHtml(d, x, p.h2h)}
-    ${career.length ? `<h2 class="title sech">Career ${career.at(-1).y}–${career[0].y}</h2>${careerT}` : ""}</div></div>`, ""];
+    ${career.length ? `<h2 class="title sech">${career.at(-1).y === seasonsSaved.at(-1) ? `Seasons since ${career.at(-1).y}` : `Career ${career.at(-1).y}–${career[0].y}`}</h2>${careerT}` : ""}</div></div>`, ""];
 }
 function teamPage(d, id) {
   const t = api.computeTable(d, { who: "teams", metric: "real" }).find((y) => y.id === id);

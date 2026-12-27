@@ -26,6 +26,9 @@ const OLD_TEAM_COLOR = {
   sauber: "#52E252", toyota: "#E0455A", renault: "#FFD800", honda: "#A8D08D", toro_rosso: "#5B7BFF", bmw_sauber: "#7FB2E5",
   mf1: "#C9574B", spyker_mf1: "#F28C28", spyker: "#F28C28", super_aguri: "#F2F2F2", force_india: "#FF80C7", brawn: "#C6F135",
   lotus_racing: "#3E9B4F", hrt: "#A79B7B", virgin: "#D6415B", lotus_f1: "#D4AF37", marussia: "#C7473C", caterham: "#2FA866", manor: "#5C9DFF",
+  tyrrell: "#3D6FE0", ligier: "#2F8FE8", team_lotus: "#C9B037", brabham: "#5E7BD6", footwork: "#E8505B", larrousse: "#7A5CD6",
+  leyton: "#4FD1C5", march: "#4FD1C5", dallara: "#E03C31", lola: "#C4557A", lambo: "#6A8CFF", ags: "#8FB4D9", fondmetal: "#D9534F",
+  moda: "#9AA0A6", simtek: "#9B6BD3", pacific: "#6FA8DC", forti: "#F2D13D", stewart: "#E9EEF2",
   alfa: "#C92D4B", racing_point: "#F596C8", alphatauri: "#8FA9C4",
 };
 
