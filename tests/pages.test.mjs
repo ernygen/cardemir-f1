@@ -186,18 +186,32 @@ test("summary: podiums of drivers and teams, sprints not counted", () => {
   for (const s of Object.values(y)) for (const x of [...s.drivers, ...s.teams]) assert.ok(x.podiums >= x.wins, s.season + x.id);
 });
 
-test("logoColor: easy to see on the team colour, in every season", async () => {
+test("team colours: every logo readable and every team apart, also for colour-blind eyes", async () => {
   const { boxColor, logoColor } = await import("../assets.js");
   assert.equal(logoColor("williams", 1999), "#FFFFFF"); // an old livery without a logo colour does not take today's
-  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-    .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0.05);
-  const bad = [];
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const dot = (m, v) => m.map((row) => row.reduce((s, k, i) => s + k * v[i], 0));
+  const lum = (c) => dot([[0.2126, 0.7152, 0.0722]], c)[0] + 0.05;
+  const contrast = (a, b) => Math.max(lum(a), lum(b)) / Math.min(lum(a), lum(b)); // WCAG
+  const oklab = (c) => dot([[0.21045, 0.79362, -0.00407], [1.978, -2.42859, 0.45059], [0.0259, 0.78277, -0.80868]],
+    dot([[0.41222, 0.53633, 0.05145], [0.2119, 0.6807, 0.1074], [0.0883, 0.28172, 0.62998]], c).map(Math.cbrt));
+  const far = (a, b) => 100 * Math.hypot(...oklab(a).map((v, i) => v - oklab(b)[i]));
+  const EYES = { // Machado 2009, complete red and green blindness
+    normal: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+    deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  };
+  const bad = new Set();
   for (let y = 1991; y <= 2026; y++) {
-    const ids = new Set([...readFileSync(new URL(`../data/${y}.json`, import.meta.url), "utf8").matchAll(/"constructorId":\s*"(\w+)"/g)].map((m) => m[1]));
-    for (const id of ids) {
-      const [a, b] = [lum(boxColor(id, y)), lum(logoColor(id, y))].sort((x, z) => z - x);
-      if (a / b < 3) bad.push(`${id} ${y} ${(a / b).toFixed(1)}`);
+    const ids = [...new Set([...readFileSync(new URL(`../data/${y}.json`, import.meta.url), "utf8").matchAll(/"constructorId":\s*"(\w+)"/g)].map((m) => m[1]))];
+    for (const [eye, m] of Object.entries(EYES)) {
+      const see = (h) => dot(m, rgb(h)).map((v) => Math.min(1, Math.max(0, v)));
+      const teams = ids.map((id) => ({ id, box: see(boxColor(id, y)), logo: see(logoColor(id, y)) }));
+      teams.forEach((a, i) => {
+        if (contrast(a.box, a.logo) < 3) bad.add(`${y} ${eye} ${a.id}: logo ${contrast(a.box, a.logo).toFixed(2)}`);
+        for (const b of teams.slice(i + 1)) if (far(a.box, b.box) < 6 && far(a.logo, b.logo) < 10) bad.add(`${y} ${eye} ${a.id} = ${b.id}`);
+      });
     }
   }
-  assert.deepEqual(bad, []);
+  assert.deepEqual([...bad], []);
 });

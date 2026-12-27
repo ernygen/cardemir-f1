@@ -16,49 +16,49 @@ export const TEAM_META = {
   haas:         { slug: "haasf1team",    color: "#9C9FA2" },
   audi:         { slug: "audi",          color: "#F50537" },
   williams:     { slug: "williams",      color: "#1868DB" },
-  aston_martin: { slug: "astonmartin",   color: "#229971" },
+  aston_martin: { slug: "astonmartin",   color: "#1A7F5E" },
   cadillac:     { slug: "cadillac",      color: "#909090" },
 };
 
 // Teams of 2000–2025 that are gone: approximate livery colours, picked by hand and light enough for the dark page
 const OLD_TEAM_COLOR = {
-  arrows: "#F58220", bar: "#D9D9D9", benetton: "#3FA9F5", jaguar: "#1F9D55", jordan: "#F7D417", minardi: "#B8B8B8", prost: "#4C6EF5",
+  arrows: "#F58220", bar: "#D9D9D9", benetton: "#3FA9F5", jaguar: "#187A45", jordan: "#F7D417", minardi: "#B8B8B8", prost: "#4C6EF5",
   sauber: "#52E252", toyota: "#E0455A", renault: "#FFD800", honda: "#A8D08D", toro_rosso: "#5B7BFF", bmw_sauber: "#7FB2E5",
   mf1: "#C9574B", spyker_mf1: "#F28C28", spyker: "#F28C28", super_aguri: "#F2F2F2", force_india: "#FF80C7", brawn: "#C6F135",
-  lotus_racing: "#3E9B4F", hrt: "#A79B7B", virgin: "#D6415B", lotus_f1: "#D4AF37", marussia: "#C7473C", caterham: "#2FA866", manor: "#5C9DFF",
-  tyrrell: "#DCE6F2", ligier: "#2F8FE8", team_lotus: "#2F8F4E", brabham: "#5E7BD6", footwork: "#E8505B", larrousse: "#7A5CD6",
-  leyton: "#4FD1C5", march: "#4FD1C5", dallara: "#E03C31", lola: "#C4557A", lambo: "#6A8CFF", ags: "#8FB4D9", fondmetal: "#D9534F",
+  lotus_racing: "#1F7A3E", hrt: "#A79B7B", virgin: "#D6415B", lotus_f1: "#D4AF37", marussia: "#C7473C", caterham: "#23874F", manor: "#5C9DFF",
+  tyrrell: "#DCE6F2", ligier: "#2380DC", team_lotus: "#2F8F4E", brabham: "#5E7BD6", footwork: "#E8505B", larrousse: "#7A5CD6",
+  leyton: "#4FD1C5", march: "#4FD1C5", dallara: "#B0262A", lola: "#C4557A", lambo: "#3F55B5", ags: "#8FB4D9", fondmetal: "#D9534F",
   moda: "#9AA0A6", simtek: "#9B6BD3", pacific: "#6FA8DC", forti: "#F2D13D", stewart: "#E9EEF2",
   alfa: "#C92D4B", racing_point: "#F596C8", alphatauri: "#8FA9C4",
 };
-// Teams that changed their livery: [last year, colour, logo colour], oldest first; after that the colour above. Main colour of the car, dark ones made lighter for the dark page
+// Teams that changed their livery: [last year, colour, logo colour, box colour], oldest first; after that the colour above. Main colour of the car, dark ones made lighter for the dark page
 const COLOR_UNTIL = {
   mclaren: [[1996, "#E8442E"], [2014, "#B8BEC4", "#A80F1C"], [2016, "#7A8088"]], // Marlboro, silver, graphite
   williams: [[1997, "#3A5FC4", "#FFE45C"], [1999, "#C2263C"], [2005, "#EEF2F7", "#14308A"], [2013, "#3F5DB0"], [2020, "#EEF2F7", "#14308A"]], // Canon and Rothmans, Winfield, BMW, navy, Martini
   benetton: [[1993, "#F2D21B", "#00672E"]], // Camel
-  jordan: [[1991, "#19A463"], [1995, "#2F7FD0"], [1996, "#D4AF37"]], // 7UP, Sasol and Total, gold
+  jordan: [[1991, "#19A463", "#0A0C0B"], [1995, "#2F7FD0", "#E2FF8A"], [1996, "#D4AF37"]], // 7UP, Sasol and Total, gold
   tyrrell: [[1991, "#8C9196"]],
-  brabham: [[1991, "#5E7BD6"], [1992, "#D77FC0", "#23256B"]],
-  larrousse: [[1993, "#4F74E0"], [1994, "#2FA36B"]],
-  lola: [[1991, "#6C8BE8"], [1993, "#D8434E"]],
+  brabham: [[1991, "#5E7BD6", "#2F55C8", "#EEF2F7"], [1992, "#D77FC0", "#23256B"]],
+  larrousse: [[1993, "#4F74E0", "#0B1538"], [1994, "#3CA873", "#0B1538"]],
+  lola: [[1991, "#A9BDF2", "#14224F"], [1993, "#D8434E", "#5E0A16", "#F1EFEF"]],
   minardi: [[1993, "#E9D43A"], [1999, "#B8B8B8"], [2000, "#E4F03C", "#1D3FA8"], [2005, "#8B9098"]],
-  sauber: [[1994, "#70757D"], [2005, "#3C5FB8", "#5FE3D0"], [2012, "#E8EAED", "#A8121F"], [2014, "#7F848B"], [2017, "#1E78D2", "#FFE600"], [2018, "#B8283A"]],
-  arrows: [[1997, "#4C7BD9"], [1999, "#7A7F85"]],
+  sauber: [[1994, "#70757D"], [2005, "#3C5FB8", "#5FE3D0"], [2012, "#E8EAED", "#A8121F"], [2014, "#7F848B"], [2017, "#1A6CC4", "#FFE600"], [2018, "#B8283A"]],
+  arrows: [[1997, "#4C7BD9", "#0A0C0B"], [1999, "#7A7F85"]],
   renault: [[2006, "#2FA8F0", "#0B2A6B"], [2009, "#FFB000", "#12307A"], [2010, "#FFD800"], [2011, "#C9A24B"]], // Mild Seven, ING, yellow, black and gold
   honda: [[2006, "#D5D5D5", "#B5121B"]],
-  toro_rosso: [[2016, "#5C68C0", "#FFD84A"]],
-  force_india: [[2008, "#D9B36C", "#7A1020"], [2016, "#F08A2E", "#0B5A2B"]],
-  hrt: [[2010, "#80868D"], [2011, "#E4E4E4", "#B5121B"]],
+  toro_rosso: [[2016, "#5C68C0", "#FFD84A", "#2A2F5E"]],
+  force_india: [[2008, "#D9B36C", "#7A1020"], [2016, "#F08A2E", "#053D1C"]],
+  hrt: [[2010, "#80868D"], [2011, "#E4E4E4"]],
   manor: [[2015, "#E04A3F"]],
-  haas: [[2018, "#9C9FA2"], [2019, "#C8A55A"]], // Rich Energy: black and gold
+  haas: [[2018, "#9C9FA2"], [2019, "#C8A55A", "#D9B36C", "#2A2A2A"]], // Rich Energy: black and gold
   mercedes: [[2019, "#D0D8DA", "#007A6E"]], // silver, like McLaren until 2014: the logo colour tells them apart
 };
 // Second colour, for the logo on the main colour. Not in a list: white or black, whichever is easier to see
 const LOGO_COLOR = {
-  ferrari: "#FFF200", red_bull: "#FF4655", rb: "#14224F", alpine: "#0A1E5C", haas: "#8E0016", williams: "#9FE3FF", aston_martin: "#F0FF5A",
-  bar: "#B5121B", benetton: "#0B2A6B", honda: "#0F4D3A", bmw_sauber: "#0B2A6B", super_aguri: "#C8102E", force_india: "#8A0F5C",
-  lotus_racing: "#FFF68A", team_lotus: "#FFF04A", hrt: "#5E0A16", tyrrell: "#1F3FA8", leyton: "#0F2A5C", march: "#0F2A5C", pacific: "#0F2A5C",
-  forti: "#1D3FA8", stewart: "#1B2F6E", racing_point: "#1D3FA8", alphatauri: "#0F2247",
+  ferrari: "#FFF200", red_bull: "#FF4B3E", rb: "#1F3FC8", alpine: "#0A1E5C", haas: "#8E0016", williams: "#9FE3FF", aston_martin: "#F0FF5A",
+  bar: "#B5121B", benetton: "#0B2A6B", honda: "#0B2A6B", bmw_sauber: "#0B2A6B", super_aguri: "#C8102E", force_india: "#8A0F5C",
+  lotus_racing: "#FFF68A", team_lotus: "#FFF04A", hrt: "#5E0A16", tyrrell: "#1F3FA8", leyton: "#0F2A5C", march: "#0F2A5C", pacific: "#0F2A5C", footwork: "#C8102E", mf1: "#140606", fondmetal: "#FFE9A8",
+  forti: "#1D3FA8", simtek: "#140A24", jaguar: "#FFE98A", caterham: "#FFF04A", stewart: "#1B2F6E", racing_point: "#1D3FA8", alphatauri: "#0F2247",
 };
 
 // driver code / driverId -> [team slug, driver slug] (formula1.com/en/drivers 2026)
@@ -247,11 +247,15 @@ export function isLight(hex) {
   return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) < 3;
 }
 
-// Box behind the logo: the team colour. Red Bull's real navy is too dark for lines and text, but red bulls need it
-export const boxColor = (id, year) => id === "red_bull" ? "#16275F" : teamColor(id, year);
+// Box behind the logo: the team colour, unless the car's real colour is too dark (or too much like a rival's) for lines and text
+const BOX_COLOR = { fondmetal: "#5E1A1E", red_bull: "#0E1B47", footwork: "#F1EFEF", bmw_sauber: "#E6ECF4", pacific: "#C9D3DE", rb: "#EEF2F7" };
+export function boxColor(id, year) {
+  const old = livery(id, year);
+  return (old ? old[3] : BOX_COLOR[id]) || teamColor(id, year);
+}
 export function logoColor(id, year) {
   const old = livery(id, year);
-  return (old ? old[2] : LOGO_COLOR[id]) || (isLight(teamColor(id, year)) ? "#0A0C0B" : "#FFFFFF");
+  return (old ? old[2] : LOGO_COLOR[id]) || (isLight(boxColor(id, year)) ? "#0A0C0B" : "#FFFFFF");
 }
 
 // Old-season images: thumbnails from Ergast-provided Wikipedia links.
