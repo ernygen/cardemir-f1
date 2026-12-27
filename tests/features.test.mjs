@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseHash, formatHash, SCORING_KEYS } from "../urlState.js";
@@ -296,4 +297,16 @@ test("gainStats: counts gained and lost events, skips retirements, first best ev
   const s = gainStats({ events: [ev("1", -2), ev("2", 5), ev("3", 0), ev("4", 5), ev("5", null, false)] }, "a");
   assert.deepEqual([s.up, s.down, s.best.ev.key, s.best.value], [2, 1, "2", 5]);
   assert.equal(gainStats({ events: [ev("1", null, false)] }, "a").best, null);
+});
+
+test("teamColor: the livery of that year, visible on the dark page", async () => {
+  const { teamColor } = await import("../assets.js");
+  assert.notEqual(teamColor("mclaren", 1999), teamColor("mclaren", 2026));
+  assert.equal(teamColor("mclaren", "2017"), teamColor("mclaren"));
+  assert.notEqual(teamColor("sauber", 2014), teamColor("sauber", 2015)); // the last year still has the old colour
+  const lum = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  for (let y = 1991; y <= 2026; y++) {
+    const ids = new Set([...readFileSync(new URL(`../data/${y}.json`, import.meta.url), "utf8").matchAll(/"constructorId":\s*"(\w+)"/g)].map((m) => m[1]));
+    for (const id of ids) assert.ok((lum(teamColor(id, y)) + 0.05) / 0.054 > 2.5, `${id} ${y}`);
+  }
 });

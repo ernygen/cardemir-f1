@@ -26,10 +26,31 @@ const OLD_TEAM_COLOR = {
   sauber: "#52E252", toyota: "#E0455A", renault: "#FFD800", honda: "#A8D08D", toro_rosso: "#5B7BFF", bmw_sauber: "#7FB2E5",
   mf1: "#C9574B", spyker_mf1: "#F28C28", spyker: "#F28C28", super_aguri: "#F2F2F2", force_india: "#FF80C7", brawn: "#C6F135",
   lotus_racing: "#3E9B4F", hrt: "#A79B7B", virgin: "#D6415B", lotus_f1: "#D4AF37", marussia: "#C7473C", caterham: "#2FA866", manor: "#5C9DFF",
-  tyrrell: "#3D6FE0", ligier: "#2F8FE8", team_lotus: "#C9B037", brabham: "#5E7BD6", footwork: "#E8505B", larrousse: "#7A5CD6",
+  tyrrell: "#DCE6F2", ligier: "#2F8FE8", team_lotus: "#2F8F4E", brabham: "#5E7BD6", footwork: "#E8505B", larrousse: "#7A5CD6",
   leyton: "#4FD1C5", march: "#4FD1C5", dallara: "#E03C31", lola: "#C4557A", lambo: "#6A8CFF", ags: "#8FB4D9", fondmetal: "#D9534F",
   moda: "#9AA0A6", simtek: "#9B6BD3", pacific: "#6FA8DC", forti: "#F2D13D", stewart: "#E9EEF2",
   alfa: "#C92D4B", racing_point: "#F596C8", alphatauri: "#8FA9C4",
+};
+// Teams that changed their livery: [last year, colour], oldest first; after that the colour above. Main colour of the car, dark ones made lighter for the dark page
+const COLOR_UNTIL = {
+  mclaren: [[1996, "#E8442E"], [2014, "#B8BEC4"], [2016, "#7A8088"]], // Marlboro, silver, graphite
+  williams: [[1997, "#3A5FC4"], [1999, "#C2263C"], [2005, "#EEF2F7"], [2013, "#3F5DB0"], [2020, "#EEF2F7"]], // Canon and Rothmans, Winfield, BMW, navy, Martini
+  benetton: [[1993, "#F2D21B"]], // Camel
+  jordan: [[1991, "#19A463"], [1995, "#2F7FD0"], [1996, "#D4AF37"]], // 7UP, Sasol and Total, gold
+  tyrrell: [[1991, "#8C9196"]],
+  brabham: [[1991, "#5E7BD6"], [1992, "#D77FC0"]],
+  larrousse: [[1993, "#4F74E0"], [1994, "#2FA36B"]],
+  lola: [[1991, "#6C8BE8"], [1993, "#D8434E"]],
+  minardi: [[1993, "#E9D43A"], [1999, "#B8B8B8"], [2000, "#E4F03C"], [2005, "#8B9098"]],
+  sauber: [[1994, "#70757D"], [2005, "#3C5FB8"], [2012, "#E8EAED"], [2014, "#7F848B"], [2017, "#1E78D2"], [2018, "#B8283A"]],
+  arrows: [[1997, "#4C7BD9"], [1999, "#7A7F85"]],
+  renault: [[2006, "#2FA8F0"], [2009, "#FFB000"], [2010, "#FFD800"], [2011, "#C9A24B"]], // Mild Seven, ING, yellow, black and gold
+  honda: [[2006, "#D5D5D5"]],
+  toro_rosso: [[2016, "#5C68C0"]],
+  force_india: [[2008, "#D9B36C"], [2016, "#F08A2E"]],
+  hrt: [[2010, "#80868D"], [2011, "#E4E4E4"]],
+  manor: [[2015, "#E04A3F"]],
+  haas: [[2018, "#9C9FA2"], [2019, "#C8A55A"]], // Rich Energy: black and gold
 };
 
 // driver code / driverId -> [team slug, driver slug] (formula1.com/en/drivers 2026)
@@ -207,8 +228,9 @@ export function trackCardPhoto(circuitId) {
   return `${IMG}/c_lfill,w_720/q_auto/${VER}/fom-website/static-assets/2026/races/card/${s}.webp`;
 }
 
-export function teamColor(constructorId) {
-  return TEAM_META[constructorId]?.color || OLD_TEAM_COLOR[constructorId] || "#b9c3c9"; // teams without a colour here: neutral iron
+export function teamColor(constructorId, year) {
+  const old = year && COLOR_UNTIL[constructorId]?.find(([last]) => Number(year) <= last);
+  return old?.[1] || TEAM_META[constructorId]?.color || OLD_TEAM_COLOR[constructorId] || "#b9c3c9"; // teams without a colour here: neutral iron
 }
 
 // Is white hard to see on this colour (contrast under 3:1)? Then the logo on it is black

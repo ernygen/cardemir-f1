@@ -6,7 +6,7 @@ import { SUMMARY } from "./data/summary.js?v=14";
 import { rescore, hasChampionship, SCORING_LABELS } from "./scoring.js?v=14";
 import { pointsSeries, chartSvg } from "./chart.js?v=14";
 import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
-import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor, isLight, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
+import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor as colorIn, isLight, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
 
@@ -383,18 +383,19 @@ function photoByName(x, cls, season) {
   const [given, ...family] = x.name.split(" ");
   return photoFor({ ...x, given, family: family.join(" ") }, cls, season);
 }
+const teamColor = (id, season = S.season) => colorIn(id, season); // the livery of that year
 // Team logo: SVG (small ones on the team colour), else saved Wikipedia picture, else live Wikipedia
 function logoFor(id, name, season = S.season, cls = "") {
   const l = teamLogo(season, id);
   if (l && cls) return imgTag(l, name, `logo ${cls}`);
   if (l) {
-    const c = teamColor(id);
+    const c = teamColor(id, season);
     return `<span class="tlogo${isLight(c) ? " light" : ""}" style="background:${c}">${imgTag(l, name, "logo")}</span>`;
   }
   if (IMAGES.teams[id]) return imgTag(IMAGES.teams[id], name, `logo chip ${cls}`, cls ? 120 : 60);
   return wikiLogoImg(S.data?.teamWiki?.[id], `logo chip ${cls}`, name);
 }
-const bar = (teamId) => `<span class="tbar" style="background:${teamColor(teamId)}"></span>`;
+const bar = (teamId, season) => `<span class="tbar" style="background:${teamColor(teamId, season)}"></span>`;
 
 // --- Table cells ---
 const driverCell = (x, tag = "", cls = "dphoto") =>
@@ -633,7 +634,7 @@ function whoWouldWin() {
       const c = y.champions[k];
       if (!c) return `<td class="mut">—</td>`;
       const row = y.drivers.find((x) => x.id === c.id);
-      return `<td class="${k !== "real" && c.id === y.champions.real?.id ? "same" : ""}">${bar(c.teamId)}${flagImg(row?.nat)} ${driverLink(c.id, c.name, y.season)}${c.others.length ? ` <span class="mut">tied with ${c.others.map(esc).join(", ")}</span>` : ""}</td>`;
+      return `<td class="${k !== "real" && c.id === y.champions.real?.id ? "same" : ""}">${bar(c.teamId, y.season)}${flagImg(row?.nat)} ${driverLink(c.id, c.name, y.season)}${c.others.length ? ` <span class="mut">tied with ${c.others.map(esc).join(", ")}</span>` : ""}</td>`;
     });
     const r = y.drivers.find((x) => x.id === y.champions.real?.id)?.ranks.pgc;
     return `<tr><td class="num">${seasonLink(y.season, { tab: "history" })}</td>${cells.join("")}<td class="num">${r ? "P" + r : "—"}</td></tr>`;
@@ -705,7 +706,7 @@ function matesHtml(d, x, h2h) {
     const known = m.quali[0] + m.quali[1];
     return known === 0 ? `<div class="cm">Qualifying results not available</div>` : known < m.races * 0.8 ? `<div class="cm">Qualifying results of ${known} races only</div>` : "";
   };
-  const cards = careerMates(saved).map((m) => `<div class="matecard" style="--team:${teamColor(m.mate.teamId)}">${photoByName(m.mate, "dphoto", String(m.years.at(-1)))}
+  const cards = careerMates(saved).map((m) => `<div class="matecard" style="--team:${teamColor(m.mate.teamId, m.years.at(-1))}">${photoByName(m.mate, "dphoto", String(m.years.at(-1)))}
     <div><div class="podname">${flagImg(m.mate.nat)} ${driverLink(m.mate.id, m.mate.name, String(m.years.at(-1)))}</div>
     <div class="cm">${yearRanges(m.years)} · ${m.races} ${m.races === 1 ? "race" : "races"} together</div>
     ${duel("Qualifying", m.quali)}${qualiNote(m)}${duel("Race", m.race)}</div></div>`).join("");
