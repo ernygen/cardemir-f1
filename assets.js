@@ -55,7 +55,7 @@ const COLOR_UNTIL = {
 };
 // Second colour, for the logo on the main colour. Not in a list: white or black, whichever is easier to see
 const LOGO_COLOR = {
-  ferrari: "#FFF200", red_bull: "#FFE45C", rb: "#14224F", alpine: "#0A1E5C", haas: "#8E0016", williams: "#9FE3FF", aston_martin: "#F0FF5A",
+  ferrari: "#FFF200", red_bull: "#FF4655", rb: "#14224F", alpine: "#0A1E5C", haas: "#8E0016", williams: "#9FE3FF", aston_martin: "#F0FF5A",
   bar: "#B5121B", benetton: "#0B2A6B", honda: "#0F4D3A", bmw_sauber: "#0B2A6B", super_aguri: "#C8102E", force_india: "#8A0F5C",
   lotus_racing: "#FFF68A", team_lotus: "#FFF04A", hrt: "#5E0A16", tyrrell: "#1F3FA8", leyton: "#0F2A5C", march: "#0F2A5C", pacific: "#0F2A5C",
   forti: "#1D3FA8", stewart: "#1B2F6E", racing_point: "#1D3FA8", alphatauri: "#0F2247",
@@ -247,6 +247,8 @@ export function isLight(hex) {
   return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) < 3;
 }
 
+// Box behind the logo: the team colour. Red Bull's real navy is too dark for lines and text, but red bulls need it
+export const boxColor = (id, year) => id === "red_bull" ? "#16275F" : teamColor(id, year);
 export function logoColor(id, year) {
   const old = livery(id, year);
   return (old ? old[2] : LOGO_COLOR[id]) || (isLight(teamColor(id, year)) ? "#0A0C0B" : "#FFFFFF");
