@@ -10,7 +10,7 @@ import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, 
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
 import { CIRCUITS } from "./data/circuits.js?v=14";
 import { TRACKS } from "./data/trackWinners.js?v=14";
-import { trackStats } from "./trackStats.js?v=14";
+import { topWins, trackStats } from "./trackStats.js?v=14";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
 
 const $ = (id) => document.getElementById(id);
@@ -192,6 +192,8 @@ function fillRounds() {
   const records = S.tab === "records" && !page;
   $("seasonNav").style.visibility = records ? "hidden" : "";
   $("search").style.display = records || page ? "none" : "";
+  $("search").placeholder = S.tab === "tracks" ? "Search race, circuit or country" : "Search driver or team";
+  $("search").setAttribute("aria-label", $("search").placeholder);
   $("scoring").style.display = !page && (S.tab === "drivers" || S.tab === "teams") && !isOwn(S.scoring) ? "" : "none";
   $("powerSort").style.display = !page && S.tab === "power" && !S.round ? "" : "none";
   $("powerSort").value = S.powerSort;
@@ -599,8 +601,39 @@ function trackImg(s, ran) {
   const scenic = trackCardPhoto(s.circuitId);
   return scenic ? imgTag(scenic, s.circuit, "trackimg", 400) : wikiGpImg(ran ? S.season : "", s.name, s.wiki, "trackimg", s.circuit);
 }
+const trackMap = (id, name) => `<span class="trackmap" role="img" aria-label="Layout of ${esc(name)}" style="--map:url(images/tracks/${id}.svg)"></span>`;
+const mostWins = (id) => topWins(trackStats(TRACKS.wins[id]).drivers, (x) => TRACKS.drivers[x][0]);
+// The season in numbers, from its schedule and results
+function tracksFacts(d) {
+  const winners = {}, n = d.rounds.filter((r) => r.winner);
+  for (const r of n) (winners[r.winner.id] ||= { name: r.winner.name, wins: 0 }).wins++;
+  const best = Object.keys(winners).map((id) => ({ id, wins: winners[id].wins })).sort((a, b) => b.wins - a.wins);
+  const fromFirst = n.filter((r) => r.drivers.find((x) => x.id === r.winner.id).grid === 1).length;
+  const sprints = d.schedule.filter((s) => s.sprint || d.sprints.some((r) => r.round === s.round)).length;
+  const fresh = d.schedule.filter((s) => (TRACKS.wins[s.circuitId]?.[0]?.[0] ?? S.season) >= Number(S.season)); // first race ever there
+  const box = (label, value, note = "") => value ? `<div class="rkbox"><span class="mut">${label}</span><b class="num">${value}</b><span class="mut">${esc(note)}</span></div>` : "";
+  return `<div class="rkgrid fit">${[
+    box("Races", d.schedule.length, sprints ? `and ${sprints} sprint${sprints === 1 ? "" : "s"}` : "no sprints"),
+    box("Countries", new Set(d.schedule.map((s) => s.country)).size),
+    box("Different winners", best.length, best.length ? topWins(best, (id) => winners[id].name) : ""),
+    box("Won from first", n.length && Math.round((fromFirst / n.length) * 100) + "%", `${fromFirst} of ${n.length} races`),
+    box("New circuits", fresh.length, fresh.map((s) => CIRCUITS[s.circuitId]?.[0] || s.circuit).join(", ")),
+  ].join("")}</div>`;
+}
+// Circuits the season does not visit
+function otherTracks(d) {
+  const here = new Set(d.schedule.map((s) => s.circuitId));
+  const tiles = Object.keys(CIRCUITS).filter((id) => !here.has(id) && matchQ(...CIRCUITS[id].slice(0, 3)))
+    .map((id) => ({ id, st: trackStats(TRACKS.wins[id]) })).sort((a, b) => b.st.races - a.st.races)
+    .map(({ id, st }) => { const [name, city, country] = CIRCUITS[id];
+      return `<a class="tcard ttile" href="${trackHref(id)}">${trackMap(id, name)}<span class="tbody"><span class="tname">${flagImg(country)} ${esc(name)}</span>
+        <span class="tmeta">${esc(city)}<br>${st.races} race${st.races === 1 ? "" : "s"}, ${st.first === st.last ? st.first : `${st.first} to ${st.last}`}</span></span></a>`; });
+  return tiles.length ? `<h2 class="title sech">Not in ${esc(S.season)}</h2><p class="mut note">Other circuits F1 has raced on since 1991, the most used first.</p><div class="trackgrid tiles">${tiles.join("")}</div>` : "";
+}
 function tracksHtml(d) {
-  const cards = d.schedule.filter((s) => matchQ(s.name, s.circuit, s.country)).map((s) => {
+  // shortcut: the drawings show the last layout, so older seasons get none, until the older layouts are here
+  const maps = Number(S.season) >= 2023;
+  const cards = d.schedule.filter((s) => matchQ(s.name, s.circuit, s.country, CIRCUITS[s.circuitId]?.[1])).map((s) => {
     const rd = d.rounds.find((r) => r.round === s.round);
     const sp = d.sprints.find((r) => r.round === s.round);
     const href = CIRCUITS[s.circuitId] ? trackHref(s.circuitId) : rd && raceHref(rd.key); // seasons before 1991 have circuits without a page
@@ -608,10 +641,11 @@ function tracksHtml(d) {
     return `<div class="tcard" ${href ? `data-href="${href}"` : ""}>
       <div class="timg">${trackImg(s, rd)}<span class="tround">R${s.round}</span>${s.sprint || sp ? `<span class="tsprint">Sprint</span>` : ""}</div>
       <div class="tbody"><div class="tname">${flagImg(s.country)} ${href ? `<a class="plain" href="${href}">${esc(s.name)}</a>` : esc(s.name)}</div>
-      <div class="tmeta">${esc(s.circuit)}<br>${raceDate(s.date)}</div>${rd?.winner ? won(rd, "u", "Race winner") : ""}${sp?.winner ? won(sp, "y", "Sprint winner") : ""}</div>
+      ${maps && CIRCUITS[s.circuitId] ? trackMap(s.circuitId, s.circuit) : ""}<div class="tmeta">${esc(s.circuit)}<br>${raceDate(s.date)}${CIRCUITS[s.circuitId] && mostWins(s.circuitId) ? `<br>Most wins: ${esc(mostWins(s.circuitId))}` : ""}</div>${rd?.winner ? won(rd, "u", "Race winner") : ""}${sp?.winner ? won(sp, "y", "Sprint winner") : ""}</div>
     </div>`;
   });
-  return [aboutHtml("tracks") + (cards.length ? `<div class="trackgrid">${cards.join("")}</div>` : `<div class="empty">No results</div>`), `${d.schedule.length} races`];
+  const others = otherTracks(d);
+  return [aboutHtml("tracks") + ($("search").value ? "" : tracksFacts(d)) + (cards.length ? `<div class="trackgrid">${cards.join("")}</div>` : others ? "" : `<div class="empty">No results</div>`) + others, `${d.schedule.length} races`];
 }
 // One circuit: facts, who won most, every winner since 1950
 function trackPage(d, id) {
@@ -651,7 +685,8 @@ function trackPage(d, id) {
   const shot = here[0] || { circuitId: id, circuit: name, name, wiki: "" };
   return [`<div class="trackhead"><div class="trackshot">${trackImg({ ...shot, circuit: name }, false)}</div>
       <div>${nameTitle(name)}<div class="pmeta">${flagImg(country)} <span>${esc(city === country ? city : `${city}, ${country}`)}</span></div>${season}
-      <a class="button" href="${link({ tab: "tracks" })}">All tracks</a></div></div>
+      <a class="button" href="${link({ tab: "tracks" })}">All tracks</a></div>
+      ${trackMap(id, name)}</div>
     ${facts}
     <h2 class="title sech">Most wins here</h2>${top}
     <div class="cols even pair"><div><h2 class="title sech">${st.drivers.length > 3 ? "Drivers" : ""}</h2>${st.drivers.length > 3 ? drivers : ""}</div><div><h2 class="title sech">Teams</h2>${teams}</div></div>

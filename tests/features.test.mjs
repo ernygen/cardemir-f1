@@ -359,3 +359,19 @@ test("circuits: every circuit of the saved seasons has facts and winners, as the
   }
   for (const w of Object.values(TRACKS.wins).flat()) assert.ok(TRACKS.drivers[w[2]] && TRACKS.teams[w[3]], w.join());
 });
+
+test("topWins: names the driver with most wins, both when two share it, and counts them when more do", async () => {
+  const { topWins } = await import("../trackStats.js");
+  const name = (id) => id.toUpperCase(), d = (...w) => w.map((wins, i) => ({ id: "abcd"[i], wins }));
+  assert.equal(topWins(d(5, 3), name), "A, 5 wins");
+  assert.equal(topWins(d(5, 5, 1), name), "A and B, 5 wins each");
+  assert.equal(topWins(d(2, 2, 2, 1), name), "3 drivers, 2 wins each");
+  assert.equal(topWins(d(1), name), "A, 1 win");
+  assert.equal(topWins(d(1, 1, 1), name), "3 different winners");
+  assert.equal(topWins([], name), "");
+});
+
+test("circuits: every circuit has a drawing", async () => {
+  const { CIRCUITS } = await import("../data/circuits.js");
+  for (const id of Object.keys(CIRCUITS)) assert.match(readFileSync(new URL(`../images/tracks/${id}.svg`, import.meta.url), "utf8"), /viewBox="0 0 400 300"/, id);
+});

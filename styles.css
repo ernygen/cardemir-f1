@@ -271,14 +271,26 @@ table.reachmode tr.reach { opacity:1; background:var(--fill); }
 .tres { margin-left:auto; padding:6px 0 6px 10px; color:var(--iron); font-size:.875rem; }
 .tres:hover { color:var(--accent-small); }
 
+/* Drawing of the circuit, coloured by CSS */
+.trackmap { display:block; aspect-ratio:4/3; background:var(--text); -webkit-mask:var(--map) center/contain no-repeat; mask:var(--map) center/contain no-repeat; }
+.tbody > .trackmap { float:right; width:58px; margin:2px 0 0 10px; }
+.tiles { grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr)); }
+.ttile { display:block; padding-top:18px; color:inherit; text-decoration:none; }
+.ttile .trackmap { width:55%; margin:0 auto; background:var(--iron); transition:background .2s; }
+.ttile:hover .trackmap { background:var(--accent); }
+.ttile .tbody, .ttile .tname, .ttile .tmeta { display:block; }
+.ttile .tname { font-size:1rem; }
+.rkgrid.fit { margin-bottom:24px; }
+@media (min-width:601px) { .rkgrid.rkgrid.fit { grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); } .rkgrid.fit > :first-child { grid-column:auto; } }
+
 /* One circuit */
 .rkgrid.six { grid-template-columns:repeat(6,1fr); }
 @media (max-width:1000px) { .rkgrid.rkgrid.six { grid-template-columns:repeat(3,1fr); } }
 @media (min-width:800px) { .cols.pair { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-.trackhead { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:28px; align-items:center; margin-bottom:22px; }
+.trackhead { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,2.5fr); gap:28px; align-items:center; margin-bottom:22px; }
 .trackshot { position:relative; overflow:hidden; aspect-ratio:16/9; background:var(--fill); }
 .trackrace { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:18px 0; }
-@media (max-width:800px) { .trackhead { grid-template-columns:minmax(0,1fr); gap:16px; } }
+@media (max-width:800px) { .trackhead { grid-template-columns:minmax(0,1fr); gap:16px; } .trackhead > .trackmap { width:60%; margin:0 auto; } }
 
 /* Power Rankings: sorting and the owner's editor */
 .powerRow, .powerActions, .powerHeader, .actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px; }

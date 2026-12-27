@@ -19,3 +19,10 @@ export function trackStats(rows) {
   const top = (map) => [...map.values()].map(({ races: r, ...x }) => ({ ...x, wins: r.size })).sort((a, b) => b.wins - a.wins || b.last - a.last);
   return { races: races.size, first: rows[0]?.[0], last: rows.at(-1)?.[0], drivers: top(drivers), teams: top(teams), fromFirst: fromFirst.size, back };
 }
+// "Lewis Hamilton, 9 wins". Shared by two: both names, by more: how many
+export function topWins(drivers, name) {
+  const best = drivers.filter((x) => x.wins === drivers[0].wins), n = drivers[0]?.wins;
+  if (!best.length) return "";
+  if (best.length > 2) return n === 1 ? `${best.length} different winners` : `${best.length} drivers, ${n} wins each`;
+  return `${best.map((x) => name(x.id)).join(" and ")}, ${n} win${n === 1 ? "" : "s"}${best.length > 1 ? " each" : ""}`;
+}

@@ -12,7 +12,7 @@ export const EXPLAIN = {
   nosprint: { idea: "The real championship without the sprints. Only the points of the Grands Prix count." },
   drivers: { idea: "The real Formula 1 championship. Drivers score points for where they finish each race, and the driver with the most points after the last race is world champion." },
   teams: { idea: "The real championship for teams. Every team runs two cars, and the points of both count together." },
-  tracks: { idea: "Every race of the season in order. Pick one to see its circuit: facts, who won most there and every winner since 1950." },
+  tracks: { idea: "Every race of the season in order, then the circuits it does not visit. Pick one for its facts, who won most there and every winner since 1950." },
   qr: { idea: "Where every driver started and finished, race by race. All our own championships are calculated from these numbers." },
   pg: {
     idea: "Who overtakes the most? This counts the places a driver wins or loses between the start and the finish.",
