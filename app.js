@@ -192,7 +192,7 @@ function table(head, rows) {
   return `<div class="tscroll"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("") || `<tr><td colspan="${head.length}" class="empty">No results</td></tr>`}</tbody></table></div>`;
 }
 
-// Headers above number columns align right. Phones: mark secondary columns (class hm, hidden ≤600px);
+// A header sits centred above its numbers; the numbers line up on the right among themselves. Phones: mark secondary columns (class hm, hidden ≤600px);
 // Team only goes in tables that also list the driver.
 const MOBILE_HIDE = ["Status", "Gap", "Sprints", "Score sum", "Avg score", "Avg start", "Avg finish", "Car", "Drivers", "PGC", "Reverse", "Power"];
 function dressTables(root) {
@@ -201,6 +201,29 @@ function dressTables(root) {
     const first = t.tBodies[0]?.rows[0];
     ths.forEach((th, i) => th.classList.toggle("right", Boolean(first?.cells[i]?.matches(".num, .pts"))));
     if (t.matches(".matrix, .keep")) continue;
+    ths.forEach((th, i) => {
+      const cells = [...t.tBodies[0].rows].map((r) => r.cells[i]).filter(Boolean);
+      if (th.textContent === "Δ") for (const c of [th, ...cells]) c.classList.add("mid");
+      if (!th.matches(".right")) return;
+      const longest = cells.map((c) => (c.textContent.trim().match(/^[+−±]?\d+(\.\d+)$/) || [])[1] || "").sort((x, y) => y.length - x.length)[0];
+      const chars = Math.max(...cells.map((c) => c.textContent.trim().length)); // every digit is 1ch wide
+      for (const c of cells) {
+        const box = document.createElement("span");
+        box.className = "nbox";
+        box.style.minWidth = chars + "ch";
+        const [, frac] = c.textContent.trim().match(/^[+−±]?\d+(\.\d+)?$/) || [, null];
+        box.append(...c.childNodes);
+        if (frac !== null && frac !== longest) { // invisible digits, so the decimal points line up
+          const pad = document.createElement("span");
+          pad.className = "npad";
+          pad.setAttribute("aria-hidden", "true");
+          pad.textContent = longest.slice((frac || "").length);
+          box.append(pad);
+        }
+        c.append(box);
+        c.classList.add("mid");
+      }
+    });
     const heads = ths.map((c) => c.textContent.replace(" ▼", ""));
     const hide = heads.map((h, i) => (MOBILE_HIDE.includes(h) || (h === "Team" && heads.includes("Driver")) ? i : -1)).filter((i) => i >= 0);
     if (!hide.length) continue;

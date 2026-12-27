@@ -47,6 +47,10 @@ th:last-child, td:last-child { padding-right:8px; }
 tbody tr:hover { background:var(--row); }
 .num, td.pos, td.pts, .up, .down { font:400 20px/1.2 var(--font-num); white-space:nowrap; }
 td.num, td.pts, th.right { text-align:right; }
+:is(table:not(.matrix, .keep)) th.right, th.mid, td.mid { text-align:center; }
+.nbox { display:inline-block; text-align:right; }
+.npad { visibility:hidden; }
+@media (min-width:1000px) { .cols > div th.right, .cols > div td.mid { padding-left:12px; } }
 td.pos { width:52px; }
 td.pos + td, table:has(td.pos) th:first-child + th, td.num + td:not(.num,.pts), td.pts + td:not(.num,.pts), th.right + th:not(.right) { padding-left:12px; }
 td.pos.m1 { background:var(--accent); color:var(--on-accent); }
@@ -59,6 +63,7 @@ td.m1:not(.pos), td.m2:not(.pos), td.m3:not(.pos) { font-weight:600; }
 .plain:hover, .plain:focus-visible { color:var(--accent-small); text-decoration:underline; }
 .flag { display:inline-block; width:20px; height:15px; margin:0 2px; object-fit:cover; vertical-align:-1px; }
 .who.team { gap:8px; }
+td .logo:not(.chip) { object-position:left; } /* starts exactly under the Team header */
 @media (min-width:1000px) { .who > span { white-space:nowrap; } }
 
 /* Pictures. Photo widths are also in PHOTO_W (app.js): the source is asked for exactly this size */
@@ -127,7 +132,7 @@ img.wiload:not([src]) { visibility:hidden; }
 /* Season table and last race next to each other */
 .cols { display:grid; grid-template-columns:minmax(0,1fr); gap:0 40px; }
 .cols .sech { margin-top:28px; }
-@media (min-width:1280px) {
+@media (min-width:1480px) {
   .cols { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
   .cols.even { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 }
