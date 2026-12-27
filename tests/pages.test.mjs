@@ -27,6 +27,8 @@ test("teamLogo: a white logo for every team in the saved seasons, the older one 
   assert.equal(teamLogo(2008, "ferrari"), "./images/teams/ferrari.svg");
   assert.equal(teamLogo(2006, "spyker_mf1"), "./images/teams/mf1.svg");
   assert.equal(teamLogo(1997, "minardi"), "./images/teams/minardi_1997.svg");
+  const williams = [1999, 2000, 2006, 2007, 2014, 2026].map((y) => teamLogo(y, "williams").match(/williams(_\d+)?/)[0]);
+  assert.deepEqual(williams, ["williams_1999", "williams_2005", "williams_2006", "williams_2013", "williams_2025", "williams"]);
   assert.equal(teamLogo("1998", "minardi"), "./images/teams/minardi.svg");
   assert.equal(teamLogo(1985, "osella"), null);
   const files = new Set(readdirSync(new URL("../images/teams/", import.meta.url)).map((f) => "./images/teams/" + f));

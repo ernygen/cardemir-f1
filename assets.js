@@ -136,13 +136,16 @@ const TEAM_LOGO = new Set([
   "renault", "sauber", "simtek", "spyker", "spyker_mf1", "stewart", "super_aguri", "team_lotus", "toro_rosso",
   "toyota", "tyrrell", "virgin", "williams",
 ]);
-// Teams that changed their logo: the older file is <id>_<last year>.svg
-const LOGO_UNTIL = { mercedes: 2025, minardi: 1997, rb: 2024, sauber: 2023, williams: 2025 };
+// Teams that changed their logo: the older files are <id>_<last year>.svg, oldest first
+const LOGO_UNTIL = {
+  mclaren: [1996], mercedes: [2025], minardi: [1997], rb: [2024], sauber: [2018],
+  williams: [1999, 2005, 2006, 2013, 2025],
+};
 // null: no logo here, a saved picture in a light box is used
 export function teamLogo(year, id) {
   if (!TEAM_LOGO.has(id)) return null;
-  const until = LOGO_UNTIL[id];
-  return `./images/teams/${id === "spyker_mf1" ? "mf1" : Number(year) <= until ? `${id}_${until}` : id}.svg`;
+  const until = LOGO_UNTIL[id]?.find((last) => Number(year) <= last);
+  return `./images/teams/${id === "spyker_mf1" ? "mf1" : until ? `${id}_${until}` : id}.svg`;
 }
 
 // 2024/2025 driver cutout in that year's team kit (same CDN pattern as 2026). Slug: first 3 letters of given + family name.
