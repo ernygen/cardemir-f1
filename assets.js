@@ -123,7 +123,7 @@ export function teamCarPhotoYear(year, constructorId) {
   const old = y >= 2019 && y <= 2023 && oldTeamSlug(y, constructorId);
   return old ? `${IMG}/content/dam/fom-website/teams/${y}/${old}.png.transform/4col/image.png` : null;
 }
-// Before 2019, team page only: photos from Wikimedia Commons, images/cars/<id>_<year>.webp (authors: images/drivers/credits.html)
+// Before 2019: photos from Wikimedia Commons, images/cars/<id>_<year>.webp (authors: images/drivers/credits.html)
 const OLD_CARS = {
   2014: "caterham ferrari force_india lotus_f1 marussia mclaren mercedes red_bull sauber toro_rosso williams",
   2015: "ferrari force_india lotus_f1 manor mclaren mercedes red_bull sauber toro_rosso williams",

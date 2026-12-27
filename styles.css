@@ -87,7 +87,7 @@ td > .flag:first-child { margin:0 6px 0 0; }
 .dphoto { flex:none; width:56px; height:70px; object-fit:cover; object-position:top center; background:var(--fill); }
 .dphoto.sm { width:44px; height:55px; }
 .cardphoto { flex:none; width:150px; height:188px; object-fit:cover; object-position:top center; background:var(--fill); }
-.carphoto { display:block; width:130px; height:auto; }
+.carphoto { display:block; width:130px; height:44px; object-fit:contain; } /* one row height for every angle */
 .bigcar { width:min(420px,36%); height:auto; margin-left:auto; }
 /* One frame for every logo: 64 × 28. The files have the same shape with the artwork in the middle, so other sizes only need a width */
 .logo { flex:none; width:64px; height:auto; aspect-ratio:64 / 28; object-fit:contain; vertical-align:middle; }

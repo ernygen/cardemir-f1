@@ -509,7 +509,7 @@ function realChampionship(d, isD) {
     : `<td class="pos">${x.rank}</td>`;
   const rows = all.filter((x) => matchQ(x.name, x.code || "", x.team || ""));
   const sw = rows.some((x) => x.swins);
-  const cars = !isD && rows.some((x) => teamCarPhotoYear(S.season, x.id)); // no car pictures before 2019
+  const cars = !isD && rows.some((x) => carPhoto(x.id));
   const main = `<h2 class="title sech">Season standings</h2>` + (ptsLeft > 0 ? `<div id="reachNote" class="reachnote" aria-live="polite">${REACH_HINT}</div>` : "") + (isD
     ? table(["#", "Δ", "Driver", "Team", quali ? "Poles" : "Wins", ...(sw ? ["Sprints"] : []), "Gap", "Pts"], rows.map((x) => {
       const r = reach.get(x.id);
@@ -525,7 +525,8 @@ function realChampionship(d, isD) {
   return [top + podiumHtml(all, isD, (x) => `${fmtPts(x.value)} pts`) + chartHtml(sd, opts, isD) + (ptsLeft > 0 ? battlesHtml(all, reach, ptsLeft) : "") + twoCols(main, lastTitle(last), side),
     `${rows.length} ${isD ? "drivers" : "teams"}${changeNote("event")}`];
 }
-const carFor = (id, name, cls = "carphoto", w = 130) => imgTag(teamCarPhotoYear(S.season, id), name + " car", cls, w);
+const carPhoto = (id) => teamCarPhotoYear(S.season, id) || oldCarPhoto(S.season, id);
+const carFor = (id, name, cls = "carphoto", w = 130) => imgTag(carPhoto(id), name + " car", cls, w);
 function teamDrivers(d, id) {
   const m = new Map();
   for (const ev of d.events) for (const x of ev.drivers) if (x.teamId === id) m.set(x.id, x);
@@ -724,7 +725,7 @@ function teamPage(d, id) {
     `<tr><td class="num">${seasonLink(y, { tab: S.tab, team: id })}</td><td>${dr.map((x) => driverLink(x.id, x.name, y)).join(", ")}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points)}</td><td class="num">${r.wins}</td><td class="num">${r.podiums}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
   return [`<div class="phead" style="border-left-color:${teamColor(id)}">${logoFor(id, t.name, S.season, "xl")}
       <div>${nameTitle(t.name)}<div class="pmeta">${flagImg(d.teamNat[id])} <span class="mut">${esc(S.season)} · ${fmtPts(t.value)} pts · ${t.wins} wins</span></div></div>
-      ${carFor(id, t.name, "bigcar", 420) || imgTag(oldCarPhoto(S.season, id), t.name + " car", "bigcar")}<a class="button" href="${link({})}">Close</a></div>
+      ${carFor(id, t.name, "bigcar", 420)}<a class="button" href="${link({})}">Close</a></div>
     <p class="mut note">Both cars together, in every championship this season.</p>${rankBoxes(p.ranks)}
     <h2 class="title sech">Drivers</h2><section class="podium">${drivers}</section>
     <div class="cols even"><div><h2 class="title sech">Race by race</h2>${races}</div>
