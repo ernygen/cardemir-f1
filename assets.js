@@ -148,9 +148,15 @@ export function teamLogo(year, id) {
   return `./images/teams/${id === "spyker_mf1" ? "mf1" : until ? `${id}_${until}` : id}.svg`;
 }
 
-// 2024/2025 driver cutout in that year's team kit (same CDN pattern as 2026). Slug: first 3 letters of given + family name.
+// 2019-2023: these drivers have no photo of that year
+const NO_PHOTO = new Set(["2021kubica", "2022devries", "2022hulkenberg", "2023lawson"]);
+// Driver in that year's team kit. 2019-2023: studio photo by family name. 2024/2025: cutout (same CDN pattern as 2026). Slug: first 3 letters of given + family name.
 export function driverPhotoYear(year, teamId, given, family) {
   const y = Number(year);
+  if (y >= 2019 && y <= 2023) {
+    const name = lettersOnly(family).toLowerCase();
+    return !name || NO_PHOTO.has(y + name) ? null : `${IMG}/ar_4:5,c_crop,g_north,w_0.55/c_scale,w_440/q_auto/content/dam/fom-website/drivers/${y}Drivers/${name}.jpg`;
+  }
   if (y !== 2024 && y !== 2025) return null;
   const team = teamSlug(y, teamId);
   const drv = (lettersOnly(given).slice(0, 3) + lettersOnly(family).slice(0, 3)).toLowerCase() + "01";

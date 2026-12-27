@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { buildSeason, computeTable } from "../providers/f1ApiProvider.js?v=14";
-import { sized, teamLogo, flagCode } from "../assets.js";
+import { sized, teamLogo, flagCode, driverPhotoYear } from "../assets.js";
 import { pointsSeries, chartSvg } from "../chart.js";
 import { teamProfile } from "../profile.js";
 import { pathBox, frameBox } from "../scripts/logo-size.mjs";
@@ -21,6 +21,14 @@ test("sized: every image source is asked for the size it is shown at", () => {
   assert.equal(sized("https://upload.wikimedia.org/wikipedia/commons/0/04/A_%28b%29.JPG?u=1", 56), "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/A_%28b%29.JPG/120px-A_%28b%29.JPG");
   assert.equal(sized("https://upload.wikimedia.org/wikipedia/commons/0/04/A.svg", 56), "https://upload.wikimedia.org/wikipedia/commons/0/04/A.svg");
   assert.equal(sized("./hirakawa.png", 56), "./hirakawa.png");
+});
+
+test("driverPhotoYear: 2019-2023 in that year's kit, null where F1 has no photo", () => {
+  assert.match(driverPhotoYear(2023, "mercedes", "Lewis", "Hamilton"), /\/2023Drivers\/hamilton\.jpg$/);
+  assert.match(driverPhotoYear("2020", "haas", "Kevin", "Hülkenberg"), /\/2020Drivers\/hulkenberg\.jpg$/);
+  assert.match(driverPhotoYear(2023, "alphatauri", "Nyck", "de Vries"), /\/2023Drivers\/devries\.jpg$/);
+  assert.equal(driverPhotoYear(2023, "alphatauri", "Liam", "Lawson"), null);
+  assert.equal(driverPhotoYear(2018, "mercedes", "Lewis", "Hamilton"), null);
 });
 
 test("teamLogo: a white logo for every team in the saved seasons, the older one for older years", () => {

@@ -352,7 +352,7 @@ const raceLink = (ev) => `${raceFlag(ev)} <a class="plain" href="${raceHref(ev.k
 
 // --- Pictures ---
 const PHOTO_W = { dphoto: 56, "dphoto sm": 44, cardphoto: 150 }; // CSS width of each photo box
-// Driver photo, never from another year's kit: 2026 cutout (2026), year cutout (2024/25),
+// Driver photo, never from another year's kit: 2026 cutout (2026), photo of that year (2019-2025),
 // else saved Wikipedia portrait (data/images.js), else F1 headshot (~2014+), else live Wikipedia.
 function photoFor(x, cls, season = S.season) {
   const y = Number(season);
