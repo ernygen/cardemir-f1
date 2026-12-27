@@ -287,7 +287,7 @@ function initReach() {
       const [b, w] = tr.dataset.reach.split("-").map(Number);
       const hit = n !== null && n >= b && n <= w;
       tr.classList.toggle("reach", hit);
-      if (hit) hits.push(tr.dataset.code);
+      if (hit) hits.push(tr.dataset.name);
     }
     for (const btn of tbl.querySelectorAll(".rankbtn")) btn.classList.toggle("on", Number(btn.dataset.rank) === n);
     note.innerHTML = n === null ? REACH_HINT : `<b>Can still finish P${n}:</b> ${hits.map(esc).join(", ") || "—"}`;
@@ -347,7 +347,7 @@ const bar = (teamId) => `<span class="tbar" style="background:${teamColor(teamId
 
 // --- Table cells ---
 const driverCell = (x, tag = "", cls = "dphoto") =>
-  `<span class="who">${photoFor(x, cls)}<span>${bar(x.teamId)}<b>${esc(x.code)}</b> ${driverLink(x.id, x.name)} ${flagImg(x.nat)}${tag}</span></span>`;
+  `<span class="who">${photoFor(x, cls)}<span>${bar(x.teamId)}${driverLink(x.id, x.name)} ${flagImg(x.nat)}${tag}</span></span>`;
 const teamCell = (id, name, season) => id ? `<span class="who team">${logoFor(id, name, season)}${teamLink(id, name, season)}</span>` : esc(name);
 
 function deltaCell(x) {
@@ -448,7 +448,7 @@ function realChampionship(d, isD) {
   const reach = api.finishRange(all, ptsLeft);
   const gap = new Map(all.map((x, i) => [x.id, !i ? "—" : all[i - 1].value === x.value ? "0" : "−" + fmtPts(all[i - 1].value - x.value)]));
   const p2 = all.filter((x) => reach.get(x.id).best <= 2 && reach.get(x.id).worst >= 2);
-  const tagFor = (x) => reach.get(x.id).worst === 1 ? `<span class="tag champ">Champion</span>`
+  const tagFor = (x) => reach.get(x.id).worst === 1 ? " " + sym("u", "Champion")
     : ptsLeft > 0 && p2.length > 1 && p2.includes(x) ? `<span class="tag">P2 fight</span>` : "";
   const rankCell = (x) => ptsLeft > 0
     ? `<td class="pos"><button type="button" class="rankbtn" data-rank="${x.rank}" aria-label="Who can still finish P${x.rank}">${x.rank}</button></td>`
@@ -459,7 +459,7 @@ function realChampionship(d, isD) {
   const main = `<h2 class="title sech">Season standings</h2>` + (ptsLeft > 0 ? `<div id="reachNote" class="reachnote" aria-live="polite">${REACH_HINT}</div>` : "") + (isD
     ? table(["#", "Δ", "Driver", "Team", "Wins", ...(sw ? ["Sprints"] : []), "Gap", "Pts"], rows.map((x) => {
       const r = reach.get(x.id);
-      return `<tr data-reach="${r.best}-${r.worst}" data-code="${esc(x.code)}">${rankCell(x)}<td>${deltaCell(x)}</td><td>${driverCell(x, tagFor(x))}</td><td>${teamCell(x.teamId, x.team)}</td><td class="num">${x.wins}</td>${sw ? `<td class="num">${x.swins || ""}</td>` : ""}<td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
+      return `<tr data-reach="${r.best}-${r.worst}" data-name="${esc(x.family || x.name)}">${rankCell(x)}<td>${deltaCell(x)}</td><td>${driverCell(x, tagFor(x))}</td><td>${teamCell(x.teamId, x.team)}</td><td class="num">${x.wins}</td>${sw ? `<td class="num">${x.swins || ""}</td>` : ""}<td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
     }))
     : table(["#", "Δ", "Team", ...(cars ? ["Car"] : []), "Drivers", "Wins", "Gap", "Pts"], rows.map((x) =>
       `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${logoFor(x.id, x.name)}<span>${bar(x.id)}${teamLink(x.id, x.name)} ${flagImg(d.teamNat[x.id])}</span></span></td>${cars ? `<td>${carFor(x.id, x.name)}</td>` : ""}<td>${teamDrivers(d, x.id)}</td><td class="num">${x.wins}</td><td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`)));
@@ -489,7 +489,7 @@ function matrixHtml(d) {
       return row ? `<td class="num">${start(row)}</td><td class="${row.classified ? "pts" : "mut num"} ${medalClass(row.finish)}">${finishStr(row)}</td>` : `<td class="num mut">–</td><td class="num mut">–</td>`;
     });
     const [q, r] = avgQF(d, x.id);
-    return `<tr><td class="drv">${bar(x.teamId)}<b>${esc(x.code)}</b> <span class="drvname">${driverLink(x.id, x.name)}</span></td><td class="pts avg">${q}</td><td class="pts avg">${r}</td>${cells.join("")}</tr>`;
+    return `<tr><td class="drv">${bar(x.teamId)}<b class="drvcode">${esc(x.code)}</b> <span class="drvname">${driverLink(x.id, x.name)}</span></td><td class="pts avg">${q}</td><td class="pts avg">${r}</td>${cells.join("")}</tr>`;
   });
   const flagOf = (ev) => flagImg(d.schedule.find((s) => s.round === ev.round)?.country);
   return [aboutHtml("qr") + `<p class="mut note">Left number: starting place. Right number: finish. PL: started from the pit lane. DNF: did not finish, DNS: did not start, DSQ: disqualified. Pick a race for its full result.</p>

@@ -154,8 +154,11 @@ import { driverProfile } from "../profile.js";
 test("chart: cumulative series, top N by final total", () => {
   const s = pointsSeries(mkSeason("2001", [race(), race()]), { top: 2 });
   assert.equal(s.length, 2);
-  assert.deepEqual(s[0], { id: "a", code: "A", teamId: "t_a", points: [25, 50] });
+  assert.deepEqual(s[0], { id: "a", label: "a", teamId: "t_a", points: [25, 50] });
   assert.equal(s[1].id, "b");
+  const twins = mkSeason("2001", [race(), race()]);
+  for (const e of twins.events) for (const x of e.drivers) if (x.id < "c") x.family = "Schu";
+  assert.deepEqual(pointsSeries(twins, { top: 3 }).map((x) => x.label), ["a. Schu", "b. Schu", "c"]);
   const svg = chartSvg(s, ["R1", "R2"], () => "#fff");
   assert.equal((svg.match(/<polyline /g) || []).length, 2);
   assert.match(svg, /data-id="a"/);
@@ -217,7 +220,7 @@ test("scoring: quali — driver without a qualifying entry is not 'classified'",
 });
 
 test("chart: ids and codes are escaped", () => {
-  const svg = chartSvg([{ id: 'x"y', code: "<b>", teamId: "t", points: [1] }], ["R1"], () => "#fff");
+  const svg = chartSvg([{ id: 'x"y', label: "<b>", teamId: "t", points: [1] }], ["R1"], () => "#fff");
   assert.ok(!svg.includes("<b>") && !svg.includes('x"y'));
 });
 

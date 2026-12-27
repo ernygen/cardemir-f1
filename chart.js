@@ -3,13 +3,14 @@ import { computeTable, scoreIn } from "./providers/f1ApiProvider.js?v=14";
 
 // Top N drivers (or teams) of any championship by final total; points[i] = running total after events[i]
 // (pass rescore()d data to chart another scoring system)
-export function pointsSeries(data, { top = 10, who = "drivers", metric = "real", split = true, powerSort } = {}) {
+export function pointsSeries(data, { top = 5, who = "drivers", metric = "real", split = true, powerSort } = {}) {
   const ids = computeTable(data, { who, metric, split, powerSort }).slice(0, top);
   const mine = (x) => (d) => (who === "teams" ? d.teamId : d.id) === x.id;
+  const same = (x) => ids.some((o) => o !== x && o.family === x.family); // Michael and Ralf Schumacher
   return ids.map((x) => {
     let sum = 0;
     const points = data.events.map((ev) => (sum += ev.drivers.filter(mine(x)).reduce((a, d) => a + scoreIn(ev, d, metric, split), 0)));
-    return { id: x.id, code: x.code || x.name, teamId: x.teamId || x.id, points };
+    return { id: x.id, label: !x.family ? x.name : same(x) ? `${x.given[0]}. ${x.family}` : x.family, teamId: x.teamId || x.id, points };
   });
 }
 
@@ -36,6 +37,6 @@ export function chartSvg(series, labels, colorOf, W = 800, hrefOf = () => "#") {
     return `<text x="${x(i)}" y="${H - 6}" class="caxis" text-anchor="middle">${l}</text>`;
   }).join("");
   const lines = series.map((s, i) => `<polyline data-id="${esc(s.id)}" points="${s.points.map((v, n) => `${x(n).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" stroke="${colorOf(s.teamId)}" class="cline${mate(s, i)}"/>`).join("");
-  const legend = series.map((s, i) => `<a href="${esc(hrefOf(s))}" class="clegend${mate(s, i)}" data-id="${esc(s.id)}" style="--c:${colorOf(s.teamId)}">${esc(s.code)}</a>`).join("");
+  const legend = series.map((s, i) => `<a href="${esc(hrefOf(s))}" class="clegend${mate(s, i)}" data-id="${esc(s.id)}" style="--c:${colorOf(s.teamId)}">${esc(s.label)}</a>`).join("");
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative points">${grid}${xl}${lines}</svg><div class="clegends">${legend}</div>`;
 }

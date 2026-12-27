@@ -53,7 +53,7 @@ test("chart: any championship; the last point equals the table, negatives stay i
     const t = computeTable(d26, o);
     for (const s of pointsSeries(d26, o)) assert.ok(Math.abs(s.points.at(-1) - t.find((x) => x.id === s.id).value) < 1e-6, JSON.stringify(o));
   }
-  const svg = chartSvg([{ id: "a", code: "A", teamId: "t", points: [-5, 3] }], ["R1", "R2"], () => "#fff", 800);
+  const svg = chartSvg([{ id: "a", label: "A", teamId: "t", points: [-5, 3] }], ["R1", "R2"], () => "#fff", 800);
   const ys = svg.match(/points="([^"]+)"/)[1].split(" ").map((p) => Number(p.split(",")[1]));
   assert.ok(ys.every((y) => y >= 0 && y <= 380));
 });

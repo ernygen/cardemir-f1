@@ -35,7 +35,7 @@ PG, PGNN, PGC and PGNS share one **Position Gain** tab with four cards at the to
 ## Features
 
 - **Scoring selector:** re-score any season with the 2010+, 2003–09 or 1991–2002 points, without sprints, or as a qualifying championship. (Under 1991 points, Massa wins 2008.)
-- **Points chart:** the top 10 of every championship, race by race.
+- **Points chart:** the top 5 of every championship, race by race.
 - **Driver profiles:** click any name to see their rank in every championship, every race, the qualifying/race head-to-head with teammates, and their whole career.
 - **Team pages:** click any team for its car, drivers, every race and every season since 2000.
 - **Everything is linked:** drivers, teams, races and seasons, with flags and logos.

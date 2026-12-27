@@ -172,6 +172,7 @@ table.reachmode tr.reach { opacity:1; background:var(--fill); }
 .matrix thead tr:last-child th { font-weight:400; color:var(--iron); }
 .matrix td:nth-child(2n+4), .matrix th[colspan] { border-left:1px solid var(--border); padding-left:10px; }
 .matrix td.drv, .matrix tr:first-child th:first-child { position:sticky; left:0; z-index:1; background:var(--ink); }
+.matrix .drvcode { display:none; }
 .matrix td.avg { background:var(--fill); }
 
 /* Tracks */
@@ -223,7 +224,8 @@ td.colActive { background:var(--row); }
   .modes { grid-template-columns:repeat(2,1fr); gap:8px; }
   .mode { padding:10px 12px; font-size:.875rem; }
   .about { padding:16px; }
-  .drvname { display:none; } /* the matrix keeps only the code, so the results fit next to it */
+  .matrix .drvname { display:none; } /* only the code on a phone, so the results fit next to it */
+  .matrix .drvcode { display:inline; }
   .rkgrid { grid-template-columns:repeat(2,1fr); }
   .phead { flex-wrap:wrap; }
 }
