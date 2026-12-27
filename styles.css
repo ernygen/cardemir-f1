@@ -97,10 +97,12 @@ td > .flag:first-child { margin:0 6px 0 0; }
 .bigcar { width:min(420px,36%); height:auto; margin-left:auto; }
 /* One frame for every logo: 64 × 28. The files have the same shape with the artwork in the middle, so other sizes only need a width */
 .logo { flex:none; width:64px; height:auto; aspect-ratio:64 / 28; object-fit:contain; vertical-align:middle; }
-/* Small logos stand on the team colour, black where white would be hard to see */
+/* Small logos: the team's second colour on its main colour. The file is the stencil */
 .tlogo { flex:none; display:inline-block; width:76px; padding:5px 6px; line-height:0; vertical-align:middle; }
-.tlogo .logo { width:100%; }
-.tlogo.light .logo { filter:brightness(0); }
+.tlogo { position:relative; }
+.tlogo .logo, .tlogo.inked::before { display:block; width:100%; -webkit-mask:var(--logo) center / contain no-repeat; mask:var(--logo) center / contain no-repeat; }
+.tlogo .logo { position:relative; mask-mode:luminance; } /* white parts take the colour, black parts let the box through */
+.tlogo.inked::before { content:""; position:absolute; inset:0; width:auto; background:#0a0c0b; background-clip:content-box; padding:inherit; mask-origin:content-box; -webkit-mask-origin:content-box; } /* Ferrari: the horse stays black */
 .teamh { display:inline-block; width:76px; text-align:center; }
 .logo.chip { padding:3px 5px; background:var(--text); } /* many older logos are dark: light box */
 .logo.lg { width:160px; }

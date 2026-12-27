@@ -31,26 +31,34 @@ const OLD_TEAM_COLOR = {
   moda: "#9AA0A6", simtek: "#9B6BD3", pacific: "#6FA8DC", forti: "#F2D13D", stewart: "#E9EEF2",
   alfa: "#C92D4B", racing_point: "#F596C8", alphatauri: "#8FA9C4",
 };
-// Teams that changed their livery: [last year, colour], oldest first; after that the colour above. Main colour of the car, dark ones made lighter for the dark page
+// Teams that changed their livery: [last year, colour, logo colour], oldest first; after that the colour above. Main colour of the car, dark ones made lighter for the dark page
 const COLOR_UNTIL = {
-  mclaren: [[1996, "#E8442E"], [2014, "#B8BEC4"], [2016, "#7A8088"]], // Marlboro, silver, graphite
-  williams: [[1997, "#3A5FC4"], [1999, "#C2263C"], [2005, "#EEF2F7"], [2013, "#3F5DB0"], [2020, "#EEF2F7"]], // Canon and Rothmans, Winfield, BMW, navy, Martini
-  benetton: [[1993, "#F2D21B"]], // Camel
+  mclaren: [[1996, "#E8442E"], [2014, "#B8BEC4", "#A80F1C"], [2016, "#7A8088"]], // Marlboro, silver, graphite
+  williams: [[1997, "#3A5FC4", "#FFE45C"], [1999, "#C2263C"], [2005, "#EEF2F7", "#14308A"], [2013, "#3F5DB0"], [2020, "#EEF2F7", "#14308A"]], // Canon and Rothmans, Winfield, BMW, navy, Martini
+  benetton: [[1993, "#F2D21B", "#00672E"]], // Camel
   jordan: [[1991, "#19A463"], [1995, "#2F7FD0"], [1996, "#D4AF37"]], // 7UP, Sasol and Total, gold
   tyrrell: [[1991, "#8C9196"]],
-  brabham: [[1991, "#5E7BD6"], [1992, "#D77FC0"]],
+  brabham: [[1991, "#5E7BD6"], [1992, "#D77FC0", "#23256B"]],
   larrousse: [[1993, "#4F74E0"], [1994, "#2FA36B"]],
   lola: [[1991, "#6C8BE8"], [1993, "#D8434E"]],
-  minardi: [[1993, "#E9D43A"], [1999, "#B8B8B8"], [2000, "#E4F03C"], [2005, "#8B9098"]],
-  sauber: [[1994, "#70757D"], [2005, "#3C5FB8"], [2012, "#E8EAED"], [2014, "#7F848B"], [2017, "#1E78D2"], [2018, "#B8283A"]],
+  minardi: [[1993, "#E9D43A"], [1999, "#B8B8B8"], [2000, "#E4F03C", "#1D3FA8"], [2005, "#8B9098"]],
+  sauber: [[1994, "#70757D"], [2005, "#3C5FB8", "#5FE3D0"], [2012, "#E8EAED", "#A8121F"], [2014, "#7F848B"], [2017, "#1E78D2", "#FFE600"], [2018, "#B8283A"]],
   arrows: [[1997, "#4C7BD9"], [1999, "#7A7F85"]],
-  renault: [[2006, "#2FA8F0"], [2009, "#FFB000"], [2010, "#FFD800"], [2011, "#C9A24B"]], // Mild Seven, ING, yellow, black and gold
-  honda: [[2006, "#D5D5D5"]],
-  toro_rosso: [[2016, "#5C68C0"]],
-  force_india: [[2008, "#D9B36C"], [2016, "#F08A2E"]],
-  hrt: [[2010, "#80868D"], [2011, "#E4E4E4"]],
+  renault: [[2006, "#2FA8F0", "#0B2A6B"], [2009, "#FFB000", "#12307A"], [2010, "#FFD800"], [2011, "#C9A24B"]], // Mild Seven, ING, yellow, black and gold
+  honda: [[2006, "#D5D5D5", "#B5121B"]],
+  toro_rosso: [[2016, "#5C68C0", "#FFD84A"]],
+  force_india: [[2008, "#D9B36C", "#7A1020"], [2016, "#F08A2E", "#0B5A2B"]],
+  hrt: [[2010, "#80868D"], [2011, "#E4E4E4", "#B5121B"]],
   manor: [[2015, "#E04A3F"]],
   haas: [[2018, "#9C9FA2"], [2019, "#C8A55A"]], // Rich Energy: black and gold
+  mercedes: [[2019, "#D0D8DA", "#007A6E"]], // silver, like McLaren until 2014: the logo colour tells them apart
+};
+// Second colour, for the logo on the main colour. Not in a list: white or black, whichever is easier to see
+const LOGO_COLOR = {
+  ferrari: "#FFF200", red_bull: "#FFE45C", rb: "#14224F", alpine: "#0A1E5C", haas: "#8E0016", williams: "#9FE3FF", aston_martin: "#F0FF5A",
+  bar: "#B5121B", benetton: "#0B2A6B", honda: "#0F4D3A", bmw_sauber: "#0B2A6B", super_aguri: "#C8102E", force_india: "#8A0F5C",
+  lotus_racing: "#FFF68A", team_lotus: "#FFF04A", hrt: "#5E0A16", tyrrell: "#1F3FA8", leyton: "#0F2A5C", march: "#0F2A5C", pacific: "#0F2A5C",
+  forti: "#1D3FA8", stewart: "#1B2F6E", racing_point: "#1D3FA8", alphatauri: "#0F2247",
 };
 
 // driver code / driverId -> [team slug, driver slug] (formula1.com/en/drivers 2026)
@@ -228,15 +236,20 @@ export function trackCardPhoto(circuitId) {
   return `${IMG}/c_lfill,w_720/q_auto/${VER}/fom-website/static-assets/2026/races/card/${s}.webp`;
 }
 
+const livery = (id, year) => year && COLOR_UNTIL[id]?.find(([last]) => Number(year) <= last);
 export function teamColor(constructorId, year) {
-  const old = year && COLOR_UNTIL[constructorId]?.find(([last]) => Number(year) <= last);
-  return old?.[1] || TEAM_META[constructorId]?.color || OLD_TEAM_COLOR[constructorId] || "#b9c3c9"; // teams without a colour here: neutral iron
+  return livery(constructorId, year)?.[1] || TEAM_META[constructorId]?.color || OLD_TEAM_COLOR[constructorId] || "#b9c3c9"; // teams without a colour here: neutral iron
 }
 
-// Is white hard to see on this colour (contrast under 3:1)? Then the logo on it is black
+// Is white hard to see on this colour (contrast under 3:1)?
 export function isLight(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) < 3;
+}
+
+export function logoColor(id, year) {
+  const old = livery(id, year);
+  return (old ? old[2] : LOGO_COLOR[id]) || (isLight(teamColor(id, year)) ? "#0A0C0B" : "#FFFFFF");
 }
 
 // Old-season images: thumbnails from Ergast-provided Wikipedia links.

@@ -6,7 +6,7 @@ import { SUMMARY } from "./data/summary.js?v=14";
 import { rescore, hasChampionship, SCORING_LABELS } from "./scoring.js?v=14";
 import { pointsSeries, chartSvg } from "./chart.js?v=14";
 import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
-import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor as colorIn, isLight, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
+import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor as colorIn, logoColor, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
 
@@ -384,14 +384,12 @@ function photoByName(x, cls, season) {
   return photoFor({ ...x, given, family: family.join(" ") }, cls, season);
 }
 const teamColor = (id, season = S.season) => colorIn(id, season); // the livery of that year
+const lineColor = (id) => id === "mercedes" ? colorIn(id) : teamColor(id); // chart: two silver lines (McLaren too, until 2014) look the same
 // Team logo: SVG (small ones on the team colour), else saved Wikipedia picture, else live Wikipedia
 function logoFor(id, name, season = S.season, cls = "") {
   const l = teamLogo(season, id);
   if (l && cls) return imgTag(l, name, `logo ${cls}`);
-  if (l) {
-    const c = teamColor(id, season);
-    return `<span class="tlogo${isLight(c) ? " light" : ""}" style="background:${c}">${imgTag(l, name, "logo")}</span>`;
-  }
+  if (l) return `<span class="tlogo${id === "ferrari" ? " inked" : ""}" role="img" aria-label="${esc(name)}" style="background:${teamColor(id, season)};--logo:url(${l})"><span class="logo" style="background:${logoColor(id, season)}"></span></span>`;
   if (IMAGES.teams[id]) return imgTag(IMAGES.teams[id], name, `logo chip ${cls}`, cls ? 120 : 60);
   return wikiLogoImg(S.data?.teamWiki?.[id], `logo chip ${cls}`, name);
 }
@@ -448,7 +446,7 @@ function chartHtml(d, opts, isD) {
   const series = pointsSeries(d, opts);
   if (!series.some((s) => s.points.some(Boolean))) return "";
   const href = (s) => link(isD ? { driver: s.id } : { team: s.id });
-  return `<div class="chartcard">${chartSvg(series, d.events.map((e) => (e.sprint ? "" : "R" + e.round)), teamColor, $("content").clientWidth, href)}</div>`;
+  return `<div class="chartcard">${chartSvg(series, d.events.map((e) => (e.sprint ? "" : "R" + e.round)), lineColor, $("content").clientWidth, href)}</div>`;
 }
 // Season table on the left, last race on the right (below each other on a small screen)
 const twoCols = (main, sideTitle, side) => `<div class="cols"><div>${main}</div><aside><h2 class="title sech">${sideTitle}</h2>${side}</aside></div>`;

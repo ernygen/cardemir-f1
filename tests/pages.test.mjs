@@ -186,8 +186,18 @@ test("summary: podiums of drivers and teams, sprints not counted", () => {
   for (const s of Object.values(y)) for (const x of [...s.drivers, ...s.teams]) assert.ok(x.podiums >= x.wins, s.season + x.id);
 });
 
-test("isLight: black logo on bright team colours, white on the others", async () => {
-  const { isLight } = await import("../assets.js");
-  for (const c of ["#FFD800", "#00D7B6", "#F47600"]) assert.equal(isLight(c), true, c);
-  for (const c of ["#ED1131", "#4781D7", "#1868DB"]) assert.equal(isLight(c), false, c);
+test("logoColor: easy to see on the team colour, in every season", async () => {
+  const { teamColor, logoColor } = await import("../assets.js");
+  assert.equal(logoColor("williams", 1999), "#FFFFFF"); // an old livery without a logo colour does not take today's
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0.05);
+  const bad = [];
+  for (let y = 1991; y <= 2026; y++) {
+    const ids = new Set([...readFileSync(new URL(`../data/${y}.json`, import.meta.url), "utf8").matchAll(/"constructorId":\s*"(\w+)"/g)].map((m) => m[1]));
+    for (const id of ids) {
+      const [a, b] = [lum(teamColor(id, y)), lum(logoColor(id, y))].sort((x, z) => z - x);
+      if (a / b < 3) bad.push(`${id} ${y} ${(a / b).toFixed(1)}`);
+    }
+  }
+  assert.deepEqual(bad, []);
 });
