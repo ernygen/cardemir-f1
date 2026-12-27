@@ -105,7 +105,9 @@ img.wiload:not([src]) { visibility:hidden; }
 .card .ct, .card .cm { color:var(--iron); font-size:.875rem; }
 .card .cb { display:flex; align-items:center; gap:10px; margin:8px 0; font-size:1.2rem; font-weight:600; line-height:1.25; }
 .sys { display:flex; flex-direction:column; gap:6px; }
-.sys .who { margin-top:6px; }
+.sys { color:inherit; text-decoration:none; }
+.systitle { color:var(--accent); font:400 1.5rem/1.2 'Cardemir Condensed', var(--font-title); }
+.syswho { display:flex; align-items:center; gap:12px; margin-top:6px; }
 .records { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:16px; }
 .rec { display:flex; gap:18px; }
 .rec > img.cardphoto { width:150px; aspect-ratio:auto; margin:0; }

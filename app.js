@@ -635,7 +635,8 @@ function historyHtml(d) {
   const other = y ? `<h2 class="title sech">Same season, other rules</h2><p class="intro">Who would have won ${S.season} under our own championships? Pick one to see its full table.</p>
     <div class="cards">${SYSTEMS.slice(1).map(([k, l, text]) => {
       const w = y.champions[k];
-      return `<div class="card sys"><a href="${systemHref(k, S.season)}"><b>${l}</b></a><span class="mut">${text}</span>${w ? driverCell({ ...(d.events.flatMap((e) => e.drivers).find((x) => x.id === w.id) || w) }) + `<div class="num podval">${MODE[k].show(w.value)} ${MODE[k].unit.toLowerCase()}</div>` : ""}</div>`;
+      const x = w && (d.events.flatMap((e) => e.drivers).find((x) => x.id === w.id) || w);
+      return `<a class="card sys" href="${systemHref(k, S.season)}"><b class="systitle">${l}</b><span class="mut">${text}</span>${w ? `<span class="syswho">${photoFor(x, "dphoto")}<span class="board">${boardName(x)}</span></span><span class="num podval">${flagImg(x.nat)} ${MODE[k].show(w.value)} ${MODE[k].unit.toLowerCase()}</span>` : ""}</a>`;
     }).join("")}</div>` : "";
   const winners = `<h2 class="title sech">Race winners</h2>` + table(["Driver", "Team", "Wins", "Races won"], c.winners.filter((w) => matchQ(w.name, w.code, w.team)).map((w) =>
     `<tr><td>${driverCell({ ...w, ...d.events.flatMap((e) => e.drivers).find((x) => x.id === w.id) })}</td><td>${teamCell(w.teamId, w.team)}</td><td class="pts">${w.wins}</td><td>${w.races.map((r) => `<a class="racechip" href="${raceHref(r.round)}">${raceFlag(r)} ${esc(r.name.replace(" Grand Prix", ""))}</a>`).join("")}</td></tr>`));
