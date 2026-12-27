@@ -147,6 +147,10 @@ export function teamCarPhotoYear(year, constructorId) {
 }
 // Before 2019: photos from Wikimedia Commons, images/cars/<id>_<year>.webp (authors: images/drivers/credits.html)
 const OLD_CARS = {
+  2002: "arrows bar ferrari jaguar jordan mclaren minardi renault sauber toyota williams",
+  2003: "bar ferrari jaguar jordan mclaren minardi renault sauber toyota williams",
+  2004: "bar ferrari jaguar jordan mclaren minardi renault sauber toyota williams",
+  2005: "bar ferrari jordan mclaren minardi red_bull renault sauber toyota williams",
   2006: "bmw_sauber ferrari honda mclaren mf1 red_bull renault spyker_mf1 super_aguri toro_rosso toyota williams",
   2007: "bmw_sauber ferrari honda mclaren red_bull renault spyker super_aguri toro_rosso toyota williams",
   2008: "bmw_sauber ferrari force_india honda mclaren red_bull renault super_aguri toro_rosso toyota williams",
