@@ -594,7 +594,8 @@ function tracksHtml(d) {
     const rd = d.rounds.find((r) => r.round === s.round);
     const sp = d.sprints.find((r) => r.round === s.round);
     const scenic = trackCardPhoto(s.circuitId);
-    const img = scenic ? imgTag(scenic, s.name, "trackimg", 400) : wikiGpImg(S.season, s.name, s.wiki, "trackimg", s.name);
+    // A race not run yet has no Wikipedia page of its own (it leads to the season page and its photo): use the page of the Grand Prix
+    const img = scenic ? imgTag(scenic, s.name, "trackimg", 400) : wikiGpImg(rd ? S.season : "", s.name, s.wiki, "trackimg", s.name);
     const won = (w, icon, label) => `<div class="twin">${sym(icon, label)} ${logoFor(w.teamId, w.team)} ${flagImg(w.nat)} ${driverLink(w.id, w.name)}</div>`;
     return `<div class="tcard" ${rd ? `data-href="${raceHref(rd.key)}"` : ""}>
       <div class="timg">${img}<span class="tround">R${s.round}</span>${sp ? `<a class="tsprint" href="${raceHref(sp.key)}">Sprint</a>` : s.sprint ? `<span class="tsprint">Sprint</span>` : ""}</div>
