@@ -437,7 +437,7 @@ export function imgTag(src, alt, cls, w = 0) {
 // Nationality or country (as the API writes them) -> flag-icons code
 const FLAG = Object.fromEntries(`Argentine Argentina ar|Australian Australia au|Austrian Austria at|Azerbaijan az|Bahrain bh|Belgian Belgium be|Brazilian Brazil br
 British UK gb|Canadian Canada ca|Chilean cl|Chinese China cn|Colombian co|Czech cz|Danish dk|Dutch Netherlands nl|Finnish fi|French France fr|German Germany de
-Hungarian Hungary hu|Indian India in|Indonesian id|Irish ie|Italian Italy it|Japanese Japan jp|Korea kr|Liechtensteiner li|Malaysian Malaysia my|Mexican Mexico mx
+Hong_Kong hk|Hungarian Hungary hu|Indian India in|Indonesian id|Irish ie|Italian Italy it|Japanese Japan jp|Korea kr|Liechtensteiner li|Malaysian Malaysia my|Mexican Mexico mx
 Monegasque Monaco mc|Morocco ma|New_Zealander nz|Polish pl|Portuguese Portugal pt|Qatar qa|Russian Russia ru|Saudi_Arabia sa|Singapore sg|South_African South_Africa za
 Spanish Spain es|Swedish Sweden se|Swiss Switzerland ch|Thai th|Turkey tr|UAE ae|American USA United_States us|Uruguayan uy|Venezuelan ve`
   .split(/[|\n]/).flatMap((l) => { const w = l.split(" "); return w.slice(0, -1).map((k) => [k.replace("_", " "), w.at(-1)]); }));

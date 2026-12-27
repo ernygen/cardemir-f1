@@ -1,4 +1,4 @@
-// Build data/summary.js from every saved season (data/<year>.json): champions under each system,
+// Build data/summary.js from every saved season since 1991 (data/<year>.json): champions under each system,
 // driver season rows (for careers) and all-time records. Rerun after saving new seasons.
 // Usage: node scripts/build-summary.mjs
 import { readdir, readFile, writeFile } from "node:fs/promises";
@@ -7,7 +7,7 @@ import { seasonSummary, allTimeRecords } from "../summary.js";
 
 const dir = new URL("../data/", import.meta.url);
 const seasons = {};
-for (const f of (await readdir(dir)).filter((f) => /^\d{4}\.json$/.test(f)).sort()) {
+for (const f of (await readdir(dir)).filter((f) => /^(199[1-9]|2\d{3})\.json$/.test(f)).sort()) {
   const year = f.slice(0, 4);
   const data = buildSeason(year, JSON.parse(await readFile(new URL(f, dir), "utf8")));
   seasons[year] = seasonSummary(data);

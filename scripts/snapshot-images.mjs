@@ -1,4 +1,4 @@
-// Find driver photos and team logos once, for every season saved in data/, and write data/images.js.
+// Find driver photos and team logos once, for every season since 1991 saved in data/, and write data/images.js.
 // Drivers: those with no real F1 headshot get a Wikipedia portrait (2024-26 cutouts are only used in their own year).
 // Teams: only those without an F1 CDN logo (TEAM_META) get a Wikipedia logo.
 // Usage: node scripts/snapshot-images.mjs   (after scripts/snapshot-seasons.mjs)
@@ -22,7 +22,7 @@ globalThis.fetch = async (url, opts = {}) => {
 const dir = new URL("../data/", import.meta.url);
 const drivers = new Map(); // driverId -> Driver
 const teams = new Map(); // constructorId -> wiki url
-for (const f of (await readdir(dir)).filter((f) => /^\d{4}\.json$/.test(f))) {
+for (const f of (await readdir(dir)).filter((f) => /^(199[1-9]|2\d{3})\.json$/.test(f))) {
   const raw = JSON.parse(await readFile(new URL(f, dir), "utf8"));
   for (const { row } of [...raw.resRows, ...raw.sprintRows]) {
     drivers.set(row.Driver.driverId, row.Driver);

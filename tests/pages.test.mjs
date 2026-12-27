@@ -68,7 +68,7 @@ test("oldCarPhoto: that year's car; every file is used and has a credit", () => 
   }
 });
 
-test("teamLogo: a white logo for every team in the saved seasons, the older one for older years", () => {
+test("teamLogo: a white logo for every team since 1991, the older one for older years", () => {
   assert.equal(teamLogo(2008, "ferrari"), "./images/teams/ferrari.svg");
   assert.equal(teamLogo(2006, "spyker_mf1"), "./images/teams/mf1.svg");
   assert.equal(teamLogo(1997, "minardi"), "./images/teams/minardi_1997.svg");
@@ -78,7 +78,7 @@ test("teamLogo: a white logo for every team in the saved seasons, the older one 
   assert.equal(teamLogo("1998", "minardi"), "./images/teams/minardi.svg");
   assert.equal(teamLogo(1985, "osella"), null);
   const files = new Set(readdirSync(new URL("../images/teams/", import.meta.url)).map((f) => "./images/teams/" + f));
-  for (const f of readdirSync(new URL("../data/", import.meta.url)).filter((f) => /^\d{4}\.json$/.test(f))) {
+  for (const f of readdirSync(new URL("../data/", import.meta.url)).filter((f) => /^(199[1-9]|2\d{3})\.json$/.test(f))) {
     for (const { row } of raw(f.slice(0, 4)).resRows) assert.ok(files.has(teamLogo(f.slice(0, 4), row.Constructor.constructorId)), f + row.Constructor.constructorId);
   }
 });
@@ -246,4 +246,9 @@ test("placed: officially classified though retired; Position Gain and Reverse st
   assert.equal(us.drivers.find((x) => x.id === "hamilton").placed, false); // disqualified, whatever the position says
   const modern = rescore(d, "s2010").events[0].drivers.find((x) => x.id === "martini");
   assert.equal(modern.realPoints, 2);
+});
+
+test("1977: official points as corrected by hand (the API drops too many)", () => {
+  const o = buildSeason(1977, raw(1977)).official;
+  assert.deepEqual([o.drivers.get("lauda").points, o.drivers.get("reutemann").points, o.teams.get("ferrari").points, o.teams.get("mclaren").points], [72, 42, 95, 60]);
 });

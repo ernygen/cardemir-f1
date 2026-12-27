@@ -1,11 +1,11 @@
-// Build data/trackWinners.js: who won at every circuit since 1950, for the circuits of the saved seasons.
+// Build data/trackWinners.js: who won at every circuit since 1950, for the circuits of the saved seasons since 1991 (older ones have no drawing or photo here).
 // Usage: node scripts/build-tracks.mjs   (once a season is over and saved)
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const dir = new URL("../data/", import.meta.url);
 const ids = new Set();
-for (const f of (await readdir(dir)).filter((f) => /^\d{4}\.json$/.test(f)))
+for (const f of (await readdir(dir)).filter((f) => /^(199[1-9]|2\d{3})\.json$/.test(f)))
   for (const r of JSON.parse(await readFile(new URL(f, dir), "utf8")).schedJson.MRData.RaceTable.Races) ids.add(r.Circuit.circuitId);
 
 async function get(id) {
