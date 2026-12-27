@@ -129,15 +129,18 @@ const WIKI_SVG = {
   force_india: "en/e/e8/Force_India.svg", honda: "commons/2/2a/Logo_Honda_F1_Racing.svg", hrt: "commons/8/8d/HRT_F1_TEAM_2012.svg",
   lotus_racing: "en/c/ce/Lotus_f1_racing.svg", minardi: "commons/3/3c/Minardi_F1_Team.svg", racing_point: "commons/4/48/BWT_Racing_Point_Logo.svg",
   sauber: "en/b/b7/Sauber_Motorsport_SVG_logo_%282023%29.svg",
-  renault: "en/1/1d/Renault_F1_Team_logo_2019.svg", super_aguri: "en/c/c0/SuperAguri_logo.svg", toro_rosso: "en/4/4f/Scuderia_Toro_Rosso_logo.svg",
+  renault: "en/1/1d/Renault_F1_Team_logo_2019.svg", super_aguri: "en/c/c0/SuperAguri_logo.svg",
   toyota: "commons/0/0e/Panasonic_Toyota_Racing_logo.svg",
 };
+// Our own small white symbols (images/teams/<id>.svg), readable at 64 × 36
+const OWN_LOGO = new Set(["bar", "jaguar", "toro_rosso"]);
 // {src, white}: white logos sit on the dark page, the others need a light box. null: no SVG.
 // The F1 CDN has SVGs from 2024 on; earlier seasons of the same team get the 2024 one.
 export function teamLogo(year, id) {
   const y = id === "cadillac" || id === "audi" ? 2026 : Math.min(2026, Math.max(2024, Number(year)));
   const slug = id === "sauber" && Number(year) < 2024 ? null : teamSlug(y, id);
   if (slug) return { src: `${IMG}/${VER}/common/f1/${y}/${slug}/${y}${slug}logowhite.svg`, white: true };
+  if (OWN_LOGO.has(id)) return { src: `./images/teams/${id}.svg`, white: true, own: true };
   if (WIKI_SVG[id]) return { src: "https://upload.wikimedia.org/wikipedia/" + WIKI_SVG[id], white: false };
   const old = Number(year) >= 2019 && oldTeamSlug(Number(year), id);
   return old ? { src: `${IMG}/content/dam/fom-website/teams/${year}/${old}-logo.png.transform/2col/image.png`, white: false } : null;
@@ -172,7 +175,7 @@ export function trackCardPhoto(circuitId) {
 }
 
 export function teamColor(constructorId) {
-  return TEAM_META[constructorId]?.color || OLD_TEAM_COLOR[constructorId] || "#b9c3c9"; // before 2000: neutral iron
+  return TEAM_META[constructorId]?.color || OLD_TEAM_COLOR[constructorId] || "#b9c3c9"; // teams without a colour here: neutral iron
 }
 
 // Old-season images: thumbnails from Ergast-provided Wikipedia links.

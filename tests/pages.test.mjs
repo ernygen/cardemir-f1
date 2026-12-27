@@ -28,7 +28,9 @@ test("teamLogo: white F1 SVG for current teams, Wikipedia SVG for older ones", (
   assert.match(teamLogo(2008, "ferrari").src, /2024ferrarilogowhite\.svg$/);
   assert.equal(teamLogo(2008, "ferrari").white, true);
   assert.match(teamLogo(2009, "brawn").src, /Brawn_GP_logo\.svg$/);
-  assert.equal(teamLogo(2003, "jaguar"), null);
+  assert.deepEqual(teamLogo(2003, "jaguar"), { src: "./images/teams/jaguar.svg", white: true, own: true });
+  assert.equal(teamLogo(2001, "prost"), null);
+  for (const f of readdirSync(new URL("../images/teams/", import.meta.url))) assert.ok(teamLogo(2005, f.replace(".svg", "")).own, f);
 });
 
 test("flags: every nationality and race country in the saved seasons has one", () => {

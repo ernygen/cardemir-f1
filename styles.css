@@ -64,6 +64,8 @@ td.m1:not(.pos), td.m2:not(.pos), td.m3:not(.pos) { font-weight:600; }
 .flag { display:inline-block; width:20px; height:15px; margin:0 2px; object-fit:cover; vertical-align:-1px; }
 .sech .flag { width:28px; height:21px; }
 td > .flag:first-child { margin:0 6px 0 0; }
+.logo.own { padding:4px 0; } /* same visual size as F1's logos, which have air inside the file */
+.same { color:var(--iron); }
 .who.team { gap:8px; }
 td .logo:not(.chip) { object-position:left; } /* starts exactly under the Team header */
 @media (min-width:1000px) { .who > span { white-space:nowrap; } }

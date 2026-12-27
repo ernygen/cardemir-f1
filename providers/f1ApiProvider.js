@@ -14,8 +14,17 @@ const CLASSIFIED = new Set(["Finished", "Lapped"]);
 const isClassified = (status) =>
   CLASSIFIED.has(status) || /^\+\d+\s+laps?$/i.test(status || "");
 
+// Jolpica allows about 4 requests a second: start them one after another, 300 ms apart
+let slot = 0;
+async function waitTurn() {
+  const now = Date.now();
+  slot = Math.max(now, slot + 300);
+  if (slot > now) await new Promise((r) => setTimeout(r, slot - now));
+}
+
 async function fetchJson(path, timeoutMs = 25000, retries = 3) {
   for (let attempt = 0; ; attempt++) {
+    await waitTurn();
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
@@ -28,6 +37,10 @@ async function fetchJson(path, timeoutMs = 25000, retries = 3) {
       return res.json();
     } catch (e) {
       if (e.name === "AbortError") throw new Error(`API timeout (25s): ${path}`);
+      if (e instanceof TypeError && attempt < retries) { // a "too many requests" answer can reach the browser as a network error
+        await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+        continue;
+      }
       throw e;
     } finally {
       clearTimeout(t);
