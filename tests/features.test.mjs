@@ -187,6 +187,15 @@ test("profile: the car number of the driver's last event, null when unknown", ()
   assert.equal(driverProfile(mkSeason("2001", [race()]), "a").number, null);
 });
 
+test("profile: ranks in the qualifying and no-sprint championships, null when the season has none", () => {
+  const d = withSprint();
+  d.events.find((e) => !e.sprint).qualiPos = new Map([["b", 1], ["a", 2], ["c", 3]]);
+  const { ranks } = driverProfile(d, "b");
+  assert.deepEqual([ranks.quali, ranks.nosprint], [1, 2]);
+  const plain = driverProfile(mkSeason("2001", [race()]), "a").ranks;
+  assert.deepEqual([plain.quali, plain.nosprint], [null, null]);
+});
+
 test("profile: power rank null without rankings", () => {
   assert.equal(driverProfile(mkSeason("2001", [race()]), "a").ranks.power, null);
 });

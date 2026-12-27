@@ -8,6 +8,8 @@ const sprintNote = (y) => (y < 2021 ? "" : ` (${pointsFor(y, true)[0]} to 1 in a
 // points can depend on the year: our championships use the real points of their season.
 // What each championship is, in plain words, with an example from a real race. For visitors who have never seen the site.
 export const EXPLAIN = {
+  quali: { idea: "What if only qualifying counted? The fastest driver in qualifying gets the points of a race winner, second place gets the points of second, and so on." },
+  nosprint: { idea: "The real championship without the sprints. Only the points of the Grands Prix count." },
   drivers: { idea: "The real Formula 1 championship. Drivers score points for where they finish each race, and the driver with the most points after the last race is world champion." },
   teams: { idea: "The real championship for teams. Every team runs two cars, and the points of both count together." },
   tracks: { idea: "Every race of the season in order, with its winner. Pick one to see the full result." },

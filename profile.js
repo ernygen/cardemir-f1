@@ -1,11 +1,13 @@
 // One driver's or one team's season: rank in every championship, race by race, head-to-head with teammates.
 import { computeTable, scoreIn } from "./providers/f1ApiProvider.js?v=14";
+import { rescore, hasChampionship } from "./scoring.js?v=14";
 
-const METRICS = { real: {}, pg: {}, pgnn: {}, pgc: {}, pgns: { metric: "pgc", split: false }, ters: {}, power: {} };
+const METRICS = { real: {}, quali: { scoring: "quali" }, nosprint: { scoring: "nosprint" }, pg: {}, pgnn: {}, pgc: {}, pgns: { metric: "pgc", split: false }, ters: {}, power: {} };
 
 function ranksOf(data, id, who) {
   return Object.fromEntries(Object.entries(METRICS).map(([k, o]) => {
-    const i = computeTable(data, { who, metric: o.metric || k, split: o.split ?? true }).findIndex((x) => x.id === id);
+    if (o.scoring && !hasChampionship(data, k)) return [k, null];
+    const i = computeTable(rescore(data, o.scoring), { who, metric: o.scoring ? "real" : o.metric || k, split: o.split ?? true }).findIndex((x) => x.id === id);
     return [k, i >= 0 ? i + 1 : null]; // null: no entry (e.g. Power outside seasons with rankings)
   }));
 }

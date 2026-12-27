@@ -1,3 +1,5 @@
+// Championships of their own: buttons on the Drivers and Constructors pages, boxes on the profiles
+export const hasChampionship = (data, k) => k === "nosprint" ? data.events.some((e) => e.sprint) : data.events.some((e) => !e.sprint && e.qualiPos?.size);
 // Alternative scoring for the Drivers'/Constructors' tables: re-score a season, then reuse computeTable's "real" path.
 export const SCALES = {
   s2010: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
@@ -16,7 +18,7 @@ export function pointsFor(year, sprint = false) {
 }
 export const SCORING_LABELS = [
   ["official", "Official"], ["s2010", "25-18-15… (2010+)"], ["s2003", "10-8-6… (2003–09)"],
-  ["s1991", "10-6-4… (1991–02)"], ["nosprint", "No sprints"], ["quali", "Qualifying"],
+  ["s1991", "10-6-4… (1991–02)"],
 ];
 
 // Historic scales and qualifying score Grands Prix only (sprints didn't exist then); the official override is dropped.
