@@ -9,9 +9,11 @@ export function seasonSummary(data) {
   const gps = data.events.filter((e) => !e.sprint);
   const bestFinish = new Map();
   const starts = new Map();
+  const podiums = new Map(); // by driver id and by team id
   for (const ev of gps) for (const d of ev.drivers) {
     starts.set(d.id, (starts.get(d.id) || 0) + 1);
     if (d.finish) bestFinish.set(d.id, Math.min(bestFinish.get(d.id) ?? Infinity, d.finish));
+    if (d.finish && d.finish <= 3) for (const id of ["d:" + d.id, "t:" + d.teamId]) podiums.set(id, (podiums.get(id) || 0) + 1);
   }
   const tables = {};
   for (const [k, o] of Object.entries(METRICS)) tables[k] = computeTable(data, { metric: o.metric || k, split: o.split ?? true });
@@ -39,14 +41,14 @@ export function seasonSummary(data) {
       ranks[k] = i >= 0 ? i + 1 : null;
       points[k] = i >= 0 ? tables[k][i].value : null;
     }
-    return { id: x.id, code: x.code, name: x.name, nat: x.nat, team: x.team, teamId: x.teamId, ranks, points, wins: x.wins, starts: starts.get(x.id) || 0,
+    return { id: x.id, code: x.code, name: x.name, nat: x.nat, team: x.team, teamId: x.teamId, ranks, points, wins: x.wins, podiums: podiums.get("d:" + x.id) || 0, starts: starts.get(x.id) || 0,
       mates: headToHead(data, x.id).map((h) => [h.mate.id, h.races, ...h.quali, ...h.race]) };
   });
 
   // Teams: the real championship plus their place in our own ones
   const teamTables = Object.fromEntries(["real", "pgc", "ters"].map((k) => [k, computeTable(data, { who: "teams", metric: k })]));
   const teams = teamTables.real.map((x) => ({
-    id: x.id, name: x.name, points: x.value, wins: x.wins,
+    id: x.id, name: x.name, points: x.value, wins: x.wins, podiums: podiums.get("t:" + x.id) || 0,
     ranks: Object.fromEntries(Object.entries(teamTables).map(([k, t]) => [k, t.findIndex((y) => y.id === x.id) + 1])),
   }));
 

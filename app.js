@@ -200,7 +200,7 @@ function table(head, rows) {
 
 // A header sits centred above its numbers; the numbers line up on the right among themselves. Phones: mark secondary columns (class hm, hidden ≤600px);
 // Team only goes in tables that also list the driver.
-const MOBILE_HIDE = ["Status", "Number 1s", "Gap", "Sprints", "Score sum", "Avg score", "Avg start", "Avg finish", "Gained", "Lost", "Best race", "Car", "Drivers", "PGC", "Reverse", "Power"];
+const MOBILE_HIDE = ["Status", "Number 1s", "Gap", "Sprints", "Score sum", "Avg score", "Avg start", "Avg finish", "Gained", "Lost", "Best race", "Car", "Drivers", "PGC", "Podiums", "Reverse", "Power"];
 const running = () => S.data && api.pointsLeft(S.data) > 0; // races still to come
 const changeNote = (last) => running() ? ` • arrows compare with the previous ${last}` : "";
 function dressTables(root) {
@@ -701,8 +701,8 @@ function driverPage(d, id) {
   const races = table(["Event", "Start", "Finish", "Gain", "Status"], p.races.map((r) =>
     `<tr><td>${raceLink(r)}</td><td class="num">${esc(r.grid || "–")}</td><td class="num ${medalClass(r.finish)}">${r.label || (r.finish ? "P" + r.finish : "–")}</td><td class="num">${gainHtml(r.gain)}</td><td class="mut">${esc(r.status)}</td></tr>`));
   const career = seasonsSaved.map((y) => ({ y, r: SUMMARY.seasons[y].drivers.find((z) => z.id === id) })).filter((c) => c.r);
-  const careerT = table(["Season", "Team", "Rank", "Pts", "Wins", "PGC"], career.map(({ y, r }) =>
-    `<tr><td class="num">${seasonLink(y, { tab: S.tab, driver: id })}</td><td>${teamCell(r.teamId, r.team, y)}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points.real)}</td><td class="num">${r.wins}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
+  const careerT = table(["Season", "Team", "Rank", "Pts", "Wins", "Podiums", "PGC"], career.map(({ y, r }) =>
+    `<tr><td class="num">${seasonLink(y, { tab: S.tab, driver: id })}</td><td>${teamCell(r.teamId, r.team, y)}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points.real)}</td><td class="num">${r.wins}</td><td class="num">${r.podiums}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
   return [`<div class="phead" style="border-left-color:${teamColor(x.teamId)}">${photoFor(x, "cardphoto")}
       ${p.number ? `<span class="carno" role="img" aria-label="Car number ${esc(p.number)}" title="Car number" style="color:${teamColor(x.teamId)}">${esc(p.number)}</span>` : ""}
       <div>${nameTitle(x.name)}<div class="pmeta">${flagImg(x.nat)} ${teamCell(x.teamId, x.team)} <span class="mut">${esc(S.season)}</span></div></div>
@@ -720,8 +720,8 @@ function teamPage(d, id) {
   const races = table(["Event", "Cars", "Pts"], p.races.map((r) =>
     `<tr><td>${raceLink(r)}</td><td>${[...r.cars].sort((a, b) => (a.finish ?? 99) - (b.finish ?? 99)).map((x) => `<span class="carres">${driverLink(x.id, x.code)} <span class="num ${medalClass(x.finish)}">${finishStr(x)}</span></span>`).join("")}</td><td class="pts">${fmtPts(r.points)}</td></tr>`));
   const past = seasonsSaved.map((y) => ({ y, r: SUMMARY.seasons[y].teams.find((z) => z.id === id), dr: SUMMARY.seasons[y].drivers.filter((z) => z.teamId === id) })).filter((c) => c.r);
-  const pastT = table(["Season", "Drivers", "Rank", "Pts", "Wins", "PGC"], past.map(({ y, r, dr }) =>
-    `<tr><td class="num">${seasonLink(y, { tab: S.tab, team: id })}</td><td>${dr.map((x) => driverLink(x.id, x.name, y)).join(", ")}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points)}</td><td class="num">${r.wins}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
+  const pastT = table(["Season", "Drivers", "Rank", "Pts", "Wins", "Podiums", "PGC"], past.map(({ y, r, dr }) =>
+    `<tr><td class="num">${seasonLink(y, { tab: S.tab, team: id })}</td><td>${dr.map((x) => driverLink(x.id, x.name, y)).join(", ")}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points)}</td><td class="num">${r.wins}</td><td class="num">${r.podiums}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
   return [`<div class="phead" style="border-left-color:${teamColor(id)}">${logoFor(id, t.name, S.season, "xl")}
       <div>${nameTitle(t.name)}<div class="pmeta">${flagImg(d.teamNat[id])} <span class="mut">${esc(S.season)} · ${fmtPts(t.value)} pts · ${t.wins} wins</span></div></div>
       ${carFor(id, t.name, "bigcar", 420)}<a class="button" href="${link({})}">Close</a></div>

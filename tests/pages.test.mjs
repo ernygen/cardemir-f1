@@ -10,6 +10,7 @@ import { pathBox, frameBox } from "../scripts/logo-size.mjs";
 import { example, EXPLAIN } from "../explain.js";
 import { parseHash, formatHash } from "../urlState.js";
 import { seasonSummary } from "../summary.js";
+import { SUMMARY } from "../data/summary.js";
 
 const raw = (y) => JSON.parse(readFileSync(new URL(`../data/${y}.json`, import.meta.url), "utf8"));
 const d26 = buildSeason("2026", raw(2026));
@@ -156,4 +157,13 @@ test("drivers who did not qualify: on the lists with their team, never in a cham
     assert.equal(s.rounds.reduce((a, r) => a + (r.absent?.length || 0) + r.drivers.filter((x) => x.label).length, 0), n, y);
     for (const r of s.rounds) for (const x of r.absent || []) assert.ok(teamLogo(y, x.teamId) && x.status, y + x.id);
   }
+});
+
+test("summary: podiums of drivers and teams, sprints not counted", () => {
+  const y = SUMMARY.seasons;
+  assert.equal(y[2004].drivers.find((x) => x.id === "michael_schumacher").podiums, 15);
+  assert.equal(y[1999].drivers.find((x) => x.id === "frentzen").podiums, 6); // one of them out of fuel, still third
+  assert.equal(y[2004].teams.find((x) => x.id === "ferrari").podiums, 29);
+  assert.equal(y[2023].drivers.find((x) => x.id === "max_verstappen").podiums, 21);
+  for (const s of Object.values(y)) for (const x of [...s.drivers, ...s.teams]) assert.ok(x.podiums >= x.wins, s.season + x.id);
 });
