@@ -126,29 +126,25 @@ export function teamCarPhotoYear(year, constructorId) {
 const teamSlug = (y, id) => YEAR_TEAM_SLUG[y]?.[id] || TEAM_META[id]?.slug || null;
 const oldTeamSlug = (y, id) => (id === "alfa" && y >= 2022 ? "alfa-romeo" : OLD_TEAM_SLUG[id]);
 
-// Logos of teams that are gone: the SVG files Wikipedia has. The rest stay pictures (data/images.js).
-const WIKI_SVG = {
-  racing_point: "commons/4/48/BWT_Racing_Point_Logo.svg",
-};
 // Our own small white symbols (images/teams/<file>.svg), readable at 64 × 28
 const OWN_LOGO = new Set([
-  "alfa", "alphatauri", "arrows", "bar", "benetton", "bmw_sauber", "brawn", "caterham", "force_india",
-  "honda", "hrt", "jaguar", "jordan", "lotus_f1", "lotus_racing", "manor", "marussia", "mf1",
-  "minardi", "prost", "renault", "sauber", "spyker", "super_aguri", "toro_rosso", "toyota", "virgin",
-  "spyker_mf1",
+  "ags", "alfa", "alphatauri", "arrows", "bar", "benetton", "bmw_sauber", "brabham", "brawn",
+  "caterham", "dallara", "fondmetal", "footwork", "force_india", "forti", "honda", "hrt", "jaguar",
+  "jordan", "lambo", "larrousse", "leyton", "ligier", "lola", "lotus_f1", "lotus_racing", "manor",
+  "march", "marussia", "mf1", "minardi", "moda", "pacific", "prost", "racing_point", "renault",
+  "sauber", "simtek", "spyker", "spyker_mf1", "stewart", "super_aguri", "team_lotus", "toro_rosso", "toyota",
+  "tyrrell", "virgin",
 ]);
 // Teams whose file is not simply their id
 const ownFile = (year, id) => id === "minardi" && Number(year) < 1998 ? "minardi_1997" : id === "spyker_mf1" ? "mf1" : id;
-// {src, white}: white logos sit on the dark page, the others need a light box. null: no SVG.
+// {src, white}: white logos sit on the dark page, null: no SVG, a saved picture in a light box is used.
 // The F1 CDN has SVGs from 2024 on; earlier seasons of the same team get the 2024 one.
 export function teamLogo(year, id) {
   const y = id === "cadillac" || id === "audi" ? 2026 : Math.min(2026, Math.max(2024, Number(year)));
   const slug = id === "sauber" && Number(year) < 2024 ? null : teamSlug(y, id);
   if (slug) return { src: `${IMG}/${VER}/common/f1/${y}/${slug}/${y}${slug}logowhite.svg`, white: true };
   if (OWN_LOGO.has(id)) return { src: `./images/teams/${ownFile(year, id)}.svg`, white: true, own: true };
-  if (WIKI_SVG[id]) return { src: "https://upload.wikimedia.org/wikipedia/" + WIKI_SVG[id], white: false };
-  const old = Number(year) >= 2019 && oldTeamSlug(Number(year), id);
-  return old ? { src: `${IMG}/content/dam/fom-website/teams/${year}/${old}-logo.png.transform/2col/image.png`, white: false } : null;
+  return null;
 }
 
 // 2024/2025 driver cutout in that year's team kit (same CDN pattern as 2026). Slug: first 3 letters of given + family name.

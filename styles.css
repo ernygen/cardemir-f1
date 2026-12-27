@@ -122,9 +122,11 @@ img.wiload:not([src]) { visibility:hidden; }
 .place { display:block; font-size:44px; line-height:1; }
 .step:first-child .place { font-size:72px; }
 .board { display:block; margin-top:6px; line-height:1.2; }
-.board .given { display:block; }
+.board .given { display:block; font:400 1.25rem/1.2 'Cardemir Condensed', var(--font-body); }
 .board b { font-size:1.5rem; font-weight:600; overflow-wrap:anywhere; }
-.stepteam { font-size:.875rem; }
+.board .family { font:400 1.75rem/1.2 'Cardy', var(--font-body); }
+.stepteam { display:inline-block; margin:6px 0 2px; }
+.step .stepteam .logo { width:72px; height:36px; margin:0; object-position:center; }
 .step:first-child .plain:hover, .step:first-child .plain:focus-visible { color:inherit; }
 
 /* Race facts, champions: big picture and big number */
@@ -260,7 +262,9 @@ td.colActive { background:var(--row); }
   .step:nth-child(3) .block { min-height:150px; }
   .place { font-size:34px; }
   .step:first-child .place { font-size:52px; }
-  .board, .stepteam { font-size:.875rem; }
+  .board { font-size:.875rem; }
+  .board .given { font-size:1rem; }
+  .board .family { font-size:1.25rem; }
   .board b { font-size:1rem; }
   .step .podval { font-size:20px; }
   body { padding-inline:8px; }

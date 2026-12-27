@@ -402,13 +402,13 @@ function aboutHtml(key, ev) {
 function podiumHtml(rows, isD, show) {
   return `<section class="stage" aria-label="Top three">${rows.slice(0, 3).map((x) => {
     const split = isD && x.family && x.name.endsWith(x.family);
-    const name = split ? `<span class="given">${esc(x.name.slice(0, -x.family.length).trim())}</span> <b>${esc(x.family)}</b>` : `<b>${esc(x.name)}</b>`;
+    const name = split ? `<span class="given">${esc(x.name.slice(0, -x.family.length).trim())}</span> <b class="family">${esc(x.family)}</b>` : `<b>${esc(x.name)}</b>`;
     return `<div class="step" style="--team:${teamColor(isD ? x.teamId : x.id)}">
       ${flagImg(isD ? x.nat : S.data.teamNat[x.id])}
       ${isD ? photoFor(x, "cardphoto") : logoFor(x.id, x.name, S.season, "xl")}
       <div class="block"><span class="num place">${x.rank}</span>
         <a class="plain board" href="${link(isD ? { driver: x.id } : { team: x.id })}">${name}</a>
-        ${isD && x.teamId ? `<div class="stepteam">${teamLink(x.teamId, x.team)}</div>` : ""}
+        ${isD && x.teamId ? `<a class="stepteam" href="${link({ team: x.teamId })}" title="${esc(x.team)}">${logoFor(x.teamId, x.team)}</a>` : ""}
         <div class="num podval">${show(x)}</div></div></div>`;
   }).join("")}</section>`;
 }

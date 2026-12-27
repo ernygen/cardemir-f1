@@ -22,17 +22,19 @@ test("sized: every image source is asked for the size it is shown at", () => {
   assert.equal(sized("./hirakawa.png", 56), "./hirakawa.png");
 });
 
-test("teamLogo: white F1 SVG for current teams, Wikipedia SVG for older ones", () => {
+test("teamLogo: white F1 SVG for current teams, our own symbol for every older team in the saved seasons", () => {
   assert.match(teamLogo(2026, "audi").src, /2026audilogowhite\.svg$/);
   assert.match(teamLogo(2025, "sauber").src, /2025kicksauberlogowhite\.svg$/);
   assert.match(teamLogo(2008, "ferrari").src, /2024ferrarilogowhite\.svg$/);
   assert.equal(teamLogo(2008, "ferrari").white, true);
-  assert.match(teamLogo(2020, "racing_point").src, /BWT_Racing_Point_Logo\.svg$/);
   assert.match(teamLogo(2006, "spyker_mf1").src, /teams\/mf1\.svg$/);
   assert.match(teamLogo(1995, "minardi").src, /minardi_1997\.svg$/);
   assert.match(teamLogo(2004, "minardi").src, /minardi\.svg$/);
   assert.deepEqual(teamLogo(2003, "jaguar"), { src: "./images/teams/jaguar.svg", white: true, own: true });
-  assert.equal(teamLogo(1995, "tyrrell"), null);
+  assert.equal(teamLogo(1985, "osella"), null);
+  for (const f of readdirSync(new URL("../data/", import.meta.url)).filter((f) => /^\d{4}\.json$/.test(f))) {
+    for (const { row } of raw(f.slice(0, 4)).resRows) assert.ok(teamLogo(f.slice(0, 4), row.Constructor.constructorId), row.Constructor.constructorId);
+  }
   for (const f of readdirSync(new URL("../images/teams/", import.meta.url))) assert.ok(teamLogo(2005, f.replace(/(_\d{4})?\.svg$/, "")).own, f);
 });
 
