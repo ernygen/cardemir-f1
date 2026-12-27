@@ -118,7 +118,7 @@ export function computeRound(roundNo, name, date, rows, sprint = false, qualiRow
       id: r.Driver.driverId, code: code(r), name: fullName(r),
       given: r.Driver.givenName, family: r.Driver.familyName,
       team: r.Constructor.name, teamId: r.Constructor.constructorId,
-      wiki: r.Driver.url || null, nat: r.Driver.nationality || "",
+      wiki: r.Driver.url || null, nat: r.Driver.nationality || "", number: r.number || null,
       grid: effGrid, gridRaw: String(rawGrid ?? ""), finish: pos, status: r.status,
       realPoints: pts(r.points), classified: ok,
       gain: ok ? effGrid - pos : null,

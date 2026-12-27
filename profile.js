@@ -47,7 +47,8 @@ export function driverProfile(data, id) {
     const me = ev.drivers.find((d) => d.id === id);
     return me ? [{ key: ev.key, name: ev.name, grid: me.gridRaw, finish: me.finish, gain: me.gain, status: me.status }] : [];
   });
-  return { ranks: ranksOf(data, id, "drivers"), races, h2h: headToHead(data, id) };
+  const number = data.events.findLast((ev) => ev.drivers.some((d) => d.id === id))?.drivers.find((d) => d.id === id).number ?? null;
+  return { number, ranks: ranksOf(data, id, "drivers"), races, h2h: headToHead(data, id) };
 }
 
 // All teammates of a career, latest first. seasons: [{ year, h2h }]

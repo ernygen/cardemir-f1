@@ -681,6 +681,7 @@ function driverPage(d, id) {
   const careerT = table(["Season", "Team", "Rank", "Pts", "Wins", "PGC"], career.map(({ y, r }) =>
     `<tr><td class="num">${seasonLink(y, { tab: S.tab, driver: id })}</td><td>${teamCell(r.teamId, r.team, y)}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points.real)}</td><td class="num">${r.wins}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
   return [`<div class="phead" style="border-left-color:${teamColor(x.teamId)}">${photoFor(x, "cardphoto")}
+      ${p.number ? `<span class="carno" role="img" aria-label="Car number ${esc(p.number)}" title="Car number" style="color:${teamColor(x.teamId)}">${esc(p.number)}</span>` : ""}
       <div>${nameTitle(x.name)}<div class="pmeta">${flagImg(x.nat)} ${teamCell(x.teamId, x.team)} <span class="mut">${esc(S.season)}</span></div></div>
       <a class="button" href="${link({})}">Close</a></div>
     <p class="mut note">Place in every championship this season. Pick one to see its table.</p>${rankBoxes(p.ranks)}

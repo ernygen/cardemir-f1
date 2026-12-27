@@ -181,6 +181,12 @@ test("profile: h2h only counts events where both drove for the same team", () =>
   assert.equal(p.ranks.real, 1);
 });
 
+test("profile: the car number of the driver's last event, null when unknown", () => {
+  const d = mkSeason("2001", [[{ ...row("x", 1, 1, 25), number: "32" }], [{ ...row("x", 1, 1, 25), number: "19" }]]);
+  assert.equal(driverProfile(d, "x").number, "19"); // Schumacher in 1991: 32 at Jordan, then 19 at Benetton
+  assert.equal(driverProfile(mkSeason("2001", [race()]), "a").number, null);
+});
+
 test("profile: power rank null without rankings", () => {
   assert.equal(driverProfile(mkSeason("2001", [race()]), "a").ranks.power, null);
 });
