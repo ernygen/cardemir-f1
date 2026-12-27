@@ -4,6 +4,16 @@ export const SCALES = {
   s2003: [10, 8, 6, 5, 4, 3, 2, 1],
   s1991: [10, 6, 4, 3, 2, 1],
 };
+// The real points of a year, used by our own championships too
+export function pointsFor(year, sprint = false) {
+  const y = Number(year);
+  if (sprint) return y < 2022 ? [3, 2, 1] : [8, 7, 6, 5, 4, 3, 2, 1];
+  if (y >= 2010) return SCALES.s2010;
+  if (y >= 2003) return SCALES.s2003;
+  if (y >= 1991) return SCALES.s1991;
+  if (y >= 1961) return [9, 6, 4, 3, 2, 1];
+  return y === 1960 ? [8, 6, 4, 3, 2, 1] : [8, 6, 4, 3, 2];
+}
 export const SCORING_LABELS = [
   ["official", "Official"], ["s2010", "25-18-15… (2010+)"], ["s2003", "10-8-6… (2003–09)"],
   ["s1991", "10-6-4… (1991–02)"], ["nosprint", "No sprints"], ["quali", "Qualifying"],
@@ -20,7 +30,7 @@ export function rescore(data, scoring) {
       if (scoring === "nosprint") return d;
       if (scoring === "quali") {
         const q = ev.qualiPos?.get(d.id) ?? null;
-        return { ...d, realPoints: at(SCALES.s2010, q), finish: q, classified: q !== null }; // finish = quali pos, so "wins" count poles
+        return { ...d, realPoints: at(pointsFor(data.season), q), finish: q, classified: q !== null }; // finish = quali pos, so "wins" count poles
       }
       // a driver who retired late but scored was still classified at that position
       return { ...d, realPoints: d.classified || d.realPoints > 0 ? at(SCALES[scoring], d.finish) : 0 };

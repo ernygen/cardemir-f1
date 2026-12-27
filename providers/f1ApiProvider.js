@@ -8,8 +8,7 @@ import { getPowerRankings, calculatePowerPoints } from "../powerRankings.js?v=14
 const BASE = "https://api.jolpi.ca/ergast/f1";
 const PAGE = 100;
 
-export const PGC_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
-export const SPRINT_POINTS = [8, 7, 6, 5, 4, 3, 2, 1];
+import { pointsFor } from "../scoring.js?v=14";
 const CLASSIFIED = new Set(["Finished", "Lapped"]);
 // Lapped cars are "+1 Lap" in old seasons, "Lapped" in new ones
 const isClassified = (status) =>
@@ -71,9 +70,8 @@ function code(d) {
   return d.Driver.code || d.Driver.familyName.slice(0, 3).toUpperCase();
 }
 
-// Custom championship math for one event (8-point scale for sprints)
-export function computeRound(roundNo, name, date, rows, sprint = false, qualiRows = []) {
-  const PTS = sprint ? SPRINT_POINTS : PGC_POINTS;
+// Custom championship math for one event. PTS: the points of that year (see pointsFor)
+export function computeRound(roundNo, name, date, rows, sprint = false, qualiRows = [], PTS = pointsFor(2026, sprint)) {
   const qualiMap = new Map();
   for (const q of (qualiRows || [])) {
     const drvId = q.Driver?.driverId;
@@ -133,7 +131,7 @@ export function computeRound(roundNo, name, date, rows, sprint = false, qualiRow
   const pgns = new Map();
   byGain.slice(0, PTS.length).forEach((d, k) => pgns.set(d.id, PTS[k]));
 
-  // Reverse: score classified back-to-front (last gets 25), no DNFs
+  // Reverse: score classified back-to-front (last gets the winner's points), no DNFs
   const byReverse = [...cls].sort((a, b) => b.finish - a.finish);
   const ters = new Map();
   byReverse.slice(0, PTS.length).forEach((d, k) => ters.set(d.id, PTS[k]));
@@ -194,7 +192,7 @@ export function buildSeason(year, { schedJson, resRows, sprintRows, qualiRows, d
     .map(([round, rows]) => {
       const s = schedByRound.get(round) || {};
       const qRows = qualiByRound.get(round) || [];
-      const ev = computeRound(round, s.name || `Round ${round}`, s.date || "", rows, false, qRows);
+      const ev = computeRound(round, s.name || `Round ${round}`, s.date || "", rows, false, qRows, pointsFor(year));
       ev.key = String(round); ev.sprint = false; ev.seq = round * 2;
       ev.qualiPos = new Map(qRows.filter((q) => num(q.position) !== null).map((q) => [q.Driver.driverId, num(q.position)]));
       return ev;
@@ -204,7 +202,7 @@ export function buildSeason(year, { schedJson, resRows, sprintRows, qualiRows, d
     .map(([round, rows]) => {
       const s = schedByRound.get(round) || {};
       const base = (s.name || `Round ${round}`).replace(" Grand Prix", "");
-      const ev = computeRound(round, `${base} Sprint`, s.date || "", rows, true);
+      const ev = computeRound(round, `${base} Sprint`, s.date || "", rows, true, [], pointsFor(year, true));
       ev.key = `${round}S`; ev.sprint = true; ev.seq = round * 2 - 1;
       return ev;
     });

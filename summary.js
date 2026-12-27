@@ -1,6 +1,7 @@
 // Cross-season summary: champions under every system, per-driver season rows, records.
 // Built in Node by scripts/build-summary.mjs into data/summary.js, so the browser never loads every season.
 import { computeTable } from "./providers/f1ApiProvider.js?v=14";
+import { headToHead } from "./profile.js?v=14";
 
 const METRICS = { real: {}, pg: {}, pgnn: {}, pgc: {}, pgns: { metric: "pgc", split: false }, ters: {} };
 
@@ -38,7 +39,8 @@ export function seasonSummary(data) {
       ranks[k] = i >= 0 ? i + 1 : null;
       points[k] = i >= 0 ? tables[k][i].value : null;
     }
-    return { id: x.id, code: x.code, name: x.name, nat: x.nat, team: x.team, teamId: x.teamId, ranks, points, wins: x.wins, starts: starts.get(x.id) || 0 };
+    return { id: x.id, code: x.code, name: x.name, nat: x.nat, team: x.team, teamId: x.teamId, ranks, points, wins: x.wins, starts: starts.get(x.id) || 0,
+      mates: headToHead(data, x.id).map((h) => [h.mate.id, h.races, ...h.quali, ...h.race]) };
   });
 
   // Teams: the real championship plus their place in our own ones

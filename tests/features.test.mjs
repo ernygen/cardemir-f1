@@ -94,7 +94,7 @@ test("records: tied title counts list the others", () => {
 });
 
 // --- alternative scoring ---
-import { rescore, SCALES } from "../scoring.js";
+import { rescore, SCALES, pointsFor } from "../scoring.js";
 import { computeTable, buildSeason } from "../providers/f1ApiProvider.js";
 
 const withSprint = () => {
@@ -149,7 +149,7 @@ test("buildSeason stores qualifying positions on GP events", () => {
 
 // --- chart + profile ---
 import { pointsSeries, chartSvg } from "../chart.js";
-import { driverProfile } from "../profile.js";
+import { driverProfile, careerMates, yearRanges } from "../profile.js";
 
 test("chart: cumulative series, top N by final total", () => {
   const s = pointsSeries(mkSeason("2001", [race(), race()]), { top: 2 });
@@ -237,4 +237,33 @@ test("teamColor: every team in the saved seasons has its own colour", async () =
     .flatMap((f) => [...readFileSync(new URL(f, dir), "utf8").matchAll(/"constructorId":\s*"(\w+)"/g)].map((m) => m[1])));
   assert.ok(ids.size > 20);
   assert.deepEqual([...ids].filter((id) => teamColor(id) === teamColor("unknown")), []);
+});
+
+test("profile: all teammates of a career are added up, latest first", () => {
+  const h = (id, races, quali, race) => ({ mate: { id }, races, quali, race });
+  const m = careerMates([
+    { year: "2005", h2h: [h("a", 10, [6, 4], [3, 2])] },
+    { year: "2006", h2h: [h("b", 5, [1, 4], [0, 1]), h("a", 8, [2, 6], [1, 1])] },
+    { year: "2003", h2h: [h("a", 1, [1, 0], [0, 0])] },
+    { year: "2007", h2h: [h("c", 1, [0, 1], [0, 0])] },
+  ]);
+  assert.deepEqual(m.map((x) => x.mate.id), ["c", "a", "b"]);
+  assert.deepEqual([m[1].races, m[1].quali, m[1].race, yearRanges(m[1].years)], [19, [9, 10], [4, 3], "2003, 2005–2006"]);
+});
+
+test("our championships use the points of their year", () => {
+  assert.deepEqual([1955, 1960, 1985, 2002, 2003, 2009, 2010, 2026].map((y) => pointsFor(y).slice(0, 2).join()),
+    ["8,6", "8,6", "9,6", "10,6", "10,8", "10,8", "25,18", "25,18"]);
+  assert.deepEqual([pointsFor(1959).length, pointsFor(1960).length], [5, 6]);
+  assert.deepEqual([pointsFor("2021", true), pointsFor("2022", true)[0]], [[3, 2, 1], 8]);
+});
+test("a 2003 season built from raw data scores PGC, PGNS and Reverse on the 10 point scale", async () => {
+  const { buildSeason } = await import("../providers/f1ApiProvider.js");
+  const { readFile } = await import("node:fs/promises");
+  const d = buildSeason("2003", JSON.parse(await readFile(new URL("../data/2003.json", import.meta.url), "utf8")));
+  const ev = d.events[0];
+  assert.equal(Math.max(...ev.ters.values()), 10);
+  assert.equal(Math.max(...ev.pgns.values()), 10);
+  assert.ok(Math.abs([...ev.pgcSplit.values()].reduce((a, b) => a + b, 0) - 39) < 1e-9);
+  assert.equal(Math.max(...rescore(d, "quali").events[0].drivers.map((x) => x.realPoints)), 10);
 });

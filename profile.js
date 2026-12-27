@@ -10,15 +10,12 @@ function ranksOf(data, id, who) {
   }));
 }
 
-export function driverProfile(data, id) {
-  const ranks = ranksOf(data, id, "drivers");
-  const races = [];
+// Everyone who drove for the same team in the same Grand Prix: who was ahead in qualifying and in the race
+export function headToHead(data, id) {
   const mates = new Map();
   for (const ev of data.events) {
     const me = ev.drivers.find((d) => d.id === id);
-    if (!me) continue;
-    races.push({ key: ev.key, name: ev.name, grid: me.gridRaw, finish: me.finish, gain: me.gain, status: me.status });
-    if (ev.sprint) continue;
+    if (!me || ev.sprint) continue;
     for (const m of ev.drivers.filter((d) => d.teamId === me.teamId && d.id !== id)) {
       const h = mates.get(m.id) || { mate: { id: m.id, name: m.name }, quali: [0, 0], race: [0, 0], races: 0 };
       h.races++;
@@ -28,7 +25,35 @@ export function driverProfile(data, id) {
       mates.set(m.id, h);
     }
   }
-  return { ranks, races, h2h: [...mates.values()].sort((a, b) => b.races - a.races) };
+  return [...mates.values()].sort((a, b) => b.races - a.races);
+}
+
+export function driverProfile(data, id) {
+  const races = data.events.flatMap((ev) => {
+    const me = ev.drivers.find((d) => d.id === id);
+    return me ? [{ key: ev.key, name: ev.name, grid: me.gridRaw, finish: me.finish, gain: me.gain, status: me.status }] : [];
+  });
+  return { ranks: ranksOf(data, id, "drivers"), races, h2h: headToHead(data, id) };
+}
+
+// All teammates of a career, latest first. seasons: [{ year, h2h }]
+export function careerMates(seasons) {
+  const out = new Map();
+  for (const { year, h2h } of [...seasons].sort((a, b) => b.year - a.year)) for (const h of h2h) {
+    const m = out.get(h.mate.id) || { mate: h.mate, years: [], races: 0, quali: [0, 0], race: [0, 0] };
+    m.years.unshift(Number(year));
+    m.races += h.races;
+    for (const k of ["quali", "race"]) m[k] = m[k].map((v, i) => v + h[k][i]);
+    out.set(h.mate.id, m);
+  }
+  return [...out.values()].sort((a, b) => b.years.at(-1) - a.years.at(-1) || b.races - a.races);
+}
+
+// [2003, 2005, 2006] -> "2003, 2005–2006"
+export function yearRanges(years) {
+  const runs = [];
+  for (const y of years) runs.at(-1)?.[1] === y - 1 ? (runs.at(-1)[1] = y) : runs.push([y, y]);
+  return runs.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(", ");
 }
 
 // drivers: only their races for this team; races: every event with the team's cars and the points they scored

@@ -1,3 +1,11 @@
+import { pointsFor } from "./scoring.js?v=14";
+
+// "10, 8, 6, 5, 4, 3, 2 and 1"
+const list = (p) => `${p.slice(0, -1).join(", ")} and ${p.at(-1)}`;
+const COUNT = { 5: "five", 6: "six", 8: "eight", 10: "ten" };
+const sprintNote = (y) => (y < 2021 ? "" : ` (${pointsFor(y, true)[0]} to 1 in a sprint)`);
+
+// points can depend on the year: our championships use the real points of their season.
 // What each championship is, in plain words, with an example from a real race. For visitors who have never seen the site.
 export const EXPLAIN = {
   drivers: { idea: "The real Formula 1 championship. Drivers score points for where they finish each race, and the driver with the most points after the last race is world champion." },
@@ -13,16 +21,16 @@ export const EXPLAIN = {
     points: "Starting place minus finishing place, but never below 0. NN stands for “no negative”.",
   },
   pgc: {
-    idea: "Position Gain turned into a real championship. The ten drivers who gain the most places in a race score F1 points.",
-    points: "25, 18, 15, 12, 10, 8, 6, 4, 2 and 1 for the ten best gains (8 to 1 in a sprint). Drivers with the same gain share the points.",
+    idea: "Position Gain turned into a real championship. The drivers who gain the most places in a race score the F1 points of that year.",
+    points: (y) => `${list(pointsFor(y))} for the ${COUNT[pointsFor(y).length]} best gains${sprintNote(y)}. Drivers with the same gain share the points.`,
   },
   pgns: {
     idea: "The same as PGC, but ties are not shared. NS stands for “no split”.",
-    points: "25, 18, 15, 12, 10, 8, 6, 4, 2 and 1 for the ten best gains. With the same gain, the driver who finished higher gets the bigger score.",
+    points: (y) => `${list(pointsFor(y))} for the ${COUNT[pointsFor(y).length]} best gains${sprintNote(y)}. With the same gain, the driver who finished higher gets the bigger score.`,
   },
   ters: {
     idea: "The championship upside down. The last car to finish wins the race, so the slowest drivers fight for the title.",
-    points: "The last finisher gets 25, the one before 18, then 15, 12, 10, 8, 6, 4, 2 and 1. You must finish the race: retiring scores nothing.",
+    points: (y) => { const [a, b, ...rest] = pointsFor(y); return `The last finisher gets ${a}, the one before ${b}, then ${list(rest)}${sprintNote(y)}. You must finish the race: retiring scores nothing.`; },
   },
   power: {
     idea: "Who drove best, whatever the car? After each Grand Prix, Formula 1’s judges score the drivers out of 10. We turn that list into a championship.",
