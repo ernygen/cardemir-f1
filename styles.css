@@ -72,8 +72,10 @@ td.num, td.pts, th.right { text-align:right; }
 @media (min-width:1000px) { .cols > div th.right, .cols > div td.mid { padding-left:12px; } }
 td.pos { width:52px; }
 td.pos + td, table:has(td.pos) th:first-child + th, td.num + td:not(.num,.pts), td.pts + td:not(.num,.pts), th.right + th:not(.right) { padding-left:12px; }
-td.pos.m1 { background:var(--accent); color:var(--on-accent); }
-td.pos.m2, td.pos.m3 { background:var(--fill); }
+/* Top three: only the number has a colour, a filled box would fight with the team logos */
+table:where(:has(td.pos.m1)) td.pos { color:var(--iron); }
+table td.pos.m1 { color:var(--accent-small); }
+table td.pos:is(.m2, .m3) { color:var(--text); }
 td.m1:not(.pos) { color:var(--accent-small); }
 td.m1:not(.pos), td.m2:not(.pos), td.m3:not(.pos) { font-weight:600; }
 .who { display:flex; align-items:center; gap:10px; }

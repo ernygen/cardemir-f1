@@ -402,6 +402,8 @@ const bar = (teamId, season) => `<span class="tbar" style="background:${teamColo
 const driverCell = (x, tag = "", cls = "dphoto") =>
   `<span class="who">${photoFor(x, cls)}<span>${bar(x.teamId)}${flagImg(x.nat)} ${driverLink(x.id, x.name)}${tag}</span></span>`;
 const teamCell = (id, name, season) => id ? `<span class="who team">${logoFor(id, name, season)}${teamLink(id, name, season)}</span>` : esc(name);
+const teamFlagCell = (id, name) => `<span class="who">${logoFor(id, name)}<span>${teamLogo(S.season, id) ? "" : bar(id)}${flagImg(S.data.teamNat[id])} ${teamLink(id, name)}</span></span>`;
+const teamLogoLink = (x) => `<a href="${link({ team: x.teamId })}" title="${esc(x.team)}">${logoFor(x.teamId, x.team)}</a>`;
 
 function deltaCell(x) {
   if (x.diff === null || x.diff === undefined) return `<span class="tag">New</span>`;
@@ -498,7 +500,7 @@ function ownChampionship(d, key, R) {
   const updown = key !== "ters"; // Reverse does not count places
   const rows = all.filter((x) => matchQ(x.name, x.code, x.team)).map((x) => {
     const [q, r] = avgQF(d, x.id), { up, down, best } = gainStats(d, x.id, m.metric, opts.split);
-    return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td>${driverCell(x)}</td><td><a href="${link({ team: x.teamId })}" title="${esc(x.team)}">${logoFor(x.teamId, x.team)}</a></td><td class="num">${q}</td><td class="num">${r}</td>${updown ? `<td class="num">${up}</td><td class="num">${down}</td>` : ""}<td class="num">${best ? `<a class="plain" href="${raceHref(best.ev.key)}" title="${esc(best.ev.name)}">${raceFlag(best.ev)} ${m.show(best.value)}</a>` : "–"}</td><td class="pts">${(m.cell || m.show)(x.value)}</td></tr>`;
+    return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td>${driverCell(x)}</td><td>${teamLogoLink(x)}</td><td class="num">${q}</td><td class="num">${r}</td>${updown ? `<td class="num">${up}</td><td class="num">${down}</td>` : ""}<td class="num">${best ? `<a class="plain" href="${raceHref(best.ev.key)}" title="${esc(best.ev.name)}">${raceFlag(best.ev)} ${m.show(best.value)}</a>` : "–"}</td><td class="pts">${(m.cell || m.show)(x.value)}</td></tr>`;
   });
   const main = `<h2 class="title sech">Season standings</h2>` + table(["#", "Δ", "Driver", "Team", "Avg start", "Avg finish", ...(updown ? ["Gained", "Lost"] : []), "Best race", m.unit], rows);
   return [top + podiumHtml(all, true, (x) => `${m.show(x.value)} ${m.unit.toLowerCase()}`) + chartHtml(d, opts, true) + twoCols(main, lastTitle(ev), eventTable(ev, key)),
@@ -533,12 +535,12 @@ function realChampionship(d, isD) {
       return `<tr data-reach="${r.best}-${r.worst}" data-name="${esc(x.family || x.name)}">${rankCell(x)}<td>${deltaCell(x)}</td><td>${driverCell(x, tagFor(x))}</td><td>${teamCell(x.teamId, x.team)}</td><td class="num">${x.wins}</td>${sw ? `<td class="num">${x.swins || ""}</td>` : ""}<td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
     }))
     : table(["#", "Δ", "Team", ...(cars ? ["Car"] : []), "Drivers", quali ? "Poles" : "Wins", "Gap", "Pts"], rows.map((x) =>
-      `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${logoFor(x.id, x.name)}<span>${teamLogo(S.season, x.id) ? "" : bar(x.id)}${flagImg(d.teamNat[x.id])} ${teamLink(x.id, x.name)}</span></span></td>${cars ? `<td>${carFor(x.id, x.name)}</td>` : ""}<td>${teamDrivers(d, x.id)}</td><td class="num">${x.wins}</td><td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`)));
+      `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td>${teamFlagCell(x.id, x.name)}</td>${cars ? `<td>${carFor(x.id, x.name)}</td>` : ""}<td>${teamDrivers(d, x.id)}</td><td class="num">${x.wins}</td><td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`)));
   const side = isD
-    ? table([quali ? "Quali" : "Finish", "Driver", "Pts"], [...last.drivers].filter((x) => x.classified).sort((a, b) => a.finish - b.finish).slice(0, 10).map((x) =>
-      `<tr><td class="pos ${medalClass(x.finish)}">P${x.finish}</td><td>${driverCell(x, "", "dphoto sm")}</td><td class="pts">${fmtPts(x.realPoints)}</td></tr>`))
+    ? table([quali ? "Quali" : "Finish", "Driver", "Team", "Pts"], [...last.drivers].filter((x) => x.classified).sort((a, b) => a.finish - b.finish).slice(0, 10).map((x) =>
+      `<tr><td class="pos ${medalClass(x.finish)}">P${x.finish}</td><td>${driverCell(x, "", "dphoto sm")}</td><td>${teamLogoLink(x)}</td><td class="pts">${fmtPts(x.realPoints)}</td></tr>`))
     : table(["#", "Team", "Pts"], lastRoundTeams(last).map((t, i) =>
-      `<tr><td class="pos ${medalClass(i + 1)}">${i + 1}</td><td>${teamCell(t.id, t.name)}</td><td class="pts">${fmtPts(t.v)}</td></tr>`));
+      `<tr><td class="pos ${medalClass(i + 1)}">${i + 1}</td><td>${teamFlagCell(t.id, t.name)}</td><td class="pts">${fmtPts(t.v)}</td></tr>`));
   return [top + podiumHtml(all, isD, (x) => `${fmtPts(x.value)} pts`) + chartHtml(sd, opts, isD) + (ptsLeft > 0 ? battlesHtml(all, reach, ptsLeft) : "") + twoCols(main, lastTitle(last), side),
     `${rows.length} ${isD ? "drivers" : "teams"}${changeNote("event")}`];
 }
