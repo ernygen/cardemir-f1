@@ -6,7 +6,7 @@ import { SUMMARY } from "./data/summary.js?v=14";
 import { rescore, hasChampionship, SCORING_LABELS } from "./scoring.js?v=14";
 import { pointsSeries, chartSvg } from "./chart.js?v=14";
 import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
-import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
+import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor, isLight, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
 
@@ -383,10 +383,14 @@ function photoByName(x, cls, season) {
   const [given, ...family] = x.name.split(" ");
   return photoFor({ ...x, given, family: family.join(" ") }, cls, season);
 }
-// Team logo: white SVG, else saved Wikipedia picture, else live Wikipedia
+// Team logo: SVG (small ones on the team colour), else saved Wikipedia picture, else live Wikipedia
 function logoFor(id, name, season = S.season, cls = "") {
   const l = teamLogo(season, id);
-  if (l) return imgTag(l, name, `logo ${cls}`);
+  if (l && cls) return imgTag(l, name, `logo ${cls}`);
+  if (l) {
+    const c = teamColor(id);
+    return `<span class="tlogo${isLight(c) ? " light" : ""}" style="background:${c}">${imgTag(l, name, "logo")}</span>`;
+  }
   if (IMAGES.teams[id]) return imgTag(IMAGES.teams[id], name, `logo chip ${cls}`, cls ? 120 : 60);
   return wikiLogoImg(S.data?.teamWiki?.[id], `logo chip ${cls}`, name);
 }
@@ -527,7 +531,7 @@ function realChampionship(d, isD) {
       return `<tr data-reach="${r.best}-${r.worst}" data-name="${esc(x.family || x.name)}">${rankCell(x)}<td>${deltaCell(x)}</td><td>${driverCell(x, tagFor(x))}</td><td>${teamCell(x.teamId, x.team)}</td><td class="num">${x.wins}</td>${sw ? `<td class="num">${x.swins || ""}</td>` : ""}<td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`;
     }))
     : table(["#", "Δ", "Team", ...(cars ? ["Car"] : []), "Drivers", quali ? "Poles" : "Wins", "Gap", "Pts"], rows.map((x) =>
-      `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${logoFor(x.id, x.name)}<span>${bar(x.id)}${flagImg(d.teamNat[x.id])} ${teamLink(x.id, x.name)}</span></span></td>${cars ? `<td>${carFor(x.id, x.name)}</td>` : ""}<td>${teamDrivers(d, x.id)}</td><td class="num">${x.wins}</td><td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`)));
+      `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td><span class="who">${logoFor(x.id, x.name)}<span>${teamLogo(S.season, x.id) ? "" : bar(x.id)}${flagImg(d.teamNat[x.id])} ${teamLink(x.id, x.name)}</span></span></td>${cars ? `<td>${carFor(x.id, x.name)}</td>` : ""}<td>${teamDrivers(d, x.id)}</td><td class="num">${x.wins}</td><td class="mut num">${gap.get(x.id)}</td><td class="pts">${fmtPts(x.value)}</td></tr>`)));
   const side = isD
     ? table([quali ? "Quali" : "Finish", "Driver", "Pts"], [...last.drivers].filter((x) => x.classified).sort((a, b) => a.finish - b.finish).slice(0, 10).map((x) =>
       `<tr><td class="pos ${medalClass(x.finish)}">P${x.finish}</td><td>${driverCell(x, "", "dphoto sm")}</td><td class="pts">${fmtPts(x.realPoints)}</td></tr>`))

@@ -185,3 +185,9 @@ test("summary: podiums of drivers and teams, sprints not counted", () => {
   assert.equal(y[2023].drivers.find((x) => x.id === "max_verstappen").podiums, 21);
   for (const s of Object.values(y)) for (const x of [...s.drivers, ...s.teams]) assert.ok(x.podiums >= x.wins, s.season + x.id);
 });
+
+test("isLight: black logo on bright team colours, white on the others", async () => {
+  const { isLight } = await import("../assets.js");
+  for (const c of ["#FFD800", "#00D7B6", "#F47600"]) assert.equal(isLight(c), true, c);
+  for (const c of ["#ED1131", "#4781D7", "#1868DB"]) assert.equal(isLight(c), false, c);
+});

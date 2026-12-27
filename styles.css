@@ -13,12 +13,12 @@
 /* Cut corners for this site's own pieces: same corners, sizes from the guide */
 .tcard, .about, .pod, .matecard, .mode, .block { --cut:16px; }
 .controls input, .controls select, .season, .powerRow select, .battle, .rkbox, .nextrace, .year { --cut:9px; }
-.tag, .racechip, .clegend, .rankbtn, .dphoto, .cardphoto, .logo.chip, .tround { --cut:6px; }
+.tag, .racechip, .clegend, .rankbtn, .dphoto, .cardphoto, .logo.chip, .tlogo, .tround { --cut:6px; }
 .tcard, .controls input, .controls select, .season, .powerRow select, .battle, .rkbox, .nextrace, .about, .pod, .matecard, .mode, .block, .year,
-.tag, .racechip, .clegend, .rankbtn, .dphoto, .cardphoto, .logo.chip, .tround { border-radius:var(--cut) 0; corner-shape:bevel; }
+.tag, .racechip, .clegend, .rankbtn, .dphoto, .cardphoto, .logo.chip, .tlogo, .tround { border-radius:var(--cut) 0; corner-shape:bevel; }
 @supports not (corner-shape:bevel) {
   .tcard, .controls input, .controls select, .season, .powerRow select, .battle, .rkbox, .nextrace, .about, .pod, .matecard, .mode, .block, .year,
-  .tag, .racechip, .clegend, .rankbtn, .dphoto, .cardphoto, .logo.chip, .tround {
+  .tag, .racechip, .clegend, .rankbtn, .dphoto, .cardphoto, .logo.chip, .tlogo, .tround {
     border-radius:0;
     clip-path:polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
   }
@@ -85,9 +85,9 @@ td.m1:not(.pos), td.m2:not(.pos), td.m3:not(.pos) { font-weight:600; }
 td > .flag:first-child { margin:0 6px 0 0; }
 .same { color:var(--iron); }
 .who.team { gap:8px; }
-@media (min-width:1000px) { .who > span { white-space:nowrap; } }
+@media (min-width:1000px) { td > .who { width:max-content; } .who > span { flex:none; white-space:nowrap; } }
 /* A name on two lines: the second line starts under the name, not under the flag */
-@media (max-width:999px) { .who > span:has(> .flag) { padding-left:40px; text-indent:-40px; } .who > span > * { text-indent:0; } }
+@media (max-width:999px) { .who > span:has(> .flag) { padding-left:40px; text-indent:-40px; } .who > span:has(> .flag):not(:has(> .tbar)) { padding-left:29px; text-indent:-29px; } .who > span > * { text-indent:0; } }
 
 /* Pictures. Photo widths are also in PHOTO_W (app.js): the source is asked for exactly this size */
 .dphoto { flex:none; width:56px; height:70px; object-fit:cover; object-position:top center; background:var(--fill); }
@@ -97,7 +97,11 @@ td > .flag:first-child { margin:0 6px 0 0; }
 .bigcar { width:min(420px,36%); height:auto; margin-left:auto; }
 /* One frame for every logo: 64 × 28. The files have the same shape with the artwork in the middle, so other sizes only need a width */
 .logo { flex:none; width:64px; height:auto; aspect-ratio:64 / 28; object-fit:contain; vertical-align:middle; }
-.teamh { display:inline-block; width:64px; text-align:center; }
+/* Small logos stand on the team colour, black where white would be hard to see */
+.tlogo { flex:none; display:inline-block; width:76px; padding:5px 6px; line-height:0; vertical-align:middle; }
+.tlogo .logo { width:100%; }
+.tlogo.light .logo { filter:brightness(0); }
+.teamh { display:inline-block; width:76px; text-align:center; }
 .logo.chip { padding:3px 5px; background:var(--text); } /* many older logos are dark: light box */
 .logo.lg { width:160px; }
 .logo.lg.chip { padding:12px; }
@@ -150,7 +154,8 @@ img.wiload:not([src]) { visibility:hidden; }
 .board b { font-size:1.5rem; font-weight:600; overflow-wrap:anywhere; }
 .board .family { font:400 1.75rem/1.2 'Cardy', var(--font-body); }
 .stepteam { display:inline-block; margin:6px 0 2px; }
-.step .stepteam .logo { width:80px; margin:0; }
+.step .stepteam .logo { width:100%; margin:0; }
+.step .stepteam > * { width:88px; }
 .step:first-child .plain:hover, .step:first-child .plain:focus-visible { color:inherit; }
 
 /* Race facts, champions: big picture and big number */
@@ -309,7 +314,8 @@ td.colActive { background:var(--row); }
   .controls { flex-direction:column; }
   .hm, .carphoto { display:none; }
   .who { gap:6px; }
-  td .who > .logo, .teamh { width:44px; }
+  td .who > :is(.logo, .tlogo), .teamh { width:52px; }
+  .tlogo { padding:4px; }
   .dphoto { width:44px; height:55px; }
   .cardphoto, .rec > img.cardphoto { width:104px; height:130px; }
   .logo.lg, .logo.xl { width:120px; }

@@ -211,6 +211,12 @@ export function teamColor(constructorId) {
   return TEAM_META[constructorId]?.color || OLD_TEAM_COLOR[constructorId] || "#b9c3c9"; // teams without a colour here: neutral iron
 }
 
+// Is white hard to see on this colour (contrast under 3:1)? Then the logo on it is black
+export function isLight(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) < 3;
+}
+
 // Old-season images: thumbnails from Ergast-provided Wikipedia links.
 // Driver: portrait, track: race/map photo, team: logo (else article image).
 const wikiCache = new Map(); // key -> Promise<string|null>
