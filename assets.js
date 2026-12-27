@@ -147,6 +147,10 @@ export function teamCarPhotoYear(year, constructorId) {
 }
 // Before 2019: photos from Wikimedia Commons, images/cars/<id>_<year>.webp (authors: images/drivers/credits.html)
 const OLD_CARS = {
+  1998: "ferrari jordan mclaren minardi sauber stewart tyrrell williams",
+  1999: "arrows benetton ferrari jordan mclaren prost sauber stewart williams",
+  2000: "arrows bar benetton ferrari jaguar jordan mclaren minardi prost sauber williams",
+  2001: "arrows bar benetton ferrari jaguar jordan mclaren minardi prost sauber williams",
   2002: "arrows bar ferrari jaguar jordan mclaren minardi renault sauber toyota williams",
   2003: "bar ferrari jaguar jordan mclaren minardi renault sauber toyota williams",
   2004: "bar ferrari jaguar jordan mclaren minardi renault sauber toyota williams",
