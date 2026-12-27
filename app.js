@@ -5,7 +5,7 @@ import { parseHash, formatHash } from "./urlState.js?v=14";
 import { SUMMARY } from "./data/summary.js?v=14";
 import { rescore, SCORING_LABELS } from "./scoring.js?v=14";
 import { pointsSeries, chartSvg } from "./chart.js?v=14";
-import { driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
+import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
 import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogo, trackCardPhoto, teamColor, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
@@ -194,7 +194,7 @@ function table(head, rows) {
 
 // A header sits centred above its numbers; the numbers line up on the right among themselves. Phones: mark secondary columns (class hm, hidden ≤600px);
 // Team only goes in tables that also list the driver.
-const MOBILE_HIDE = ["Status", "Gap", "Sprints", "Score sum", "Avg score", "Avg start", "Avg finish", "Car", "Drivers", "PGC", "Reverse", "Power"];
+const MOBILE_HIDE = ["Status", "Number 1s", "Gap", "Sprints", "Score sum", "Avg score", "Avg start", "Avg finish", "Gained", "Lost", "Best race", "Car", "Drivers", "PGC", "Reverse", "Power"];
 function dressTables(root) {
   for (const t of root.querySelectorAll("table")) {
     const ths = [...t.tHead?.rows[0]?.cells || []];
@@ -225,6 +225,7 @@ function dressTables(root) {
       }
     });
     const heads = ths.map((c) => c.textContent.replace(" ▼", ""));
+    heads.forEach((h, i) => { if (h === "Gained" || h === "Lost") for (const r of t.rows) r.cells[i]?.classList.add("ht"); }); // too wide for a tablet
     const hide = heads.map((h, i) => (MOBILE_HIDE.includes(h) || (h === "Team" && heads.includes("Driver")) ? i : -1)).filter((i) => i >= 0);
     if (!hide.length) continue;
     for (const r of t.rows) if (r.cells.length === heads.length) hide.forEach((i) => r.cells[i].classList.add("hm"));
@@ -446,7 +447,7 @@ function eventRows(ev, key) {
   return order.map((x, i) => ({ x, rank: i + 1, value: x.classified ? (m.cell || m.show)(api.scoreIn(ev, x, m.metric, m.split ?? true)) : "–" }));
 }
 const eventTable = (ev, key, full) => table(["#", "Driver", ...(full ? ["Team"] : []), "Start → finish", MODE[key].unit], eventRows(ev, key).filter(({ x }) => matchQ(x.name, x.code, x.team)).map(({ x, rank, value }) =>
-  `<tr><td class="pos">${rank}</td><td>${driverCell(x, "", full ? "dphoto" : "dphoto sm")}</td>${full ? `<td>${teamCell(x.teamId, x.team)}</td>` : ""}<td class="num">${x.grid} → ${finishStr(x)}</td><td class="pts">${value}</td></tr>`));
+  `<tr><td class="pos">${rank}</td><td>${driverCell(x, "", full ? "dphoto hm" : "dphoto sm hm")}</td>${full ? `<td>${teamCell(x.teamId, x.team)}</td>` : ""}<td class="num">${x.grid} → ${finishStr(x)}</td><td class="pts">${value}</td></tr>`));
 
 function ownChampionship(d, key, R) {
   const m = MODE[key];
@@ -455,12 +456,12 @@ function ownChampionship(d, key, R) {
   const top = (key === "ters" ? "" : modeCards(d)) + aboutHtml(key, d.events.at(-1));
   if (R) return [top + `<h2 class="title sech">${raceLink(R)}</h2>` + eventTable(R, key, true), R.name];
   const all = api.tableWithChanges(d, opts);
-  const avg = m.metric === "pgc"; // average start and finish show where the gains come from
+  const updown = key !== "ters"; // Reverse does not count places
   const rows = all.filter((x) => matchQ(x.name, x.code, x.team)).map((x) => {
-    const [q, r] = avg ? avgQF(d, x.id) : [];
-    return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td>${driverCell(x)}</td><td>${teamCell(x.teamId, x.team)}</td>${avg ? `<td class="num">${q}</td><td class="num">${r}</td>` : ""}<td class="pts">${(m.cell || m.show)(x.value)}</td></tr>`;
+    const [q, r] = avgQF(d, x.id), { up, down, best } = gainStats(d, x.id, m.metric, opts.split);
+    return `<tr><td class="pos">${x.rank}</td><td>${deltaCell(x)}</td><td>${driverCell(x)}</td><td><a href="${link({ team: x.teamId })}" title="${esc(x.team)}">${logoFor(x.teamId, x.team)}</a></td><td class="num">${q}</td><td class="num">${r}</td>${updown ? `<td class="num">${up}</td><td class="num">${down}</td>` : ""}<td class="num">${best ? `<a class="plain" href="${raceHref(best.ev.key)}" title="${esc(best.ev.name)}">${raceFlag(best.ev)} ${m.show(best.value)}</a>` : "–"}</td><td class="pts">${(m.cell || m.show)(x.value)}</td></tr>`;
   });
-  const main = `<h2 class="title sech">Season standings</h2>` + table(["#", "Δ", "Driver", "Team", ...(avg ? ["Avg start", "Avg finish"] : []), m.unit], rows);
+  const main = `<h2 class="title sech">Season standings</h2>` + table(["#", "Δ", "Driver", "Team", "Avg start", "Avg finish", ...(updown ? ["Gained", "Lost"] : []), "Best race", m.unit], rows);
   return [top + podiumHtml(all, true, (x) => `${m.show(x.value)} ${m.unit.toLowerCase()}`) + chartHtml(d, opts, true) + twoCols(main, lastTitle(ev), eventTable(ev, key)),
     `${rows.length} drivers • arrows compare with the previous event`];
 }
@@ -562,7 +563,7 @@ function powerPage(d, R) {
   const lastP = [...d.rounds].reverse().find((r) => r.powerList?.length);
   const top = (IS_ADMIN ? powerEditorHtml(d, R) : "") + aboutHtml("power", lastP);
   const listTable = (ev, full) => table(["Rank", "Driver", ...(full ? ["Team"] : []), "Score", "Pts"], ev.powerList.filter((x) => matchQ(x.name, x.code, x.team)).map((x) =>
-    `<tr><td class="pos ${medalClass(x.rank)}">P${x.rank}</td><td>${driverCell(x, "", full ? "dphoto" : "dphoto sm")}</td>${full ? `<td>${teamCell(x.teamId, x.team)}</td>` : ""}<td class="num">${x.score ?? "–"}</td><td class="pts">${fmtPts(x.pts)}</td></tr>`));
+    `<tr><td class="pos ${medalClass(x.rank)}">P${x.rank}</td><td>${driverCell(x, "", full ? "dphoto hm" : "dphoto sm hm")}</td>${full ? `<td>${teamCell(x.teamId, x.team)}</td>` : ""}<td class="num">${x.score ?? "–"}</td><td class="pts">${fmtPts(x.pts)}</td></tr>`));
   const none = (what) => top + `<div class="card"><div class="cb">No Power Rankings for ${esc(what)}</div><div class="cm">${IS_ADMIN ? "Enter drivers and scores in the editor above, then save." : `We collect them since 2026. <a href="${link({ season: DEFAULT_SEASON })}">Open ${DEFAULT_SEASON}</a>`}</div></div>`;
   if (R) return [R.powerList?.length ? top + `<h2 class="title sech">${raceLink(R)}</h2>` + listTable(R, true) : none(R.name), R.name];
   if (!lastP) return [none(S.season), ""];

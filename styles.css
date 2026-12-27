@@ -252,6 +252,7 @@ td.colActive { background:var(--row); }
 .footer { display:flex; justify-content:center; align-items:center; gap:12px; }
 .footer img { display:block; width:130px; height:auto; }
 
+@media (max-width:1000px) { .ht { display:none; } }
 @media (max-width:1000px) { .modes { grid-template-columns:repeat(2,1fr); } }
 
 @media (max-width:600px) {
@@ -275,6 +276,8 @@ td.colActive { background:var(--row); }
   .panel { padding-inline:14px; }
   .controls { flex-direction:column; }
   .hm, .carphoto { display:none; }
+  .who { gap:6px; }
+  td .who > .logo { width:44px; }
   .dphoto { width:44px; height:55px; }
   .cardphoto, .rec > img.cardphoto { width:104px; height:130px; }
   .logo.lg, .logo.xl { width:104px; height:88px; }

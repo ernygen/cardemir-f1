@@ -1,5 +1,5 @@
 // One driver's or one team's season: rank in every championship, race by race, head-to-head with teammates.
-import { computeTable } from "./providers/f1ApiProvider.js?v=14";
+import { computeTable, scoreIn } from "./providers/f1ApiProvider.js?v=14";
 
 const METRICS = { real: {}, pg: {}, pgnn: {}, pgc: {}, pgns: { metric: "pgc", split: false }, ters: {}, power: {} };
 
@@ -8,6 +8,20 @@ function ranksOf(data, id, who) {
     const i = computeTable(data, { who, metric: o.metric || k, split: o.split ?? true }).findIndex((x) => x.id === id);
     return [k, i >= 0 ? i + 1 : null]; // null: no entry (e.g. Power outside seasons with rankings)
   }));
+}
+
+// How a driver got the total: finished events with places gained and lost, and the event with the best score (the first one if equal)
+export function gainStats(data, id, metric = "pg", split = true) {
+  let up = 0, down = 0, best = null;
+  for (const ev of data.events) {
+    const d = ev.drivers.find((x) => x.id === id);
+    if (!d?.classified) continue;
+    if (d.gain > 0) up++;
+    if (d.gain < 0) down++;
+    const value = scoreIn(ev, d, metric, split);
+    if (!best || value > best.value) best = { ev, value };
+  }
+  return { up, down, best };
 }
 
 // Everyone who drove for the same team in the same Grand Prix: who was ahead in qualifying and in the race

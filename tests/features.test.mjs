@@ -149,7 +149,7 @@ test("buildSeason stores qualifying positions on GP events", () => {
 
 // --- chart + profile ---
 import { pointsSeries, chartSvg } from "../chart.js";
-import { driverProfile, careerMates, yearRanges } from "../profile.js";
+import { gainStats, driverProfile, careerMates, yearRanges } from "../profile.js";
 
 test("chart: cumulative series, top N by final total", () => {
   const s = pointsSeries(mkSeason("2001", [race(), race()]), { top: 2 });
@@ -266,4 +266,11 @@ test("a 2003 season built from raw data scores PGC, PGNS and Reverse on the 10 p
   assert.equal(Math.max(...ev.pgns.values()), 10);
   assert.ok(Math.abs([...ev.pgcSplit.values()].reduce((a, b) => a + b, 0) - 39) < 1e-9);
   assert.equal(Math.max(...rescore(d, "quali").events[0].drivers.map((x) => x.realPoints)), 10);
+});
+
+test("gainStats: counts gained and lost events, skips retirements, first best event wins", () => {
+  const ev = (key, gain, classified = true) => ({ key, drivers: [{ id: "a", gain, classified }] });
+  const s = gainStats({ events: [ev("1", -2), ev("2", 5), ev("3", 0), ev("4", 5), ev("5", null, false)] }, "a");
+  assert.deepEqual([s.up, s.down, s.best.ev.key, s.best.value], [2, 1, "2", 5]);
+  assert.equal(gainStats({ events: [ev("1", null, false)] }, "a").best, null);
 });
