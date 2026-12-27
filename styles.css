@@ -64,10 +64,8 @@ td.m1:not(.pos), td.m2:not(.pos), td.m3:not(.pos) { font-weight:600; }
 .flag { display:inline-block; width:20px; height:15px; margin:0 4px 0 2px; object-fit:cover; vertical-align:-1px; }
 .sech .flag { width:28px; height:21px; }
 td > .flag:first-child { margin:0 6px 0 0; }
-.logo.own { padding:4px 0; } /* same visual size as F1's logos, which have air inside the file */
 .same { color:var(--iron); }
 .who.team { gap:8px; }
-td .logo:not(.chip) { object-position:left; } /* starts exactly under the Team header */
 @media (min-width:1000px) { .who > span { white-space:nowrap; } }
 /* A name on two lines: the second line starts under the name, not under the flag */
 @media (max-width:999px) { .who > span:has(> .flag) { padding-left:40px; text-indent:-40px; } .who > span > * { text-indent:0; } }
@@ -78,11 +76,12 @@ td .logo:not(.chip) { object-position:left; } /* starts exactly under the Team h
 .cardphoto { flex:none; width:150px; height:188px; object-fit:cover; object-position:top center; background:var(--fill); }
 .carphoto { display:block; width:130px; height:auto; }
 .bigcar { width:min(420px,36%); height:auto; margin-left:auto; }
-.logo { flex:none; width:64px; height:36px; object-fit:contain; } /* white logos sit on the page itself */
+/* One frame for every logo: 64 × 28. The files have the same shape with the artwork in the middle, so other sizes only need a width */
+.logo { flex:none; width:64px; height:auto; aspect-ratio:64 / 28; object-fit:contain; vertical-align:middle; }
 .logo.chip { padding:3px 5px; background:var(--text); } /* many older logos are dark: light box */
-.logo.lg { width:130px; height:110px; }
+.logo.lg { width:160px; }
 .logo.lg.chip { padding:12px; }
-.logo.xl { width:120px; height:100px; }
+.logo.xl { width:200px; }
 .logo.xl.chip { padding:10px; }
 img.wiload { background:var(--fill); }
 img.wiload:not([src]) { visibility:hidden; }
@@ -128,7 +127,7 @@ img.wiload:not([src]) { visibility:hidden; }
 .board b { font-size:1.5rem; font-weight:600; overflow-wrap:anywhere; }
 .board .family { font:400 1.75rem/1.2 'Cardy', var(--font-body); }
 .stepteam { display:inline-block; margin:6px 0 2px; }
-.step .stepteam .logo { width:72px; height:36px; margin:0; object-position:center; }
+.step .stepteam .logo { width:80px; margin:0; }
 .step:first-child .plain:hover, .step:first-child .plain:focus-visible { color:inherit; }
 
 /* Race facts, champions: big picture and big number */
@@ -259,7 +258,6 @@ td.colActive { background:var(--row); }
   .stage { gap:4px; }
   .step .flag { width:40px; height:30px; }
   .step .cardphoto { width:88px; height:110px; }
-  .step .logo { height:56px; }
   .block { min-height:176px; padding:8px 6px 12px; }
   .step:first-child .block { min-height:210px; }
   .step:nth-child(3) .block { min-height:150px; }
@@ -280,7 +278,7 @@ td.colActive { background:var(--row); }
   td .who > .logo { width:44px; }
   .dphoto { width:44px; height:55px; }
   .cardphoto, .rec > img.cardphoto { width:104px; height:130px; }
-  .logo.lg, .logo.xl { width:104px; height:88px; }
+  .logo.lg, .logo.xl { width:120px; }
   .bigcar { width:100%; margin:0; }
   .modes { grid-template-columns:repeat(2,1fr); gap:8px; }
   .mode { padding:10px 12px; font-size:.875rem; }

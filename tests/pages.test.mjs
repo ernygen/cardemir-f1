@@ -5,6 +5,7 @@ import { buildSeason, computeTable } from "../providers/f1ApiProvider.js?v=14";
 import { sized, teamLogo, flagCode } from "../assets.js";
 import { pointsSeries, chartSvg } from "../chart.js";
 import { teamProfile } from "../profile.js";
+import { pathBox, frameBox } from "../scripts/logo-size.mjs";
 import { example, EXPLAIN } from "../explain.js";
 import { parseHash, formatHash } from "../urlState.js";
 import { seasonSummary } from "../summary.js";
@@ -22,20 +23,26 @@ test("sized: every image source is asked for the size it is shown at", () => {
   assert.equal(sized("./hirakawa.png", 56), "./hirakawa.png");
 });
 
-test("teamLogo: white F1 SVG for current teams, our own symbol for every older team in the saved seasons", () => {
-  assert.match(teamLogo(2026, "audi").src, /2026audilogowhite\.svg$/);
-  assert.match(teamLogo(2025, "sauber").src, /2025kicksauberlogowhite\.svg$/);
-  assert.match(teamLogo(2008, "ferrari").src, /2024ferrarilogowhite\.svg$/);
-  assert.equal(teamLogo(2008, "ferrari").white, true);
-  assert.match(teamLogo(2006, "spyker_mf1").src, /teams\/mf1\.svg$/);
-  assert.match(teamLogo(1995, "minardi").src, /minardi_1997\.svg$/);
-  assert.match(teamLogo(2004, "minardi").src, /minardi\.svg$/);
-  assert.deepEqual(teamLogo(2003, "jaguar"), { src: "./images/teams/jaguar.svg", white: true, own: true });
+test("teamLogo: a white logo for every team in the saved seasons, the older one for older years", () => {
+  assert.equal(teamLogo(2008, "ferrari"), "./images/teams/ferrari.svg");
+  assert.equal(teamLogo(2006, "spyker_mf1"), "./images/teams/mf1.svg");
+  assert.equal(teamLogo(1997, "minardi"), "./images/teams/minardi_1997.svg");
+  assert.equal(teamLogo("1998", "minardi"), "./images/teams/minardi.svg");
   assert.equal(teamLogo(1985, "osella"), null);
+  const files = new Set(readdirSync(new URL("../images/teams/", import.meta.url)).map((f) => "./images/teams/" + f));
   for (const f of readdirSync(new URL("../data/", import.meta.url)).filter((f) => /^\d{4}\.json$/.test(f))) {
-    for (const { row } of raw(f.slice(0, 4)).resRows) assert.ok(teamLogo(f.slice(0, 4), row.Constructor.constructorId), row.Constructor.constructorId);
+    for (const { row } of raw(f.slice(0, 4)).resRows) assert.ok(files.has(teamLogo(f.slice(0, 4), row.Constructor.constructorId)), f + row.Constructor.constructorId);
   }
-  for (const f of readdirSync(new URL("../images/teams/", import.meta.url))) assert.ok(teamLogo(2005, f.replace(/(_\d{4})?\.svg$/, "")).own, f);
+});
+
+test("logos: every file has the standard frame (else run node scripts/logo-size.mjs)", () => {
+  assert.deepEqual(pathBox('<path d="M10 20H30V40C30 60 10 60 10 40Z"/>'), { x: 10, y: 20, w: 20, h: 35 });
+  assert.equal(frameBox({ x: 10, y: 10, w: 28, h: 28 }), "-8 10 64 28");
+  const dir = new URL("../images/teams/", import.meta.url);
+  for (const f of readdirSync(dir)) {
+    const svg = readFileSync(new URL(f, dir), "utf8");
+    assert.equal(svg.match(/viewBox="([^"]*)"/)[1], frameBox(pathBox(svg)), f);
+  }
 });
 
 test("flags: every nationality and race country in the saved seasons has one", () => {

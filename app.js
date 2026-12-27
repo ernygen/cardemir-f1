@@ -361,10 +361,10 @@ function photoByName(x, cls, season) {
   const [given, ...family] = x.name.split(" ");
   return photoFor({ ...x, given, family: family.join(" ") }, cls, season);
 }
-// Team logo: SVG, else saved Wikipedia picture, else live Wikipedia
+// Team logo: white SVG, else saved Wikipedia picture, else live Wikipedia
 function logoFor(id, name, season = S.season, cls = "") {
   const l = teamLogo(season, id);
-  if (l) return imgTag(l.src, name, `logo ${l.white ? "" : "chip"} ${l.own ? "own" : ""} ${cls}`);
+  if (l) return imgTag(l, name, `logo ${cls}`);
   if (IMAGES.teams[id]) return imgTag(IMAGES.teams[id], name, `logo chip ${cls}`, cls ? 120 : 60);
   return wikiLogoImg(S.data?.teamWiki?.[id], `logo chip ${cls}`, name);
 }

@@ -126,25 +126,23 @@ export function teamCarPhotoYear(year, constructorId) {
 const teamSlug = (y, id) => YEAR_TEAM_SLUG[y]?.[id] || TEAM_META[id]?.slug || null;
 const oldTeamSlug = (y, id) => (id === "alfa" && y >= 2022 ? "alfa-romeo" : OLD_TEAM_SLUG[id]);
 
-// Our own small white symbols (images/teams/<file>.svg), readable at 64 × 28
-const OWN_LOGO = new Set([
-  "ags", "alfa", "alphatauri", "arrows", "bar", "benetton", "bmw_sauber", "brabham", "brawn",
-  "caterham", "dallara", "fondmetal", "footwork", "force_india", "forti", "honda", "hrt", "jaguar",
-  "jordan", "lambo", "larrousse", "leyton", "ligier", "lola", "lotus_f1", "lotus_racing", "manor",
-  "march", "marussia", "mf1", "minardi", "moda", "pacific", "prost", "racing_point", "renault",
-  "sauber", "simtek", "spyker", "spyker_mf1", "stewart", "super_aguri", "team_lotus", "toro_rosso", "toyota",
-  "tyrrell", "virgin",
+// White team logos in images/teams, all in the same 64 × 28 frame (scripts/logo-size.mjs)
+const TEAM_LOGO = new Set([
+  "ags", "alfa", "alphatauri", "alpine", "arrows", "aston_martin", "audi", "bar", "benetton",
+  "bmw_sauber", "brabham", "brawn", "cadillac", "caterham", "dallara", "ferrari", "fondmetal", "footwork",
+  "force_india", "forti", "haas", "honda", "hrt", "jaguar", "jordan", "lambo", "larrousse",
+  "leyton", "ligier", "lola", "lotus_f1", "lotus_racing", "manor", "march", "marussia", "mclaren",
+  "mercedes", "mf1", "minardi", "moda", "pacific", "prost", "racing_point", "rb", "red_bull",
+  "renault", "sauber", "simtek", "spyker", "spyker_mf1", "stewart", "super_aguri", "team_lotus", "toro_rosso",
+  "toyota", "tyrrell", "virgin", "williams",
 ]);
-// Teams whose file is not simply their id
-const ownFile = (year, id) => id === "minardi" && Number(year) < 1998 ? "minardi_1997" : id === "spyker_mf1" ? "mf1" : id;
-// {src, white}: white logos sit on the dark page, null: no SVG, a saved picture in a light box is used.
-// The F1 CDN has SVGs from 2024 on; earlier seasons of the same team get the 2024 one.
+// Teams that changed their logo: the older file is <id>_<last year>.svg
+const LOGO_UNTIL = { minardi: 1997, rb: 2024, sauber: 2023, williams: 2025 };
+// null: no logo here, a saved picture in a light box is used
 export function teamLogo(year, id) {
-  const y = id === "cadillac" || id === "audi" ? 2026 : Math.min(2026, Math.max(2024, Number(year)));
-  const slug = id === "sauber" && Number(year) < 2024 ? null : teamSlug(y, id);
-  if (slug) return { src: `${IMG}/${VER}/common/f1/${y}/${slug}/${y}${slug}logowhite.svg`, white: true };
-  if (OWN_LOGO.has(id)) return { src: `./images/teams/${ownFile(year, id)}.svg`, white: true, own: true };
-  return null;
+  if (!TEAM_LOGO.has(id)) return null;
+  const until = LOGO_UNTIL[id];
+  return `./images/teams/${id === "spyker_mf1" ? "mf1" : Number(year) <= until ? `${id}_${until}` : id}.svg`;
 }
 
 // 2024/2025 driver cutout in that year's team kit (same CDN pattern as 2026). Slug: first 3 letters of given + family name.
