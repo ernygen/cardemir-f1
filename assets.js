@@ -125,6 +125,10 @@ export function teamCarPhotoYear(year, constructorId) {
 }
 // Before 2019: photos from Wikimedia Commons, images/cars/<id>_<year>.webp (authors: images/drivers/credits.html)
 const OLD_CARS = {
+  2010: "ferrari force_india hrt lotus_racing mclaren mercedes red_bull renault sauber toro_rosso virgin williams",
+  2011: "ferrari force_india hrt lotus_racing mclaren mercedes red_bull renault sauber toro_rosso virgin williams",
+  2012: "caterham ferrari force_india hrt lotus_f1 marussia mclaren mercedes red_bull sauber toro_rosso williams",
+  2013: "caterham ferrari force_india lotus_f1 marussia mclaren mercedes red_bull sauber toro_rosso williams",
   2014: "caterham ferrari force_india lotus_f1 marussia mclaren mercedes red_bull sauber toro_rosso williams",
   2015: "ferrari force_india lotus_f1 manor mclaren mercedes red_bull sauber toro_rosso williams",
   2016: "ferrari force_india haas manor mclaren mercedes red_bull renault sauber toro_rosso williams",
