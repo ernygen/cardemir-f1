@@ -116,6 +116,12 @@ async function boot() {
   $("menuButton").onclick = () => setMenu($("menuButton").getAttribute("aria-expanded") !== "true");
   document.addEventListener("click", (e) => { if (!e.target.closest(".header")) setMenu(false); });
   $("season").onchange = async () => { S.season = $("season").value; S.round = ""; PR_SELECTED_ROUND = null; await refresh(); };
+  $("seasonNav").onclick = (e) => {
+    const step = e.target.closest("button")?.dataset.step;
+    if (!step) return;
+    $("season").value = step === "first" ? MIN_SEASON : step === "last" ? MAX_SEASON : String(Number(S.season) + Number(step));
+    $("season").onchange();
+  };
   $("search").oninput = () => { S.q = $("search").value.toLocaleLowerCase("en"); render(); };
   $("roundFilter").onchange = () => {
     S.round = $("roundFilter").value;
@@ -157,26 +163,31 @@ async function boot() {
 }
 
 async function refresh() {
+  const want = S.season;
   S.loading = true;
+  for (const b of $("seasonNav").querySelectorAll("button")) b.disabled = want === (["first", "-1"].includes(b.dataset.step) ? MIN_SEASON : MAX_SEASON);
   $("statLine").textContent = `loading ${S.season}...`;
   $("content").innerHTML = "";
   try {
-    S.data = await loadSeason(S.season);
+    const data = await loadSeason(want);
+    if (want !== S.season) return; // another year was picked meanwhile
+    S.data = data;
     fillRounds();
     render();
   } catch (e) {
+    if (want !== S.season) return;
     $("statLine").textContent = "Error: " + e.message;
     $("content").innerHTML = `<div class="card"><div class="cb">Couldn't load this season</div><div class="cm">Check your connection/API, then retry.</div><div class="actions"><button id="retry" class="button">Retry</button></div></div>`;
     const b = $("retry");
     if (b) b.onclick = () => { cache.delete(S.season); refresh(); };
-  } finally { S.loading = false; }
+  } finally { if (want === S.season) S.loading = false; }
 }
 
 function fillRounds() {
   const sel = $("roundFilter");
   const page = S.driver || S.team; // driver and team pages have nothing to filter
   const records = S.tab === "records" && !page;
-  $("season").style.visibility = records ? "hidden" : "";
+  $("seasonNav").style.visibility = records ? "hidden" : "";
   $("search").style.display = records || page ? "none" : "";
   $("scoring").style.display = !page && (S.tab === "drivers" || S.tab === "teams") && !isOwn(S.scoring) ? "" : "none";
   $("powerSort").style.display = !page && S.tab === "power" && !S.round ? "" : "none";

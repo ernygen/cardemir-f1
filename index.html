@@ -12,7 +12,13 @@
 <header class="header">
   <a class="logo" href="./" aria-label="Cardemir F1 home"><img src="./images/brand/f1.svg" alt="" width="491" height="108" /></a>
   <nav class="menu" id="tabs" aria-label="Main"></nav>
-  <select id="season" class="season" aria-label="Season"></select>
+  <div id="seasonNav" class="seasonnav">
+    <button type="button" data-step="first" aria-label="First season" title="First season"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 1L3 6l5 5M13 1L8 6l5 5" /></svg></button>
+    <button type="button" data-step="-1" aria-label="Previous season" title="Previous season"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M10 1L5 6l5 5" /></svg></button>
+    <select id="season" class="season" aria-label="Season"></select>
+    <button type="button" data-step="1" aria-label="Next season" title="Next season"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M6 1l5 5-5 5" /></svg></button>
+    <button type="button" data-step="last" aria-label="Latest season" title="Latest season"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M3 1l5 5-5 5M8 1l5 5-5 5" /></svg></button>
+  </div>
   <button id="menuButton" class="menu-button" type="button" aria-expanded="false" aria-controls="tabs">Menu</button>
 </header>
 <main class="panel">

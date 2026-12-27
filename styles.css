@@ -38,6 +38,12 @@
 select { --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f4f7f6' stroke-width='1.6'/%3E%3C/svg%3E"); appearance:none; -webkit-appearance:none; background:var(--arrow) right 10px center / 11px auto no-repeat; }
 select, input, textarea { border:1px solid #6f8a84; background-color:var(--ink); color:var(--text); font:inherit; }
 .season { flex:none; padding:6px 28px 6px 10px; min-height:40px; }
+.seasonnav { display:flex; align-items:center; flex:none; }
+.seasonnav button { display:grid; place-items:center; width:32px; height:44px; padding:0; border:0; background:none; color:var(--text); cursor:pointer; }
+.seasonnav button:hover { color:var(--accent-small); }
+.seasonnav button:disabled { opacity:.3; cursor:default; color:var(--text); }
+.seasonnav svg { width:16px; fill:none; stroke:currentColor; stroke-width:1.8; }
+@media (min-width:1181px) and (max-width:1310px) { .seasonnav [data-step$="st"] { display:none; } .menu a { padding-inline:8px; } .menu a::after { inset-inline:8px; } } /* room for the open menu */
 .controls { display:flex; gap:10px; margin-bottom:12px; }
 .controls input, .controls select { flex:1; min-width:0; min-height:44px; padding:10px 14px; }
 .controls select { padding-right:30px; }
@@ -298,6 +304,7 @@ td.colActive { background:var(--row); }
   body { padding-inline:8px; }
   .header { gap:10px; padding:0 12px; }
   .header .logo { width:110px; }
+  .seasonnav [data-step$="st"] { display:none; } /* phone: only one year back and forward */
   .panel { padding-inline:14px; }
   .controls { flex-direction:column; }
   .hm, .carphoto { display:none; }
