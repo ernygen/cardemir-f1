@@ -46,8 +46,8 @@ export function headToHead(data, id) {
 
 export function driverProfile(data, id) {
   const races = data.events.flatMap((ev) => {
-    const me = ev.drivers.find((d) => d.id === id);
-    return me ? [{ key: ev.key, name: ev.name, grid: me.gridRaw, finish: me.finish, gain: me.gain, status: me.status }] : [];
+    const me = [...ev.drivers, ...(ev.absent || [])].find((d) => d.id === id);
+    return me ? [{ key: ev.key, name: ev.name, grid: me.gridRaw, finish: me.finish, gain: me.gain, status: me.status, label: me.label }] : [];
   });
   const number = data.events.findLast((ev) => ev.drivers.some((d) => d.id === id))?.drivers.find((d) => d.id === id).number ?? null;
   return { number, ranks: ranksOf(data, id, "drivers"), races, h2h: headToHead(data, id) };
@@ -79,8 +79,9 @@ export function teamProfile(data, id) {
   const races = [];
   for (const ev of data.events) {
     const cars = ev.drivers.filter((d) => d.teamId === id);
-    if (!cars.length) continue;
-    races.push({ key: ev.key, name: ev.name, cars, points: cars.reduce((a, d) => a + d.realPoints, 0) });
+    const out = (ev.absent || []).filter((d) => d.teamId === id);
+    if (!cars.length && !out.length) continue;
+    races.push({ key: ev.key, name: ev.name, cars: [...cars, ...out], points: cars.reduce((a, d) => a + d.realPoints, 0) });
     for (const d of cars) {
       if (!drivers.has(d.id)) drivers.set(d.id, { ...d, points: 0, starts: 0, wins: 0, best: null });
       const x = drivers.get(d.id);

@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { buildSeason, computeTable } from "../providers/f1ApiProvider.js?v=14";
 import { sized, teamLogo, flagCode, driverPhotoYear, eraPhoto } from "../assets.js";
 import { pointsSeries, chartSvg } from "../chart.js";
-import { teamProfile } from "../profile.js";
+import { teamProfile, driverProfile } from "../profile.js";
+import { NOT_RACED } from "../data/notRaced.js";
 import { pathBox, frameBox } from "../scripts/logo-size.mjs";
 import { example, EXPLAIN } from "../explain.js";
 import { parseHash, formatHash } from "../urlState.js";
@@ -136,4 +137,23 @@ test("explain: every championship has text, and an example from a real race", ()
   assert.match(example("pgns", tie), /A.*25.*B.*18/);
   assert.match(example("pgnn", tie), /C.*−5.*0/);
   assert.equal(example("power", { name: "X", powerList: [], drivers: [], byGain: [] }), "");
+});
+
+test("drivers who did not qualify: on the lists with their team, never in a championship", () => {
+  const d = buildSeason(1991, raw(1991));
+  const us = d.rounds[0];
+  const comas = us.absent.find((x) => x.id === "comas");
+  assert.deepEqual([comas.label, comas.teamId, comas.team, comas.status], ["DNQ", "ligier", "Ligier", "Did not qualify"]);
+  assert.ok(!us.drivers.some((x) => x.id === "comas"));
+  assert.deepEqual(teamProfile(d, "ligier").races[0].cars.map((x) => x.id), ["boutsen", "comas"]);
+  assert.equal(driverProfile(d, "comas").races.length, 16);
+  assert.equal(teamProfile(d, "ligier").drivers.find((x) => x.id === "comas").starts, us.absent ? d.rounds.filter((r) => r.drivers.some((x) => x.id === "comas")).length : 0);
+  // retired on the way to the grid: the API says "Spun off"
+  assert.equal(d.rounds[2].drivers.find((x) => x.id === "prost").label, "DNS");
+  // every entry is a driver and a team of that season
+  for (const [y, rounds] of Object.entries(NOT_RACED)) {
+    const s = buildSeason(Number(y), raw(y)), n = Object.values(rounds).join(" ").split(" ").length;
+    assert.equal(s.rounds.reduce((a, r) => a + (r.absent?.length || 0) + r.drivers.filter((x) => x.label).length, 0), n, y);
+    for (const r of s.rounds) for (const x of r.absent || []) assert.ok(teamLogo(y, x.teamId) && x.status, y + x.id);
+  }
 });

@@ -9,6 +9,7 @@ const BASE = "https://api.jolpi.ca/ergast/f1";
 const PAGE = 100;
 
 import { pointsFor } from "../scoring.js?v=14";
+import { NOT_RACED } from "../data/notRaced.js?v=14";
 const CLASSIFIED = new Set(["Finished", "Lapped"]);
 // Lapped cars are "+1 Lap" in old seasons, "Lapped" in new ones
 const isClassified = (status) =>
@@ -234,10 +235,29 @@ export function buildSeason(year, { schedJson, resRows, sprintRows, qualiRows, d
     completed: rounds.length,
     drivers: [...drivers.values()],
   };
+  applyNotRaced(res, NOT_RACED[year]);
   applyPowerRankings(res, year);
   applyOfficialStandings(res, driverStd, teamStd);
   return res;
 }
+
+// The API leaves out drivers who failed to qualify: ev.absent lists them, outside ev.drivers, so no championship counts them.
+// A driver the API does list (as retired) only gets the right label.
+export function applyNotRaced(data, byRound = {}) {
+  const people = new Map(), teams = new Map();
+  for (const ev of data.rounds) for (const x of ev.drivers) { people.set(x.id, x); teams.set(x.teamId, x.team); }
+  for (const ev of data.rounds) {
+    for (const entry of byRound[ev.round]?.split(" ") || []) {
+      const [id, label, teamId] = entry.split(":");
+      const row = ev.drivers.find((x) => x.id === id);
+      if (row) { row.label = label; continue; }
+      const x = people.get(id);
+      if (!x) continue;
+      (ev.absent ??= []).push({ ...x, teamId, team: teams.get(teamId) || x.team, label, status: NOT_RACED_TEXT[label], finish: null, grid: null, gridRaw: "", gain: null, realPoints: 0, classified: false });
+    }
+  }
+}
+const NOT_RACED_TEXT = { DNQ: "Did not qualify", DNPQ: "Did not pre-qualify", DNP: "Did not practise", DNS: "Did not start", WD: "Withdrew", EX: "Excluded" };
 
 // Official final standings (pre-1991 dropped scores, DSQs). A null json = fetch failed → raw sums stay;
 // an empty list = no such championship (constructors before 1958).

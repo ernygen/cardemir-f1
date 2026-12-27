@@ -396,7 +396,7 @@ const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + fmtPts(Math.abs(v))
 const gainStr = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmtPts(Math.abs(v));
 // Table cell: places won blue, places lost red, no change grey. "–": did not finish
 const gainHtml = (v) => v === null ? "–" : `<span class="${v > 0 ? "up" : v < 0 ? "down" : "same"}">${gainStr(v)}</span>`;
-const finishStr = (x) => x.classified ? "P" + x.finish : x.status === "Did not start" ? "DNS" : x.status === "Disqualified" ? "DSQ" : "DNF";
+const finishStr = (x) => x.classified ? "P" + x.finish : x.label ? x.label : x.status === "Did not start" ? "DNS" : x.status === "Disqualified" ? "DSQ" : "DNF";
 
 // --- Building blocks shared by every championship page ---
 // What this championship is: the idea, the points, and an example from a real race
@@ -540,12 +540,14 @@ function matrixHtml(d) {
   const body = drvs.map((x) => {
     const cells = d.events.map((ev) => {
       const row = ev.drivers.find((y) => y.id === x.id);
+      const out = !row && ev.absent?.find((y) => y.id === x.id);
+      if (out) return `<td class="num mut">–</td><td class="num mut" title="${out.status}">${out.label}</td>`;
       return row ? `<td class="num">${start(row)}</td><td class="${row.classified ? "pts" : "mut num"} ${medalClass(row.finish)}">${finishStr(row)}</td>` : `<td class="num mut">–</td><td class="num mut">–</td>`;
     });
     const [q, r] = avgQF(d, x.id);
     return `<tr><td class="drv">${bar(x.teamId)}<b class="drvcode">${esc(x.code)}</b> <span class="drvname">${driverLink(x.id, x.name)}</span></td><td class="pts avg">${q}</td><td class="pts avg">${r}</td>${cells.join("")}</tr>`;
   });
-  return [aboutHtml("qr") + `<p class="mut note">Left number: starting place. Right number: finish. PL: started from the pit lane. DNF: did not finish, DNS: did not start, DSQ: disqualified. Pick a race for its full result.</p>
+  return [aboutHtml("qr") + `<p class="mut note">Left number: starting place. Right number: finish. PL: started from the pit lane. DNF: did not finish, DNS: did not start, DNQ: did not qualify, DNPQ: did not pre-qualify, DSQ: disqualified, EX: excluded, WD: withdrew. Pick a race for its full result.</p>
     <div class="tscroll"><table class="matrix"><thead><tr><th rowspan="2">Driver</th><th colspan="2">Average</th>${d.events.map((ev) => `<th colspan="2"><a class="plain" href="${raceHref(ev.key)}" title="${esc(ev.name)}">${raceFlag(ev)} R${ev.round}${ev.sprint ? " sprint" : ""}</a></th>`).join("")}</tr>
     <tr>${`<th>Start</th><th>Finish</th>`.repeat(d.events.length + 1)}</tr></thead><tbody>${body.join("")}</tbody></table></div>`,
   `${d.events.length} events × ${drvs.length} drivers`];
@@ -559,8 +561,8 @@ function racePage(d, R) {
   const fact = (label, x, value) => x ? `<div class="pod" style="--team:${teamColor(x.teamId)}">${photoFor(x, "cardphoto")}<div><span class="mut">${label}</span><div class="podname">${flagImg(x.nat)} ${driverLink(x.id, x.name)}</div><div class="mut">${teamLink(x.teamId, x.team)}</div><div class="num podval">${value}</div></div></div>` : "";
   const last = [...R.drivers].filter((x) => x.classified).sort((a, b) => b.finish - a.finish)[0];
   const hasPower = R.powerList?.length > 0;
-  const rows = R.drivers.filter((x) => matchQ(x.name, x.code, x.team)).sort((a, b) => (a.finish ?? 99) - (b.finish ?? 99)).map((x) =>
-    `<tr><td class="pos ${medalClass(x.finish)}">${finishStr(x)}</td><td>${driverCell(x)}</td><td>${teamCell(x.teamId, x.team)}</td><td class="num">${x.grid}</td><td class="num">${gainHtml(x.gain)}</td><td class="pts">${fmtPts(x.realPoints)}</td><td class="num">${fmtPts(R.pgcSplit.get(x.id) || 0)}</td><td class="num">${fmtPts(R.ters.get(x.id) || 0)}</td>${hasPower ? `<td class="num">${fmtPts(R.power.get(x.id) || 0)}</td>` : ""}<td class="mut">${esc(x.status)}</td></tr>`);
+  const rows = [...R.drivers, ...(R.absent || [])].filter((x) => matchQ(x.name, x.code, x.team)).sort((a, b) => (a.finish ?? 99) - (b.finish ?? 99)).map((x) =>
+    `<tr><td class="pos ${medalClass(x.finish)}">${finishStr(x)}</td><td>${driverCell(x)}</td><td>${teamCell(x.teamId, x.team)}</td><td class="num">${x.grid ?? "–"}</td><td class="num">${gainHtml(x.gain)}</td><td class="pts">${fmtPts(x.realPoints)}</td><td class="num">${fmtPts(R.pgcSplit.get(x.id) || 0)}</td><td class="num">${fmtPts(R.ters.get(x.id) || 0)}</td>${hasPower ? `<td class="num">${fmtPts(R.power.get(x.id) || 0)}</td>` : ""}<td class="mut">${esc(x.status)}</td></tr>`);
   return [`<div class="racehead"><div>${flagImg(s.country)} <b>${esc(s.circuit || "")}</b> <span class="mut">Round ${R.round} · ${esc(R.date)}</span></div><div class="actions">${step(d.events[i - 1], "Previous")}${step(d.events[i + 1], "Next")}</div></div>
     <section class="podium">${fact("Winner", w, "P1")}${fact("Most places gained", mover, mover && gainStr(mover.gain))}${fact("Last to finish", last, last && "P" + last.finish)}</section>
     <p class="mut note">The last columns show what this result is worth in each championship.</p>`
@@ -697,7 +699,7 @@ function driverPage(d, id) {
   const x = api.computeTable(d, { metric: "real" }).find((y) => y.id === id);
   const p = driverProfile(d, id);
   const races = table(["Event", "Start", "Finish", "Gain", "Status"], p.races.map((r) =>
-    `<tr><td>${raceLink(r)}</td><td class="num">${esc(r.grid || "–")}</td><td class="num ${medalClass(r.finish)}">${r.finish ? "P" + r.finish : "–"}</td><td class="num">${gainHtml(r.gain)}</td><td class="mut">${esc(r.status)}</td></tr>`));
+    `<tr><td>${raceLink(r)}</td><td class="num">${esc(r.grid || "–")}</td><td class="num ${medalClass(r.finish)}">${r.label || (r.finish ? "P" + r.finish : "–")}</td><td class="num">${gainHtml(r.gain)}</td><td class="mut">${esc(r.status)}</td></tr>`));
   const career = seasonsSaved.map((y) => ({ y, r: SUMMARY.seasons[y].drivers.find((z) => z.id === id) })).filter((c) => c.r);
   const careerT = table(["Season", "Team", "Rank", "Pts", "Wins", "PGC"], career.map(({ y, r }) =>
     `<tr><td class="num">${seasonLink(y, { tab: S.tab, driver: id })}</td><td>${teamCell(r.teamId, r.team, y)}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points.real)}</td><td class="num">${r.wins}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
