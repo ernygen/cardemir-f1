@@ -113,6 +113,8 @@ export function computeRound(roundNo, name, date, rows, sprint = false, qualiRow
       rawGrid = String(grid);
     }
     const ok = isClassified(r.status) && pos !== null;
+    // Retired, but far enough to get an official place. Only shown and compared: Position Gain and Reverse count cars that finished
+    const placed = ok || (pos !== null && /^\d+$/.test(r.positionText) && r.status !== "Disqualified");
     const effGrid = grid !== null && grid > 0 ? grid : plGrid;
     if (pos === 1) winner = { id: r.Driver.driverId, code: code(r), name: fullName(r), team: r.Constructor.name, teamId: r.Constructor.constructorId, nat: r.Driver.nationality || "" };
     classified.push({
@@ -121,7 +123,7 @@ export function computeRound(roundNo, name, date, rows, sprint = false, qualiRow
       team: r.Constructor.name, teamId: r.Constructor.constructorId,
       wiki: r.Driver.url || null, nat: r.Driver.nationality || "", number: r.number || null,
       grid: effGrid, gridRaw: String(rawGrid ?? ""), finish: pos, status: r.status,
-      realPoints: pts(r.points), classified: ok,
+      realPoints: pts(r.points), classified: ok, placed,
       gain: ok ? effGrid - pos : null,
     });
   }
@@ -253,7 +255,7 @@ export function applyNotRaced(data, byRound = {}) {
       if (row) { row.label = label; continue; }
       const x = people.get(id);
       if (!x) continue;
-      (ev.absent ??= []).push({ ...x, teamId, team: teams.get(teamId) || x.team, label, status: NOT_RACED_TEXT[label], finish: null, grid: null, gridRaw: "", gain: null, realPoints: 0, classified: false });
+      (ev.absent ??= []).push({ ...x, teamId, team: teams.get(teamId) || x.team, label, status: NOT_RACED_TEXT[label], finish: null, grid: null, gridRaw: "", gain: null, realPoints: 0, classified: false, placed: false });
     }
   }
 }

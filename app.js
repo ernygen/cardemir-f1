@@ -260,14 +260,14 @@ function medalClass(finish) {
 }
 
 // Driver season-average grid / finish (for PGC totals)
-function avgQF(d, id) {
+function avgQF(d, id, counts = "classified") {
   let gS = 0, gN = 0, fS = 0, fN = 0;
   for (const ev of d.events) {
     const row = ev.drivers.find((y) => y.id === id);
     if (!row) continue;
     const raw = String(row.gridRaw);
     if (/^\d+$/.test(raw) && Number(raw) > 0) { gS += Number(raw); gN++; }
-    if (row.classified) { fS += row.finish; fN++; }
+    if (row[counts]) { fS += row.finish; fN++; }
   }
   const a = (s, n) => n ? (Math.round(s / n * 10) / 10) : "–";
   return [a(gS, gN), a(fS, fN)];
@@ -416,7 +416,7 @@ const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + fmtPts(Math.abs(v))
 const gainStr = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmtPts(Math.abs(v));
 // Table cell: places won blue, places lost red, no change grey. "–": did not finish
 const gainHtml = (v) => v === null ? "–" : `<span class="${v > 0 ? "up" : v < 0 ? "down" : "same"}">${gainStr(v)}</span>`;
-const finishStr = (x) => x.classified ? "P" + x.finish : x.label ? x.label : x.status === "Did not start" ? "DNS" : x.status === "Disqualified" ? "DSQ" : "DNF";
+const finishStr = (x) => x.placed && !x.label ? "P" + x.finish : x.label ? x.label : x.status === "Did not start" ? "DNS" : x.status === "Disqualified" ? "DSQ" : "DNF";
 
 // --- Building blocks shared by every championship page ---
 // What this championship is: the idea, the points, and an example from a real race
@@ -563,12 +563,12 @@ function matrixHtml(d) {
       const row = ev.drivers.find((y) => y.id === x.id);
       const out = !row && ev.absent?.find((y) => y.id === x.id);
       if (out) return `<td class="num mut">–</td><td class="num mut" title="${out.status}">${out.label}</td>`;
-      return row ? `<td class="num">${start(row)}</td><td class="${row.classified ? "pts" : "mut num"} ${medalClass(row.finish)}">${finishStr(row)}</td>` : `<td class="num mut">–</td><td class="num mut">–</td>`;
+      return row ? `<td class="num">${start(row)}</td><td class="${row.placed ? "pts" : "mut num"} ${medalClass(row.finish)}">${finishStr(row)}</td>` : `<td class="num mut">–</td><td class="num mut">–</td>`;
     });
-    const [q, r] = avgQF(d, x.id);
+    const [q, r] = avgQF(d, x.id, "placed");
     return `<tr><td class="drv">${bar(x.teamId)}<b class="drvcode">${esc(x.code)}</b> <span class="drvname">${driverLink(x.id, x.name)}</span></td><td class="pts avg">${q}</td><td class="pts avg">${r}</td>${cells.join("")}</tr>`;
   });
-  return [aboutHtml("qr") + `<p class="mut note">Left number: starting place. Right number: finish. PL: started from the pit lane. DNF: did not finish, DNS: did not start, DNQ: did not qualify, DNPQ: did not pre-qualify, DSQ: disqualified, EX: excluded, WD: withdrew. Pick a race for its full result.</p>
+  return [aboutHtml("qr") + `<p class="mut note">Left number: starting place. Right number: finish. PL: started from the pit lane. DNF: did not finish, DNS: did not start, DNQ: did not qualify, DNPQ: did not pre-qualify, DSQ: disqualified, EX: excluded, WD: withdrew. A driver who retired near the end can still have a place. Pick a race for its full result.</p>
     <div class="tscroll"><table class="matrix"><thead><tr><th rowspan="2">Driver</th><th colspan="2">Average</th>${d.events.map((ev) => `<th colspan="2"><a class="plain" href="${raceHref(ev.key)}" title="${esc(ev.name)}">${raceFlag(ev)} R${ev.round}${ev.sprint ? " sprint" : ""}</a></th>`).join("")}</tr>
     <tr>${`<th>Start</th><th>Finish</th>`.repeat(d.events.length + 1)}</tr></thead><tbody>${body.join("")}</tbody></table></div>`,
   `${d.events.length} events × ${drvs.length} drivers`];
@@ -720,7 +720,7 @@ function driverPage(d, id) {
   const x = api.computeTable(d, { metric: "real" }).find((y) => y.id === id);
   const p = driverProfile(d, id);
   const races = table(["Event", "Start", "Finish", "Gain", "Status"], p.races.map((r) =>
-    `<tr><td>${raceLink(r)}</td><td class="num">${esc(r.grid || "–")}</td><td class="num ${medalClass(r.finish)}">${r.label || (r.finish ? "P" + r.finish : "–")}</td><td class="num">${gainHtml(r.gain)}</td><td class="mut">${esc(r.status)}</td></tr>`));
+    `<tr><td>${raceLink(r)}</td><td class="num">${esc(r.grid || "–")}</td><td class="num ${r.placed ? medalClass(r.finish) : ""}">${finishStr(r)}</td><td class="num">${gainHtml(r.gain)}</td><td class="mut">${esc(r.status)}</td></tr>`));
   const career = seasonsSaved.map((y) => ({ y, r: SUMMARY.seasons[y].drivers.find((z) => z.id === id) })).filter((c) => c.r);
   const careerT = table(["Season", "Team", "Rank", "Pts", "Wins", "Podiums", "PGC"], career.map(({ y, r }) =>
     `<tr><td class="num">${seasonLink(y, { tab: S.tab, driver: id })}</td><td>${teamCell(r.teamId, r.team, y)}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points.real)}</td><td class="num">${r.wins}</td><td class="num">${r.podiums}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));

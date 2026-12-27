@@ -37,7 +37,7 @@ export function headToHead(data, id) {
       h.races++;
       const qa = ev.qualiPos?.get(id), qb = ev.qualiPos?.get(m.id);
       if (qa && qb) h.quali[qa < qb ? 0 : 1]++;
-      if (me.classified && m.classified) h.race[me.finish < m.finish ? 0 : 1]++;
+      if (me.placed && m.placed) h.race[me.finish < m.finish ? 0 : 1]++;
       mates.set(m.id, h);
     }
   }
@@ -47,7 +47,7 @@ export function headToHead(data, id) {
 export function driverProfile(data, id) {
   const races = data.events.flatMap((ev) => {
     const me = [...ev.drivers, ...(ev.absent || [])].find((d) => d.id === id);
-    return me ? [{ key: ev.key, name: ev.name, grid: me.gridRaw, finish: me.finish, gain: me.gain, status: me.status, label: me.label }] : [];
+    return me ? [{ key: ev.key, name: ev.name, grid: me.gridRaw, finish: me.finish, gain: me.gain, status: me.status, label: me.label, placed: me.placed }] : [];
   });
   const number = data.events.findLast((ev) => ev.drivers.some((d) => d.id === id))?.drivers.find((d) => d.id === id).number ?? null;
   return { number, ranks: ranksOf(data, id, "drivers"), races, h2h: headToHead(data, id) };
@@ -89,7 +89,7 @@ export function teamProfile(data, id) {
       if (ev.sprint) continue;
       x.starts++;
       if (d.finish === 1) x.wins++;
-      if (d.classified && (x.best === null || d.finish < x.best)) x.best = d.finish;
+      if (d.placed && (x.best === null || d.finish < x.best)) x.best = d.finish;
     }
   }
   const ranks = ranksOf(data, id, "teams");

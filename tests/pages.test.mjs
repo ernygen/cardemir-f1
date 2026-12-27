@@ -9,6 +9,7 @@ import { NOT_RACED } from "../data/notRaced.js";
 import { pathBox, frameBox } from "../scripts/logo-size.mjs";
 import { example, EXPLAIN } from "../explain.js";
 import { parseHash, formatHash } from "../urlState.js";
+import { rescore } from "../scoring.js";
 import { seasonSummary } from "../summary.js";
 import { SUMMARY } from "../data/summary.js";
 
@@ -231,4 +232,17 @@ test("colorLogo: own logos only where they fit, only in their years; every file 
     if (f) used.add(f.split("/").pop());
   }
   assert.deepEqual([...used].sort(), readdirSync(new URL("../images/teams-color/", import.meta.url)).sort());
+});
+
+test("placed: officially classified though retired; Position Gain and Reverse still leave them out", () => {
+  const d = buildSeason(1991, raw(1991));
+  const martini = d.rounds[0].drivers.find((x) => x.id === "martini"); // engine, ninth
+  assert.deepEqual([martini.finish, martini.placed, martini.classified, martini.gain], [9, true, false, null]);
+  assert.ok(!d.rounds[0].ters.has("martini"));
+  assert.ok(d.rounds[0].drivers.some((x) => !x.placed)); // retired early: no place
+  assert.ok(driverProfile(d, "martini").races[0].placed);
+  const us = buildSeason(2023, raw(2023)).rounds.find((r) => r.round === 18);
+  assert.equal(us.drivers.find((x) => x.id === "hamilton").placed, false); // disqualified, whatever the position says
+  const modern = rescore(d, "s2010").events[0].drivers.find((x) => x.id === "martini");
+  assert.equal(modern.realPoints, 2);
 });
