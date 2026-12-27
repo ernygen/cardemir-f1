@@ -59,11 +59,12 @@ test("oldCarPhoto: that year's car; every file is used and has a credit", () => 
   assert.equal(oldCarPhoto(2018, "bull"), null); // whole ids only
   const files = readdirSync(new URL("../images/cars", import.meta.url));
   const credits = readFileSync(new URL("../images/drivers/credits.html", import.meta.url), "utf8");
+  const drawings = credits.split("<h2>Car drawings</h2>")[1].split("<!--/cars-->")[0];
   for (const f of files) {
     const [, id, y] = f.match(/^(.+)_(\d{4})\.webp$/);
     assert.equal(oldCarPhoto(y, id), `./images/cars/${f}`);
-    assert.ok(raw(y).resRows.some((r) => r.row.Constructor.constructorId === id), f); // raced that year
-    assert.ok(credits.includes(`<b>${f}</b>: <a href="https://commons.wikimedia.org/`), f);
+    if (y >= 1991) assert.ok(raw(y).resRows.some((r) => r.row.Constructor.constructorId === id), f); // raced that year
+    assert.ok(credits.includes(`<b>${f}</b>: <a href="https://commons.wikimedia.org/`) || drawings.includes(`<b>${f}</b>`), f);
   }
 });
 

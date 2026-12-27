@@ -145,14 +145,24 @@ export function teamCarPhotoYear(year, constructorId) {
   const old = y >= 2019 && y <= 2023 && oldTeamSlug(y, constructorId);
   return old ? `${IMG}/content/dam/fom-website/teams/${y}/${old}.png.transform/4col/image.png` : null;
 }
-// Before 2019: photos from Wikimedia Commons, images/cars/<id>_<year>.webp (authors: images/drivers/credits.html)
+// Before 2019: images/cars/<id>_<year>.webp, photos from Wikimedia Commons and drawings from a mod (authors: images/drivers/credits.html)
 const OLD_CARS = {
-  1991: "benetton dallara ferrari footwork jordan leyton ligier mclaren team_lotus tyrrell williams",
-  1992: "benetton brabham dallara ferrari fondmetal footwork larrousse mclaren minardi moda team_lotus tyrrell williams",
+  1976: "brabham-alfa_romeo ensign ferrari fittipaldi hesketh ligier march mclaren penske shadow surtees team_lotus tyrrell wolf",
+  1977: "brabham ensign ferrari fittipaldi hesketh ligier march mclaren renault shadow surtees team_lotus tyrrell wolf",
+  1978: "arrows ats brabham ensign ferrari fittipaldi hesketh ligier mclaren shadow surtees team_lotus tyrrell williams wolf",
+  1979: "alfa arrows ats brabham-alfa_romeo ensign ferrari fittipaldi ligier mclaren renault shadow team_lotus tyrrell williams wolf",
+  1980: "arrows ats brabham ensign ferrari fittipaldi ligier mclaren osella renault shadow team_lotus tyrrell williams",
+  1981: "alfa arrows ats brabham ensign ferrari fittipaldi ligier march mclaren osella renault team_lotus theodore toleman tyrrell williams",
+  1982: "alfa arrows ats brabham ensign ferrari fittipaldi ligier march mclaren osella renault team_lotus theodore toleman tyrrell williams",
+  1983: "alfa arrows ats brabham ferrari ligier mclaren osella ram renault spirit team_lotus theodore toleman tyrrell williams",
+  1989: "ags arrows benetton brabham coloni dallara eurobrun ferrari larrousse ligier march mclaren minardi onyx osella rial team_lotus tyrrell williams zakspeed",
+  1990: "ags arrows benetton brabham coloni dallara eurobrun ferrari larrousse life ligier mclaren minardi onyx osella team_lotus tyrrell williams",
+  1991: "ags benetton brabham dallara ferrari fondmetal footwork jordan lambo larrousse leyton ligier lola mclaren minardi team_lotus tyrrell williams",
+  1992: "benetton brabham dallara ferrari fondmetal footwork jordan larrousse ligier march mclaren minardi moda team_lotus tyrrell williams",
   1993: "benetton ferrari footwork jordan larrousse ligier lola mclaren minardi sauber team_lotus tyrrell williams",
   1994: "benetton ferrari footwork jordan larrousse ligier mclaren minardi pacific sauber simtek team_lotus tyrrell williams",
-  1995: "benetton ferrari footwork forti jordan ligier mclaren pacific sauber simtek tyrrell williams",
-  1996: "benetton ferrari forti jordan ligier mclaren minardi sauber tyrrell williams",
+  1995: "benetton ferrari footwork forti jordan ligier mclaren minardi pacific sauber simtek tyrrell williams",
+  1996: "benetton ferrari footwork forti jordan ligier mclaren minardi sauber tyrrell williams",
   1997: "arrows benetton ferrari jordan mclaren prost sauber stewart tyrrell williams",
   1998: "ferrari jordan mclaren minardi sauber stewart tyrrell williams",
   1999: "arrows benetton ferrari jordan mclaren prost sauber stewart williams",
