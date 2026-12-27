@@ -22,12 +22,25 @@
     border-radius:0;
     clip-path:polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
   }
+  /* The clip also cuts the border: draw the two slanted lines again, in the colour of the border */
+  :where(.panel, .card, .button, .tcard, .battle, .rkbox, .nextrace, .about, .pod, .matecard, .mode, .year, .racechip, .rankbtn) { position:relative; }
+  :is(.panel, .card, .button, .tcard, .battle, .rkbox, .nextrace, .about, .pod, .matecard, .mode, .year, .racechip, .rankbtn)::after {
+    content:""; position:absolute; inset:-1px; border:calc(var(--cut) + 2px) solid; border-color:inherit; pointer-events:none;
+    clip-path:polygon(var(--cut) 0, calc(var(--cut) + 1.5px) 0, 0 calc(var(--cut) + 1.5px), 0 100%, calc(100% - var(--cut)) 100%, calc(100% - var(--cut) - 1.5px) 100%, 100% calc(100% - var(--cut) - 1.5px), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  .controls input, .controls select, .season, .powerRow select {
+    --l:calc(var(--cut) * .7071); --s:transparent var(--l), #6f8a84 0 calc(var(--l) + 1px), transparent 0;
+    background-image:var(--arrow, none), linear-gradient(135deg, var(--s)), linear-gradient(315deg, var(--s)); background-origin:padding-box, border-box, border-box; background-position:right 10px center, 0 0, 0 0; background-size:11px auto, 100% 100%, 100% 100%; background-repeat:no-repeat;
+  }
 }
 
-select, input, textarea { border:1px solid #6f8a84; background:var(--ink); color:var(--text); font:inherit; }
-.season { flex:none; padding:6px 10px; min-height:40px; }
+/* Own arrow: Safari paints its own grey menu otherwise */
+select { --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f4f7f6' stroke-width='1.6'/%3E%3C/svg%3E"); appearance:none; -webkit-appearance:none; background:var(--arrow) right 10px center / 11px auto no-repeat; }
+select, input, textarea { border:1px solid #6f8a84; background-color:var(--ink); color:var(--text); font:inherit; }
+.season { flex:none; padding:6px 28px 6px 10px; min-height:40px; }
 .controls { display:flex; gap:10px; margin-bottom:12px; }
 .controls input, .controls select { flex:1; min-width:0; min-height:44px; padding:10px 14px; }
+.controls select { padding-right:30px; }
 .meta { display:flex; justify-content:space-between; gap:10px; margin:0 0 16px; color:var(--iron); font-size:.875rem; }
 .mut { color:var(--iron); }
 .note { margin-block:-4px 12px; font-size:.875rem; }
@@ -244,7 +257,7 @@ table.reachmode tr.reach { opacity:1; background:var(--fill); }
 .powerTitle { font-size:1.2rem; font-weight:600; }
 .powerEditor { margin-bottom:24px; padding-bottom:10px; border-bottom:1px solid var(--border); }
 .powerRow label { display:flex; align-items:center; gap:8px; font-weight:600; }
-.powerRow select { min-height:44px; padding:6px 12px; }
+.powerRow select { min-height:44px; padding:6px 30px 6px 12px; }
 .powerTextarea { width:100%; min-height:160px; margin-bottom:10px; padding:11px 14px; resize:vertical; }
 .powerMsg.err { color:var(--down); }
 .powerHint { max-width:68ch; margin-bottom:12px; color:var(--iron); font-size:.875rem; }
