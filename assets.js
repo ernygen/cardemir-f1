@@ -147,6 +147,10 @@ export function teamCarPhotoYear(year, constructorId) {
 }
 // Before 2019: photos from Wikimedia Commons, images/cars/<id>_<year>.webp (authors: images/drivers/credits.html)
 const OLD_CARS = {
+  1991: "benetton dallara ferrari footwork jordan leyton ligier mclaren team_lotus tyrrell williams",
+  1992: "benetton brabham dallara ferrari fondmetal footwork larrousse mclaren minardi moda team_lotus tyrrell williams",
+  1993: "benetton ferrari footwork jordan larrousse ligier lola mclaren minardi sauber team_lotus tyrrell williams",
+  1994: "benetton ferrari footwork jordan larrousse ligier mclaren minardi pacific sauber simtek team_lotus tyrrell williams",
   1995: "benetton ferrari footwork forti jordan ligier mclaren pacific sauber simtek tyrrell williams",
   1996: "benetton ferrari forti jordan ligier mclaren minardi sauber tyrrell williams",
   1997: "arrows benetton ferrari jordan mclaren prost sauber stewart tyrrell williams",
