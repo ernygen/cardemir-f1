@@ -372,15 +372,18 @@ function aboutHtml(key, ev) {
     ${ex ? `<div><h2>Example</h2><p>${esc(ex)}</p></div>` : ""}</section>`;
 }
 // The top three with a big picture. show: how the score is written
+// The top three on podium steps, as after a race: flag above, winner in the middle and highest, name on the front of the step
 function podiumHtml(rows, isD, show) {
-  return `<section class="podium" aria-label="Top three">${rows.slice(0, 3).map((x) => {
-    const teamId = isD ? x.teamId : x.id;
-    const pic = isD ? photoFor(x, "cardphoto") : logoFor(x.id, x.name, S.season, "lg");
-    return `<div class="pod" style="--team:${teamColor(teamId)}">${pic}<div>
-      <span class="num podrank">P${x.rank}</span>
-      <div class="podname">${isD ? driverLink(x.id, x.name) + " " + flagImg(x.nat) : teamLink(x.id, x.name) + " " + flagImg(S.data.teamNat[x.id])}</div>
-      ${isD && x.teamId ? `<div class="mut">${teamLink(x.teamId, x.team)}</div>` : ""}
-      <div class="num podval">${show(x)}</div></div></div>`;
+  return `<section class="stage" aria-label="Top three">${rows.slice(0, 3).map((x) => {
+    const split = isD && x.family && x.name.endsWith(x.family);
+    const name = split ? `<span class="given">${esc(x.name.slice(0, -x.family.length).trim())}</span> <b>${esc(x.family)}</b>` : `<b>${esc(x.name)}</b>`;
+    return `<div class="step" style="--team:${teamColor(isD ? x.teamId : x.id)}">
+      ${flagImg(isD ? x.nat : S.data.teamNat[x.id])}
+      ${isD ? photoFor(x, "cardphoto") : logoFor(x.id, x.name, S.season, "xl")}
+      <div class="block"><span class="num place">${x.rank}</span>
+        <a class="plain board" href="${link(isD ? { driver: x.id } : { team: x.id })}">${name}</a>
+        ${isD && x.teamId ? `<div class="stepteam">${teamLink(x.teamId, x.team)}</div>` : ""}
+        <div class="num podval">${show(x)}</div></div></div>`;
   }).join("")}</section>`;
 }
 function chartHtml(d, opts, isD) {

@@ -11,13 +11,13 @@
 .controls { max-width:960px; margin-inline:auto; }
 
 /* Cut corners for this site's own pieces: same corners, sizes from the guide */
-.tcard, .about, .pod, .mode { --cut:16px; }
+.tcard, .about, .pod, .mode, .block { --cut:16px; }
 .controls input, .controls select, .season, .powerRow select, .battle, .rkbox, .nextrace, .year { --cut:9px; }
 .tag, .racechip, .clegend, .rankbtn, .dphoto, .cardphoto, .logo.chip, .tround { --cut:6px; }
-.tcard, .controls input, .controls select, .season, .powerRow select, .battle, .rkbox, .nextrace, .about, .pod, .mode, .year,
+.tcard, .controls input, .controls select, .season, .powerRow select, .battle, .rkbox, .nextrace, .about, .pod, .mode, .block, .year,
 .tag, .racechip, .clegend, .rankbtn, .dphoto, .cardphoto, .logo.chip, .tround { border-radius:var(--cut) 0; corner-shape:bevel; }
 @supports not (corner-shape:bevel) {
-  .tcard, .controls input, .controls select, .season, .powerRow select, .battle, .rkbox, .nextrace, .about, .pod, .mode, .year,
+  .tcard, .controls input, .controls select, .season, .powerRow select, .battle, .rkbox, .nextrace, .about, .pod, .mode, .block, .year,
   .tag, .racechip, .clegend, .rankbtn, .dphoto, .cardphoto, .logo.chip, .tround {
     border-radius:0;
     clip-path:polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
@@ -98,11 +98,30 @@ img.wiload:not([src]) { visibility:hidden; }
 .mode:hover, .mode[aria-current] { border-color:var(--accent); }
 .mode[aria-current] { background:var(--fill); }
 
-/* Top three, race facts, champions: big picture and big number */
+/* Podium: 2 - 1 - 3, the winner highest and on red */
+.stage { display:grid; grid-template-columns:1fr 1.15fr 1fr; align-items:end; gap:8px; max-width:1040px; margin:8px auto 32px; text-align:center; }
+.step { display:flex; flex-direction:column; align-items:center; min-width:0; }
+.step:first-child { order:2; }
+.step:nth-child(2) { order:1; }
+.step:nth-child(3) { order:3; }
+.step .flag { width:64px; height:48px; margin:0 0 10px; }
+.step .cardphoto { border-radius:0; clip-path:none; background:none; }
+.step .logo { margin-bottom:16px; max-width:100%; }
+.block { width:100%; min-height:212px; padding:10px 14px 16px; border-top:5px solid var(--team); background:#141b19; }
+.step:first-child .block { min-height:252px; padding-top:18px; background:var(--accent); color:var(--on-accent); }
+.step:nth-child(3) .block { min-height:182px; }
+.place { display:block; font-size:44px; line-height:1; }
+.step:first-child .place { font-size:72px; }
+.board { display:block; margin-top:6px; line-height:1.2; }
+.board .given { display:block; }
+.board b { font-size:1.5rem; font-weight:600; overflow-wrap:anywhere; }
+.stepteam { font-size:.875rem; }
+.step:first-child .plain:hover, .step:first-child .plain:focus-visible { color:inherit; }
+
+/* Race facts, champions: big picture and big number */
 .podium { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; margin-bottom:28px; }
 .pod { display:flex; align-items:center; gap:18px; padding:14px 18px 14px 14px; border:1px solid var(--border); background:linear-gradient(90deg, color-mix(in srgb, var(--team) 26%, transparent), transparent 70%); }
 .podname { font-size:1.2rem; font-weight:600; line-height:1.3; }
-.podrank { color:var(--iron); font-size:28px; }
 .podval { margin-top:6px; font-size:28px; white-space:normal; }
 
 /* Season table and last race next to each other */
@@ -211,6 +230,18 @@ td.colActive { background:var(--row); }
 @media (max-width:1000px) { .modes { grid-template-columns:repeat(2,1fr); } }
 
 @media (max-width:600px) {
+  .stage { gap:4px; }
+  .step .flag { width:40px; height:30px; }
+  .step .cardphoto { width:88px; height:110px; }
+  .step .logo { height:56px; }
+  .block { min-height:176px; padding:8px 6px 12px; }
+  .step:first-child .block { min-height:210px; }
+  .step:nth-child(3) .block { min-height:150px; }
+  .place { font-size:34px; }
+  .step:first-child .place { font-size:52px; }
+  .board, .stepteam { font-size:.875rem; }
+  .board b { font-size:1rem; }
+  .step .podval { font-size:20px; }
   body { padding-inline:8px; }
   .header { gap:10px; padding:0 12px; }
   .header .logo { width:110px; }
