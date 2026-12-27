@@ -6,7 +6,7 @@ import { SUMMARY } from "./data/summary.js?v=14";
 import { rescore, hasChampionship, SCORING_LABELS } from "./scoring.js?v=14";
 import { pointsSeries, chartSvg } from "./chart.js?v=14";
 import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
-import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, teamLogo, trackCardPhoto, teamColor, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
+import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
 
@@ -724,7 +724,7 @@ function teamPage(d, id) {
     `<tr><td class="num">${seasonLink(y, { tab: S.tab, team: id })}</td><td>${dr.map((x) => driverLink(x.id, x.name, y)).join(", ")}</td><td class="num">${rk(r.ranks.real)}</td><td class="pts">${fmtPts(r.points)}</td><td class="num">${r.wins}</td><td class="num">${r.podiums}</td><td class="num">${rk(r.ranks.pgc)}</td></tr>`));
   return [`<div class="phead" style="border-left-color:${teamColor(id)}">${logoFor(id, t.name, S.season, "xl")}
       <div>${nameTitle(t.name)}<div class="pmeta">${flagImg(d.teamNat[id])} <span class="mut">${esc(S.season)} · ${fmtPts(t.value)} pts · ${t.wins} wins</span></div></div>
-      ${carFor(id, t.name, "bigcar", 420)}<a class="button" href="${link({})}">Close</a></div>
+      ${carFor(id, t.name, "bigcar", 420) || imgTag(oldCarPhoto(S.season, id), t.name + " car", "bigcar")}<a class="button" href="${link({})}">Close</a></div>
     <p class="mut note">Both cars together, in every championship this season.</p>${rankBoxes(p.ranks)}
     <h2 class="title sech">Drivers</h2><section class="podium">${drivers}</section>
     <div class="cols even"><div><h2 class="title sech">Race by race</h2>${races}</div>

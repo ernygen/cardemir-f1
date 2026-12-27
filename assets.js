@@ -123,6 +123,11 @@ export function teamCarPhotoYear(year, constructorId) {
   const old = y >= 2019 && y <= 2023 && oldTeamSlug(y, constructorId);
   return old ? `${IMG}/content/dam/fom-website/teams/${y}/${old}.png.transform/4col/image.png` : null;
 }
+// Before 2019, team page only: photos from Wikimedia Commons, images/cars/<id>_<year>.webp (authors: images/drivers/credits.html)
+const OLD_CARS = {
+  2018: "ferrari force_india haas mclaren mercedes red_bull renault sauber toro_rosso williams",
+};
+export const oldCarPhoto = (year, id) => (OLD_CARS[year]?.split(" ").includes(id) ? `./images/cars/${id}_${year}.webp` : null);
 const teamSlug = (y, id) => YEAR_TEAM_SLUG[y]?.[id] || TEAM_META[id]?.slug || null;
 const oldTeamSlug = (y, id) => (id === "alfa" && y >= 2022 ? "alfa-romeo" : OLD_TEAM_SLUG[id]);
 

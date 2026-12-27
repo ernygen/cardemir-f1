@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { buildSeason, computeTable } from "../providers/f1ApiProvider.js?v=14";
-import { sized, teamLogo, flagCode, driverPhotoYear, eraPhoto } from "../assets.js";
+import { sized, teamLogo, flagCode, driverPhotoYear, eraPhoto, oldCarPhoto } from "../assets.js";
 import { pointsSeries, chartSvg } from "../chart.js";
 import { teamProfile, driverProfile } from "../profile.js";
 import { NOT_RACED } from "../data/notRaced.js";
@@ -50,6 +50,20 @@ test("eraPhoto: the photo of that time at a team; every file exists, is used and
   assert.deepEqual([...used].sort(), files);
   const credits = readFileSync(new URL("credits.html", dir), "utf8");
   assert.deepEqual(files.filter((f) => !credits.includes(f)), []);
+});
+
+test("oldCarPhoto: that year's car; every file is used and has a credit", () => {
+  assert.equal(oldCarPhoto("2018", "ferrari"), "./images/cars/ferrari_2018.webp");
+  assert.equal(oldCarPhoto(2019, "ferrari"), null);
+  assert.equal(oldCarPhoto(2018, "bull"), null); // whole ids only
+  const files = readdirSync(new URL("../images/cars", import.meta.url));
+  const credits = readFileSync(new URL("../images/drivers/credits.html", import.meta.url), "utf8");
+  for (const f of files) {
+    const [, id, y] = f.match(/^(.+)_(\d{4})\.webp$/);
+    assert.equal(oldCarPhoto(y, id), `./images/cars/${f}`);
+    assert.ok(raw(y).resRows.some((r) => r.row.Constructor.constructorId === id), f); // raced that year
+    assert.ok(credits.includes(`<b>${f}</b>: <a href="https://commons.wikimedia.org/`), f);
+  }
 });
 
 test("teamLogo: a white logo for every team in the saved seasons, the older one for older years", () => {
