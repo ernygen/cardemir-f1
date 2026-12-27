@@ -23,7 +23,7 @@ export const TEAM_META = {
 // Teams of 2000–2025 that are gone: approximate livery colours, picked by hand and light enough for the dark page
 const OLD_TEAM_COLOR = {
   arrows: "#F58220", bar: "#D9D9D9", benetton: "#3FA9F5", jaguar: "#187A45", jordan: "#F7D417", minardi: "#B8B8B8", prost: "#4C6EF5",
-  sauber: "#52E252", toyota: "#E0455A", renault: "#FFD800", honda: "#A8D08D", toro_rosso: "#5B7BFF", bmw_sauber: "#7FB2E5",
+  sauber: "#52E252", toyota: "#E0455A", renault: "#FFD800", honda: "#2F9673", toro_rosso: "#5B7BFF", bmw_sauber: "#7FB2E5",
   mf1: "#C9574B", spyker_mf1: "#F28C28", spyker: "#F28C28", super_aguri: "#F2F2F2", force_india: "#FF80C7", brawn: "#C6F135",
   lotus_racing: "#1F7A3E", hrt: "#A79B7B", virgin: "#D6415B", lotus_f1: "#D4AF37", marussia: "#C7473C", caterham: "#23874F", manor: "#5C9DFF",
   tyrrell: "#DCE6F2", ligier: "#2380DC", team_lotus: "#2F8F4E", brabham: "#5E7BD6", footwork: "#E8505B", larrousse: "#7A5CD6",
