@@ -6,7 +6,7 @@ import { SUMMARY } from "./data/summary.js?v=14";
 import { rescore, hasChampionship, SCORING_LABELS } from "./scoring.js?v=14";
 import { pointsSeries, chartSvg } from "./chart.js?v=14";
 import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
-import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor as colorIn, logoColor, boxColor, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
+import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor as colorIn, logoColor, boxColor, logoPaint, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
 
@@ -389,7 +389,10 @@ const lineColor = (id) => id === "mercedes" ? colorIn(id) : teamColor(id); // ch
 function logoFor(id, name, season = S.season, cls = "") {
   const l = teamLogo(season, id);
   if (l && cls) return imgTag(l, name, `logo ${cls}`);
-  if (l) return `<span class="tlogo${id === "ferrari" ? " inked" : ""}" role="img" aria-label="${esc(name)}" style="background:${boxColor(id, season)};--logo:url(${l})"><span class="logo" style="background:${logoColor(id, season)}"></span></span>`;
+  if (l) {
+    const p = logoPaint(id, season);
+    return `<span class="tlogo" role="img" aria-label="${esc(name)}" style="background:${boxColor(id, season)};--logo:url(${l});--under:${p?.under || "none"};--clip:${p?.clip || "none"}"><span class="logo" style="background:${p?.paint || logoColor(id, season)}"></span></span>`;
+  }
   if (IMAGES.teams[id]) return imgTag(IMAGES.teams[id], name, `logo chip ${cls}`, cls ? 120 : 60);
   return wikiLogoImg(S.data?.teamWiki?.[id], `logo chip ${cls}`, name);
 }

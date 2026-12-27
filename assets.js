@@ -258,6 +258,21 @@ export function logoColor(id, year) {
   return (old ? old[2] : LOGO_COLOR[id]) || (isLight(boxColor(id, year)) ? "#0A0C0B" : "#FFFFFF");
 }
 
+// Logos that really have more than one colour (Toro Rosso too, but it would look like Red Bull). paint: colours of the drawing itself; under: what shows through its holes, cut to clip. Places in % of the 64 × 28 frame
+const disc = (x, color) => `radial-gradient(ellipse 18.4% 42% at ${x}% 50%, ${color} 98%, transparent)`;
+const LOGO_PAINT = {
+  ferrari: { paint: "linear-gradient(90deg, #009246 44.6%, #fff 44.6% 55.4%, #ce2b37 55.4%) 0 0 / 100% 11.2% no-repeat, #FFF200", under: "#0a0c0b", clip: "polygon(34.5% 8%, 50% 5%, 65.5% 8%, 65.5% 35%, 62% 68%, 50% 94%, 38% 68%, 34.5% 35%)" },
+  red_bull: { paint: "#FF3B30", under: "#FFC72C", clip: "ellipse(16.4% 37.5% at 50% 50%)" },
+  bmw_sauber: { paint: "#fff", under: "radial-gradient(ellipse 9% 20.6% at 50% 50%, #1C82D8 98%, #14181C)", clip: "ellipse(21.8% 49.8% at 50% 50%)" },
+  alfa: { paint: "radial-gradient(ellipse 20.2% 46.2% at 50% 50%, transparent 98%, #12284C), linear-gradient(90deg, #fff 50%, #00753A 50%)", under: "linear-gradient(90deg, #C8102E 50%, #DCEBF5 50%)", clip: "ellipse(21.8% 49.8% at 50% 50%)" },
+  lambo: { paint: "#F2C94C", under: "#0a0c0b", clip: "polygon(33% 9%, 50% 3%, 67% 9%, 66.5% 35%, 61% 70%, 50% 95%, 39% 70%, 33.5% 35%)" },
+  jordan: { until: 1995, paint: "linear-gradient(90deg, #fff 50%, #00843D 50%)", under: `${disc(31.3, "#0B4FA8")}, ${disc(68.7, "#fff")}` },
+};
+export function logoPaint(id, year) {
+  const p = LOGO_PAINT[id];
+  return p && Number(year) <= (p.until || Infinity) ? p : null;
+}
+
 // Old-season images: thumbnails from Ergast-provided Wikipedia links.
 // Driver: portrait, track: race/map photo, team: logo (else article image).
 const wikiCache = new Map(); // key -> Promise<string|null>

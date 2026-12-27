@@ -215,3 +215,11 @@ test("team colours: every logo readable and every team apart, also for colour-bl
   }
   assert.deepEqual([...bad], []);
 });
+
+test("logoPaint: full colour only for logos that have it, only in their years", async () => {
+  const { logoPaint } = await import("../assets.js");
+  assert.ok(logoPaint("ferrari", 2026) && logoPaint("jordan", 1995));
+  assert.equal(logoPaint("jordan", 1996), null); // from then on a word in one colour
+  assert.equal(logoPaint("toro_rosso", 2008), null); // would look like Red Bull
+  assert.equal(logoPaint("mclaren", 2026), null);
+});
