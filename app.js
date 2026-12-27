@@ -391,7 +391,7 @@ function logoFor(id, name, season = S.season, cls = "") {
   if (l && cls) return imgTag(l, name, `logo ${cls}`);
   if (l) {
     const p = logoPaint(id, season);
-    return `<span class="tlogo" role="img" aria-label="${esc(name)}" style="background:${boxColor(id, season)};--logo:url(${l});--under:${p?.under || "none"};--clip:${p?.clip || "none"}"><span class="logo" style="background:${p?.paint || logoColor(id, season)}"></span></span>`;
+    return `<span class="tlogo" role="img" aria-label="${esc(name)}" style="background:${boxColor(id, season)};--logo:${p?.file ? "none" : `url(${l})`};--under:${p?.under || "none"};--clip:${p?.clip || "none"}"><span class="logo" style="background:${p?.file ? `url(${p.file}) center / contain no-repeat` : p?.paint || logoColor(id, season)}"></span></span>`;
   }
   if (IMAGES.teams[id]) return imgTag(IMAGES.teams[id], name, `logo chip ${cls}`, cls ? 120 : 60);
   return wikiLogoImg(S.data?.teamWiki?.[id], `logo chip ${cls}`, name);

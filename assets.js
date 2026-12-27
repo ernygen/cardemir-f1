@@ -29,38 +29,31 @@ const OLD_TEAM_COLOR = {
   tyrrell: "#DCE6F2", ligier: "#2380DC", team_lotus: "#2F8F4E", brabham: "#5E7BD6", footwork: "#E8505B", larrousse: "#7A5CD6",
   leyton: "#4FD1C5", march: "#4FD1C5", dallara: "#B0262A", lola: "#C4557A", lambo: "#3F55B5", ags: "#8FB4D9", fondmetal: "#D9534F",
   moda: "#9AA0A6", simtek: "#9B6BD3", pacific: "#6FA8DC", forti: "#F2D13D", stewart: "#E9EEF2",
-  alfa: "#C92D4B", racing_point: "#F596C8", alphatauri: "#8FA9C4",
+  alfa: "#C92D4B", racing_point: "#F596C8", alphatauri: "#5B7BA6",
 };
 // Teams that changed their livery: [last year, colour, logo colour, box colour], oldest first; after that the colour above. Main colour of the car, dark ones made lighter for the dark page
+const BLACK = "#0A0C0B";
 const COLOR_UNTIL = {
-  mclaren: [[1996, "#E8442E"], [2014, "#B8BEC4", "#A80F1C"], [2016, "#7A8088"]], // Marlboro, silver, graphite
-  williams: [[1997, "#3A5FC4", "#FFE45C"], [1999, "#C2263C"], [2005, "#EEF2F7", "#14308A"], [2013, "#3F5DB0"], [2020, "#EEF2F7", "#14308A"]], // Canon and Rothmans, Winfield, BMW, navy, Martini
-  benetton: [[1993, "#F2D21B", "#00672E"]], // Camel
-  jordan: [[1991, "#19A463", "#0A0C0B"], [1995, "#2F7FD0", "#E2FF8A"], [1996, "#D4AF37"]], // 7UP, Sasol and Total, gold
+  mclaren: [[1996, "#E8442E", BLACK], [2014, "#B8BEC4"], [2016, "#7A8088"]], // Marlboro, silver, graphite
+  williams: [[1997, "#3A5FC4", BLACK], [1999, "#C2263C"], [2005, "#EEF2F7"], [2013, "#3F5DB0"], [2020, "#EEF2F7"]], // Canon and Rothmans, Winfield, BMW, navy, Martini
+  benetton: [[1993, "#F2D21B"]], // Camel
+  jordan: [[1991, "#19A463"], [1995, "#2F7FD0"], [1996, "#D4AF37"]], // 7UP, Sasol and Total, gold
   tyrrell: [[1991, "#8C9196"]],
-  brabham: [[1991, "#5E7BD6", "#2F55C8", "#EEF2F7"], [1992, "#D77FC0", "#23256B"]],
-  larrousse: [[1993, "#4F74E0", "#0B1538"], [1994, "#3CA873", "#0B1538"]],
-  lola: [[1991, "#A9BDF2", "#14224F"], [1993, "#D8434E", "#5E0A16", "#F1EFEF"]],
-  minardi: [[1993, "#E9D43A"], [1999, "#B8B8B8"], [2000, "#E4F03C", "#1D3FA8"], [2005, "#8B9098"]],
-  sauber: [[1994, "#70757D"], [2005, "#3C5FB8", "#5FE3D0"], [2012, "#E8EAED", "#A8121F"], [2014, "#7F848B"], [2017, "#1A6CC4", "#FFE600"], [2018, "#B8283A"]],
-  arrows: [[1997, "#4C7BD9", "#0A0C0B"], [1999, "#7A7F85"]],
-  renault: [[2006, "#2FA8F0", "#0B2A6B"], [2009, "#FFB000", "#12307A"], [2010, "#FFD800"], [2011, "#C9A24B"]], // Mild Seven, ING, yellow, black and gold
-  honda: [[2006, "#D5D5D5", "#B5121B"]],
+  brabham: [[1991, "#5E7BD6", BLACK, "#EEF2F7"], [1992, "#D77FC0"]],
+  larrousse: [[1993, "#4F74E0", BLACK], [1994, "#3CA873"]],
+  lola: [[1991, "#A9BDF2"], [1993, "#D8434E"]],
+  minardi: [[1993, "#E9D43A"], [1999, "#8B9098"], [2000, "#E4F03C"], [2005, "#8B9098"]],
+  sauber: [[1994, "#70757D", BLACK], [2005, "#3C5FB8"], [2012, "#E8EAED"], [2014, "#7F848B"], [2017, "#1A6CC4"], [2018, "#B8283A"]],
+  arrows: [[1997, "#4C7BD9"], [1999, "#7A7F85", BLACK]],
+  renault: [[2006, "#2FA8F0"], [2009, "#FFB000"], [2010, "#FFD800"], [2011, "#C9A24B"]], // Mild Seven, ING, yellow, black and gold
+  honda: [[2006, "#D5D5D5"]],
   toro_rosso: [[2016, "#5C68C0", "#FFD84A", "#2A2F5E"]],
-  force_india: [[2008, "#D9B36C", "#7A1020"], [2016, "#F08A2E", "#053D1C"]],
+  force_india: [[2008, "#D9B36C"], [2016, "#F08A2E"]],
   hrt: [[2010, "#80868D"], [2011, "#E4E4E4"]],
   manor: [[2015, "#E04A3F"]],
-  haas: [[2018, "#9C9FA2"], [2019, "#C8A55A", "#D9B36C", "#2A2A2A"]], // Rich Energy: black and gold
-  mercedes: [[2019, "#D0D8DA", "#007A6E"]], // silver, like McLaren until 2014: the logo colour tells them apart
+  haas: [[2018, "#9C9FA2"], [2019, "#C8A55A"]], // Rich Energy: black and gold
+  mercedes: [[2019, "#D0D8DA"]], // silver
 };
-// Second colour, for the logo on the main colour. Not in a list: white or black, whichever is easier to see
-const LOGO_COLOR = {
-  ferrari: "#FFF200", red_bull: "#FF4B3E", rb: "#1F3FC8", alpine: "#0A1E5C", haas: "#8E0016", williams: "#9FE3FF", aston_martin: "#F0FF5A",
-  bar: "#B5121B", benetton: "#0B2A6B", honda: "#0B2A6B", bmw_sauber: "#0B2A6B", super_aguri: "#C8102E", force_india: "#8A0F5C",
-  lotus_racing: "#FFF68A", team_lotus: "#FFF04A", hrt: "#5E0A16", tyrrell: "#1F3FA8", leyton: "#0F2A5C", march: "#0F2A5C", pacific: "#0F2A5C", footwork: "#C8102E", mf1: "#140606", fondmetal: "#FFE9A8",
-  forti: "#1D3FA8", simtek: "#140A24", jaguar: "#FFE98A", caterham: "#FFF04A", stewart: "#1B2F6E", racing_point: "#1D3FA8", alphatauri: "#0F2247",
-};
-
 // driver code / driverId -> [team slug, driver slug] (formula1.com/en/drivers 2026)
 export const DRIVER_2026 = {
   RUS: ["mercedes", "georus"], ANT: ["mercedes", "andant"],
@@ -248,21 +241,24 @@ export function isLight(hex) {
 }
 
 // Box behind the logo: the team colour, unless the car's real colour is too dark (or too much like a rival's) for lines and text
-const BOX_COLOR = { fondmetal: "#5E1A1E", red_bull: "#0E1B47", footwork: "#F1EFEF", bmw_sauber: "#E6ECF4", pacific: "#C9D3DE", rb: "#EEF2F7" };
+const BOX_COLOR = { fondmetal: "#5E1A1E", red_bull: "#0E1B47", footwork: "#F1EFEF", bmw_sauber: "#E6ECF4", pacific: "#C9D3DE" };
+// White would do here too, but black keeps them apart from a rival in the same colour
+const BLACK_LOGO = new Set(["team_lotus", "simtek", "prost", "toyota", "marussia"]);
 export function boxColor(id, year) {
   const old = livery(id, year);
   return (old ? old[3] : BOX_COLOR[id]) || teamColor(id, year);
 }
+// A logo in one colour: white, or black where white is hard to see
 export function logoColor(id, year) {
   const old = livery(id, year);
-  return (old ? old[2] : LOGO_COLOR[id]) || (isLight(boxColor(id, year)) ? "#0A0C0B" : "#FFFFFF");
+  return old?.[2] || ((!old && BLACK_LOGO.has(id)) || isLight(boxColor(id, year)) ? BLACK : "#FFFFFF");
 }
 
-// Logos that really have more than one colour (Toro Rosso too, but it would look like Red Bull). paint: colours of the drawing itself; under: what shows through its holes, cut to clip. Places in % of the 64 × 28 frame
+// Logos that really have more than one colour (Toro Rosso too, but it would look like Red Bull). paint: colours of the drawing itself; under: what shows through its holes, cut to clip. Places in % of the 64 × 28 frame. file: the team's own logo
 const disc = (x, color) => `radial-gradient(ellipse 18.4% 42% at ${x}% 50%, ${color} 98%, transparent)`;
 const LOGO_PAINT = {
-  ferrari: { paint: "linear-gradient(90deg, #009246 44.6%, #fff 44.6% 55.4%, #ce2b37 55.4%) 0 0 / 100% 11.2% no-repeat, #FFF200", under: "#0a0c0b", clip: "polygon(34.5% 8%, 50% 5%, 65.5% 8%, 65.5% 35%, 62% 68%, 50% 94%, 38% 68%, 34.5% 35%)" },
-  red_bull: { paint: "#FF3B30", under: "#FFC72C", clip: "ellipse(16.4% 37.5% at 50% 50%)" },
+  ferrari: { file: "./images/teams-color/ferrari.svg" },
+  red_bull: { file: "./images/teams-color/red_bull.svg" },
   bmw_sauber: { paint: "#fff", under: "radial-gradient(ellipse 9% 20.6% at 50% 50%, #1C82D8 98%, #14181C)", clip: "ellipse(21.8% 49.8% at 50% 50%)" },
   alfa: { paint: "radial-gradient(ellipse 20.2% 46.2% at 50% 50%, transparent 98%, #12284C), linear-gradient(90deg, #fff 50%, #00753A 50%)", under: "linear-gradient(90deg, #C8102E 50%, #DCEBF5 50%)", clip: "ellipse(21.8% 49.8% at 50% 50%)" },
   lambo: { paint: "#F2C94C", under: "#0a0c0b", clip: "polygon(33% 9%, 50% 3%, 67% 9%, 66.5% 35%, 61% 70%, 50% 95%, 39% 70%, 33.5% 35%)" },
