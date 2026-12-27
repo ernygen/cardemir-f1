@@ -176,7 +176,13 @@ async function loadSeasonRaw(year) {
     const res = await fetch(new URL(`../data/${year}.json`, import.meta.url));
     if (res.ok) return await res.json();
   } catch { /* no snapshot: use the API */ }
-  return fetchSeasonRaw(year);
+  const raw = await fetchSeasonRaw(year);
+  // The API gets a new calendar months after F1 announces it: until then use the saved one, if there is one (data/calendar-<year>.json)
+  if (!raw.schedJson.MRData.RaceTable.Races?.length) {
+    const res = await fetch(new URL(`../data/calendar-${year}.json`, import.meta.url)).catch(() => null);
+    if (res?.ok) raw.schedJson = await res.json();
+  }
+  return raw;
 }
 
 export async function loadSeason(year) {

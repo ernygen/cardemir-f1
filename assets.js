@@ -220,7 +220,7 @@ export function eraPhoto(year, id) {
 }
 export const hasTeam = (id) => Boolean(TEAM_META[id]);
 
-// Track cards (formula1.com/en/racing/2026) — circuitId -> card slug
+// Track cards (formula1.com/en/racing/2026; the 2026 card of Saudi Arabia only says "Called off") — circuitId -> card slug
 const TRACK_CARD = {
   albert_park: "australia", shanghai: "china", suzuka: "japan", miami: "miami",
   villeneuve: "canada", monaco: "monaco", catalunya: "spain", red_bull_ring: "austria",
@@ -228,13 +228,13 @@ const TRACK_CARD = {
   zandvoort: "netherlands", monza: "italy", madring: "spain", baku: "azerbaijan",
   sepang: "bahrain", marina_bay: "singapore", americas: "united-states",
   rodriguez: "mexico", interlagos: "brazil", vegas: "las-vegas",
-  losail: "qatar", yas_marina: "abu-dhabi",
+  losail: "qatar", yas_marina: "abu-dhabi", bahrain: "bahrain", jeddah: "saudi-arabia",
 };
 
 export function trackCardPhoto(circuitId) {
   const s = TRACK_CARD[circuitId];
   if (!s) return null;
-  return `${IMG}/c_lfill,w_720/q_auto/${VER}/fom-website/static-assets/2026/races/card/${s}.webp`;
+  return `${IMG}/c_lfill,w_720/q_auto/${VER}/fom-website/static-assets/${s === "saudi-arabia" ? 2027 : 2026}/races/card/${s}.webp`;
 }
 
 const livery = (id, year) => year && COLOR_UNTIL[id]?.find(([last]) => Number(year) <= last);

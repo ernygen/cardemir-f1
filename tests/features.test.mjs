@@ -310,3 +310,23 @@ test("teamColor: the livery of that year, visible on the dark page", async () =>
     for (const id of ids) assert.ok((lum(teamColor(id, y)) + 0.05) / 0.054 > 2.5, `${id} ${y}`);
   }
 });
+
+test("2027: the saved calendar shows until the API has one, then the API wins", async () => {
+  const { loadSeason } = await import("../providers/f1ApiProvider.js");
+  const saved = readFileSync(new URL("../data/calendar-2027.json", import.meta.url), "utf8");
+  const api = { MRData: { total: "0", RaceTable: { Races: [] } } };
+  const real = globalThis.fetch;
+  const ok = (body) => ({ ok: true, status: 200, json: async () => body });
+  globalThis.fetch = async (url) => String(url).includes("api.jolpi.ca") ? ok(api)
+    : String(url).endsWith("calendar-2027.json") ? ok(JSON.parse(saved)) : { ok: false, status: 404 };
+  try {
+    const d = await loadSeason("2027");
+    assert.equal(d.schedule.length, 24);
+    assert.equal(d.schedule.filter((s) => s.sprint).length, 10);
+    assert.deepEqual(d.schedule.map((s) => s.round), [...Array(24).keys()].map((i) => i + 1));
+    assert.deepEqual(d.schedule.map((s) => s.date), d.schedule.map((s) => s.date).sort());
+    assert.equal(d.events.length, 0);
+    api.MRData.RaceTable.Races = JSON.parse(saved).MRData.RaceTable.Races.slice(0, 3);
+    assert.equal((await loadSeason("2027")).schedule.length, 3);
+  } finally { globalThis.fetch = real; }
+});
