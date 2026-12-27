@@ -148,6 +148,10 @@ img.wiload:not([src]) { visibility:hidden; }
 /* Race facts, champions: big picture and big number */
 .podium { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; margin-bottom:28px; }
 .pod { display:flex; align-items:center; gap:18px; padding:14px 18px 14px 14px; border:1px solid var(--border); background:linear-gradient(90deg, color-mix(in srgb, var(--team) 26%, transparent), transparent 70%); }
+.podium.two { grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); }
+.pod .board { display:block; }
+.cup { flex:none; width:auto; height:150px; margin-left:auto; }
+.sys .podval { margin-top:auto; }
 .podname { font-size:1.2rem; font-weight:600; line-height:1.3; }
 .podval { margin-top:6px; font-size:28px; white-space:normal; }
 
@@ -282,7 +286,11 @@ td.colActive { background:var(--row); }
   .step:first-child .place { font-size:52px; }
   .board { font-size:.875rem; }
   .board .given { font-size:1rem; }
-  .board .family { font-size:1.25rem; }
+  .step .board .family { font-size:1.25rem; }
+  .two .cardphoto { width:104px; height:130px; }
+  .two .logo.lg { width:104px; }
+  .two .pod { gap:12px; }
+  .cup { height:72px; }
   .board b { font-size:1rem; }
   .step .podval { font-size:20px; }
   body { padding-inline:8px; }

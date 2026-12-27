@@ -409,12 +409,16 @@ function aboutHtml(key, ev) {
     <div><h2>How do you score?</h2><p>${typeof e.points === "function" ? e.points(Number(S.season)) : e.points}</p></div>
     ${ex ? `<div><h2>Example</h2><p>${esc(ex)}</p></div>` : ""}</section>`;
 }
+// Name in our own letters: given name small, family name in Cardy
+function boardName(x) {
+  return x.family && x.name.endsWith(x.family)
+    ? `<span class="given">${esc(x.name.slice(0, -x.family.length).trim())}</span> <b class="family">${esc(x.family)}</b>` : `<b class="family">${esc(x.name)}</b>`;
+}
 // The top three with a big picture. show: how the score is written
 // The top three on podium steps, as after a race: flag above, winner in the middle and highest, name on the front of the step
 function podiumHtml(rows, isD, show) {
   return `<section class="stage" aria-label="Top three">${rows.slice(0, 3).map((x) => {
-    const split = isD && x.family && x.name.endsWith(x.family);
-    const name = split ? `<span class="given">${esc(x.name.slice(0, -x.family.length).trim())}</span> <b class="family">${esc(x.family)}</b>` : `<b>${esc(x.name)}</b>`;
+    const name = isD ? boardName(x) : `<b>${esc(x.name)}</b>`;
     return `<div class="step" style="--team:${teamColor(isD ? x.teamId : x.id)}">
       ${flagImg(isD ? x.nat : S.data.teamNat[x.id])}
       ${isD ? photoFor(x, "cardphoto") : logoFor(x.id, x.name, S.season, "xl")}
@@ -624,13 +628,14 @@ function historyHtml(d) {
   const c = api.getChampions(d);
   const y = SUMMARY.seasons[S.season];
   const chips = `<nav class="years" aria-label="Seasons">${seasonsSaved.map((s) => `<a class="year" href="${link({ season: s })}" data-stay ${s === S.season ? 'aria-current="true"' : ""}>${s}</a>`).join("")}</nav>`;
+  const cup = (f) => `<img class="cup" src="./images/trophies/${f}.webp" width="207" height="400" alt="">`;
   const champs = `<section class="podium two">
-    ${c.driver ? `<div class="pod" style="--team:${teamColor(c.driver.teamId)}">${photoFor(c.driver, "cardphoto")}<div><span class="mut">World champion</span><div class="podname">${flagImg(c.driver.nat)} ${driverLink(c.driver.id, c.driver.name)}</div><div class="mut">${teamLink(c.driver.teamId, c.driver.team)}</div><div class="num podval">${fmtPts(c.driver.value)} pts · ${c.driver.wins} wins</div></div></div>` : ""}
-    ${c.team ? `<div class="pod" style="--team:${teamColor(c.team.id)}">${logoFor(c.team.id, c.team.name, S.season, "lg")}<div><span class="mut">Champion team</span><div class="podname">${flagImg(d.teamNat[c.team.id])} ${teamLink(c.team.id, c.team.name)}</div><div class="num podval">${fmtPts(c.team.value)} pts · ${c.team.wins} wins</div></div></div>` : ""}</section>`;
+    ${c.driver ? `<div class="pod" style="--team:${teamColor(c.driver.teamId)}">${photoFor(c.driver, "cardphoto")}<div><span class="mut">World champion</span><a class="plain board" href="${link({ driver: c.driver.id })}">${boardName(c.driver)}</a><div class="mut">${flagImg(c.driver.nat)} ${teamLink(c.driver.teamId, c.driver.team)}</div><div class="num podval">${fmtPts(c.driver.value)}&nbsp;pts · ${c.driver.wins}&nbsp;wins</div></div>${cup("wdc")}</div>` : ""}
+    ${c.team ? `<div class="pod" style="--team:${teamColor(c.team.id)}">${logoFor(c.team.id, c.team.name, S.season, "lg")}<div><span class="mut">Champion team</span><a class="plain board" href="${link({ team: c.team.id })}">${boardName(c.team)}</a><div class="mut">${flagImg(d.teamNat[c.team.id])} ${esc(d.teamNat[c.team.id] || "")}</div><div class="num podval">${fmtPts(c.team.value)}&nbsp;pts · ${c.team.wins}&nbsp;wins</div></div>${cup("wcc")}</div>` : ""}</section>`;
   const other = y ? `<h2 class="title sech">Same season, other rules</h2><p class="intro">Who would have won ${S.season} under our own championships? Pick one to see its full table.</p>
     <div class="cards">${SYSTEMS.slice(1).map(([k, l, text]) => {
       const w = y.champions[k];
-      return `<div class="card sys"><a href="${systemHref(k, S.season)}"><b>${l}</b></a><span class="mut">${text}</span>${w ? driverCell({ ...(d.events.flatMap((e) => e.drivers).find((x) => x.id === w.id) || w) }) : ""}</div>`;
+      return `<div class="card sys"><a href="${systemHref(k, S.season)}"><b>${l}</b></a><span class="mut">${text}</span>${w ? driverCell({ ...(d.events.flatMap((e) => e.drivers).find((x) => x.id === w.id) || w) }) + `<div class="num podval">${MODE[k].show(w.value)} ${MODE[k].unit.toLowerCase()}</div>` : ""}</div>`;
     }).join("")}</div>` : "";
   const winners = `<h2 class="title sech">Race winners</h2>` + table(["Driver", "Team", "Wins", "Races won"], c.winners.filter((w) => matchQ(w.name, w.code, w.team)).map((w) =>
     `<tr><td>${driverCell({ ...w, ...d.events.flatMap((e) => e.drivers).find((x) => x.id === w.id) })}</td><td>${teamCell(w.teamId, w.team)}</td><td class="pts">${w.wins}</td><td>${w.races.map((r) => `<a class="racechip" href="${raceHref(r.round)}">${raceFlag(r)} ${esc(r.name.replace(" Grand Prix", ""))}</a>`).join("")}</td></tr>`));
