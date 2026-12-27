@@ -8,6 +8,9 @@ import { pointsSeries, chartSvg } from "./chart.js?v=14";
 import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
 import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor as colorIn, logoColor, boxColor, colorLogo, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
+import { CIRCUITS } from "./data/circuits.js?v=14";
+import { TRACKS } from "./data/trackWinners.js?v=14";
+import { trackStats } from "./trackStats.js?v=14";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
 
 const $ = (id) => document.getElementById(id);
@@ -32,7 +35,7 @@ const REAL_MODES = [
 const isOwn = (scoring) => scoring === "quali" || scoring === "nosprint"; // a championship of its own, not a points system
 const ROUND_TABS = new Set(["qr", "pg", "ters", "power"]);
 const cache = new Map();
-let S = { season: DEFAULT_SEASON, tab: "drivers", round: "", pgmode: "pg", driver: "", team: "", scoring: "official", powerSort: "pts", q: "", data: null, loading: false };
+let S = { season: DEFAULT_SEASON, tab: "drivers", round: "", pgmode: "pg", driver: "", team: "", track: "", scoring: "official", powerSort: "pts", q: "", data: null, loading: false };
 let TO_TOP = false; // a followed link starts at the top of the new page; Back keeps the place
 let PR_SELECTED_ROUND = null;
 let PR_EDITOR_OPEN = true;
@@ -64,17 +67,17 @@ async function loadSeason(season) {
 const RANGE = { min: Number(MIN_SEASON), max: Number(MAX_SEASON) };
 function readHash() {
   const h = parseHash(location.hash, RANGE);
-  Object.assign(S, { season: h.season, tab: h.tab, pgmode: h.mode, round: h.round, driver: h.driver, team: h.team, scoring: h.scoring });
+  Object.assign(S, { season: h.season, tab: h.tab, pgmode: h.mode, round: h.round, driver: h.driver, team: h.team, track: CIRCUITS[h.track] ? h.track : "", scoring: h.scoring });
 }
 const viewHash = () => formatHash({
-  season: S.season, tab: S.tab, driver: S.driver, team: S.team, scoring: S.tab === "drivers" || S.tab === "teams" ? S.scoring : "",
+  season: S.season, tab: S.tab, driver: S.driver, team: S.team, track: S.driver || S.team ? "" : S.track, scoring: S.tab === "drivers" || S.tab === "teams" ? S.scoring : "",
   mode: S.tab === "pg" ? S.pgmode : "", round: ROUND_TABS.has(S.tab) ? S.round : "", // only where the tab uses them
 });
 function syncHash() {
   const h = viewHash();
   if (h === location.hash) return;
   const cur = parseHash(location.hash, RANGE);
-  const push = cur.season !== S.season || cur.tab !== S.tab || cur.driver !== S.driver || cur.team !== S.team;
+  const push = cur.season !== S.season || cur.tab !== S.tab || cur.driver !== S.driver || cur.team !== S.team || cur.track !== S.track;
   history[push ? "pushState" : "replaceState"](null, "", h || location.pathname + location.search);
 }
 // Menu links carry the season, so they also work in a new tab
@@ -84,7 +87,7 @@ function markTab() {
     if (a.dataset.t === S.tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
   const [, label, title] = TABS.find(([k]) => k === S.tab);
-  $("title").textContent = S.driver ? "Driver profile" : S.team ? "Team profile" : title || label;
+  $("title").textContent = S.driver ? "Driver profile" : S.team ? "Team profile" : S.track ? "Circuit" : title || label;
 }
 function setMenu(open) {
   document.querySelector(".header").classList.toggle("open", open);
@@ -108,7 +111,7 @@ async function boot() {
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; // let the browser open a new tab
     e.preventDefault();
     S.tab = a.dataset.t;
-    S.driver = S.team = S.round = "";
+    S.driver = S.team = S.track = S.round = "";
     setMenu(false);
     render();
     window.scrollTo(0, 0);
@@ -151,7 +154,7 @@ async function boot() {
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if ($("menuButton").getAttribute("aria-expanded") === "true") { setMenu(false); $("menuButton").focus(); }
-    else if (S.driver || S.team) { S.driver = S.team = ""; render(); }
+    else if (S.driver || S.team || S.track) { S.driver = S.team = S.track = ""; render(); }
   });
   window.addEventListener("popstate", () => {
     const loaded = S.data && S.data.season;
@@ -185,7 +188,7 @@ async function refresh() {
 
 function fillRounds() {
   const sel = $("roundFilter");
-  const page = S.driver || S.team; // driver and team pages have nothing to filter
+  const page = S.driver || S.team || S.track; // driver, team and circuit pages have nothing to filter
   const records = S.tab === "records" && !page;
   $("seasonNav").style.visibility = records ? "hidden" : "";
   $("search").style.display = records || page ? "none" : "";
@@ -589,21 +592,70 @@ function racePage(d, R) {
     <p class="mut note">The last columns show what this result is worth in each championship.</p>`
     + table(["Finish", "Driver", "Team", "Start", "Gain", "F1 pts", "PGC", "Reverse", ...(hasPower ? ["Power"] : []), "Status"], rows), `${R.drivers.length} drivers`];
 }
+const trackHref = (id, season = S.season) => link({ season, tab: "tracks", track: id });
+const raceDate = (iso) => new Date(iso + "T12:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+// Picture of the circuit. A race not run yet has no Wikipedia page of its own (it leads to the season page and its photo): use the page of the Grand Prix
+function trackImg(s, ran) {
+  const scenic = trackCardPhoto(s.circuitId);
+  return scenic ? imgTag(scenic, s.circuit, "trackimg", 400) : wikiGpImg(ran ? S.season : "", s.name, s.wiki, "trackimg", s.circuit);
+}
 function tracksHtml(d) {
   const cards = d.schedule.filter((s) => matchQ(s.name, s.circuit, s.country)).map((s) => {
     const rd = d.rounds.find((r) => r.round === s.round);
     const sp = d.sprints.find((r) => r.round === s.round);
-    const scenic = trackCardPhoto(s.circuitId);
-    // A race not run yet has no Wikipedia page of its own (it leads to the season page and its photo): use the page of the Grand Prix
-    const img = scenic ? imgTag(scenic, s.name, "trackimg", 400) : wikiGpImg(rd ? S.season : "", s.name, s.wiki, "trackimg", s.name);
-    const won = (w, icon, label) => `<div class="twin">${sym(icon, label)} ${logoFor(w.teamId, w.team)} ${flagImg(w.nat)} ${driverLink(w.id, w.name)}</div>`;
-    return `<div class="tcard" ${rd ? `data-href="${raceHref(rd.key)}"` : ""}>
-      <div class="timg">${img}<span class="tround">R${s.round}</span>${sp ? `<a class="tsprint" href="${raceHref(sp.key)}">Sprint</a>` : s.sprint ? `<span class="tsprint">Sprint</span>` : ""}</div>
-      <div class="tbody"><div class="tname">${rd ? raceLink(rd) : `${flagImg(s.country)} ${esc(s.name)}`}</div>
-      <div class="tmeta">${esc(s.circuit)}</div>${rd?.winner ? won(rd.winner, "u", "Race winner") : `<div class="twin mut">${sym("s", "Race date")} ${esc(s.date)}</div>`}${sp?.winner ? won(sp.winner, "y", "Sprint winner") : ""}</div>
+    const href = CIRCUITS[s.circuitId] ? trackHref(s.circuitId) : rd && raceHref(rd.key); // seasons before 1991 have circuits without a page
+    const won = (ev, icon, label) => `<div class="twin">${sym(icon, label)} ${logoFor(ev.winner.teamId, ev.winner.team)} ${flagImg(ev.winner.nat)} ${driverLink(ev.winner.id, ev.drivers.find((x) => x.id === ev.winner.id).family)}<a class="tres" href="${raceHref(ev.key)}" aria-label="${esc(ev.name)}: full result">Result</a></div>`;
+    return `<div class="tcard" ${href ? `data-href="${href}"` : ""}>
+      <div class="timg">${trackImg(s, rd)}<span class="tround">R${s.round}</span>${s.sprint || sp ? `<span class="tsprint">Sprint</span>` : ""}</div>
+      <div class="tbody"><div class="tname">${flagImg(s.country)} ${href ? `<a class="plain" href="${href}">${esc(s.name)}</a>` : esc(s.name)}</div>
+      <div class="tmeta">${esc(s.circuit)}<br>${raceDate(s.date)}</div>${rd?.winner ? won(rd, "u", "Race winner") : ""}${sp?.winner ? won(sp, "y", "Sprint winner") : ""}</div>
     </div>`;
   });
   return [aboutHtml("tracks") + (cards.length ? `<div class="trackgrid">${cards.join("")}</div>` : `<div class="empty">No results</div>`), `${d.schedule.length} races`];
+}
+// One circuit: facts, who won most, every winner since 1950
+function trackPage(d, id) {
+  const [name, city, country, km, corners, lap, lapBy, lapYear] = CIRCUITS[id];
+  const here = d.schedule.filter((s) => s.circuitId === id);
+  const saved = TRACKS.wins[id];
+  // A season newer than the saved list: add its winners from the loaded results
+  const fresh = saved.some((w) => w[0] >= Number(S.season)) ? [] : here.flatMap((s) => {
+    const w = d.rounds.find((r) => r.round === s.round)?.winner;
+    return w ? [{ w, row: [Number(S.season), s.round, w.id, w.teamId, d.rounds.find((r) => r.round === s.round).drivers.find((x) => x.id === w.id).grid, s.name.replace(" Grand Prix", "")] }] : [];
+  });
+  const rows = [...saved, ...fresh.map((f) => f.row)];
+  const st = trackStats(rows);
+  const who = (did) => { const n = TRACKS.drivers[did], w = fresh.find((f) => f.w.id === did)?.w; return n ? { id: did, name: n[0], nat: n[1], wiki: n[2] && `https://en.wikipedia.org/wiki/${n[2]}` } : { id: did, name: w.name, nat: w.nat }; };
+  const teamName = (tid) => TRACKS.teams[tid] || fresh.find((f) => f.w.teamId === tid)?.w.team || tid;
+  const box = (label, value, note = "") => value ? `<div class="rkbox"><span class="mut">${label}</span><b class="num">${value}</b>${note ? `<span class="mut">${note}</span>` : ""}</div>` : "";
+  const facts = `<div class="rkgrid six">${[
+    box("Length", km.toFixed(3), "km"), box("Corners", corners),
+    box("Lap record", lap, lap && `${esc(lapBy)}, ${lapYear}`),
+    box("Grands Prix", st.races, st.first === st.last ? st.first : `${st.first} to ${st.last}`),
+    box("Won from first", st.races && Math.round((st.fromFirst / st.races) * 100) + "%", `${st.fromFirst} of ${st.races} race${st.races === 1 ? "" : "s"}`),
+    box("Won from furthest back", st.back && "P" + st.back[4], st.back && `${esc(who(st.back[2]).name)}, ${st.back[0]}`),
+  ].join("")}</div>`;
+  const season = here.map((s) => {
+    const rd = d.rounds.find((r) => r.round === s.round);
+    return `<p class="trackrace">${flagImg(s.country)} <b>${esc(s.name)} ${esc(S.season)}</b> <span class="mut">Round ${s.round} · ${raceDate(s.date)}</span>${rd ? `<a class="button" href="${raceHref(rd.key)}">Full result</a>` : ""}</p>`;
+  }).join("") || `<p class="trackrace mut">Not on the calendar in ${esc(S.season)}.</p>`;
+  const plural = (n) => `${n} win${n === 1 ? "" : "s"}`;
+  const top = `<section class="podium">${st.drivers.slice(0, 3).map((x) => { const p = who(x.id);
+    return `<div class="pod" style="--team:${teamColor(x.teamId, x.last)}">${photoByName({ ...p, teamId: x.teamId }, "cardphoto", x.last)}<div><span class="mut">Last won in ${x.last}</span><div class="podname">${flagImg(p.nat)} ${driverLink(x.id, p.name, x.last)}</div><div class="num podval">${plural(x.wins)}</div></div></div>`; }).join("")}</section>`;
+  const drivers = table(["#", "Driver", "Wins", "Last win"], st.drivers.slice(3, 13).map((x, i) => { const p = who(x.id);
+    return `<tr><td class="pos">${i + 4}</td><td><span class="who"><span>${flagImg(p.nat)} ${driverLink(x.id, p.name, x.last)}</span></span></td><td class="num">${x.wins}</td><td class="num">${x.last}</td></tr>`; }));
+  const teams = table(["#", "Team", "Wins", "Last win"], st.teams.slice(0, 10).map((x, i) =>
+    `<tr><td class="pos">${i + 1}</td><td>${teamCell(x.id, teamName(x.id), x.last)}</td><td class="num">${x.wins}</td><td class="num">${x.last}</td></tr>`));
+  const all = table(["Season", "Grand Prix", "Driver", "Team", "Start"], [...rows].reverse().map(([y, r, did, tid, grid, gp]) => { const p = who(did);
+    return `<tr><td class="num"><a class="plain" href="${raceHref(r, y)}">${y}</a></td><td>${esc(gp)}</td><td><span class="who"><span>${flagImg(p.nat)} ${driverLink(did, p.name, y)}</span></span></td><td>${teamCell(tid, teamName(tid), y)}</td><td class="num">${grid > 0 ? grid : "PL"}</td></tr>`; }));
+  const shot = here[0] || { circuitId: id, circuit: name, name, wiki: "" };
+  return [`<div class="trackhead"><div class="trackshot">${trackImg({ ...shot, circuit: name }, false)}</div>
+      <div>${nameTitle(name)}<div class="pmeta">${flagImg(country)} <span>${esc(city === country ? city : `${city}, ${country}`)}</span></div>${season}
+      <a class="button" href="${link({ tab: "tracks" })}">All tracks</a></div></div>
+    ${facts}
+    <h2 class="title sech">Most wins here</h2>${top}
+    <div class="cols even pair"><div><h2 class="title sech">${st.drivers.length > 3 ? "Drivers" : ""}</h2>${st.drivers.length > 3 ? drivers : ""}</div><div><h2 class="title sech">Teams</h2>${teams}</div></div>
+    <h2 class="title sech">Every winner</h2><p class="mut note">Pick a year to see the full result of that race. Start: starting place of the winner.</p>${all}`, ""];
 }
 
 // --- Power Rankings ---
@@ -780,7 +832,7 @@ function render() {
     records: recordsHtml,
   }[S.tab];
   // A season without a finished race has a calendar only
-  const [html, stat] = S.driver ? driverPage(d, S.driver) : S.team ? teamPage(d, S.team)
+  const [html, stat] = S.driver ? driverPage(d, S.driver) : S.team ? teamPage(d, S.team) : S.track ? trackPage(d, S.track)
     : d.events.length || S.tab === "tracks" || S.tab === "records" ? page()
       : [`<div class="card"><div class="cb">${esc(S.season)} has not started yet</div><div class="cm">Results appear here after the first race. <a href="${link({ tab: "tracks" })}">See the calendar</a></div></div>`, ""];
   if (S.tab === "qr" && R && !S.driver && !S.team) $("title").textContent = R.name;

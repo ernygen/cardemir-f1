@@ -1,0 +1,21 @@
+// Circuit page numbers from the winners' list. rows: [season, round, driver, team, starting place, Grand Prix], oldest first.
+// Two rows with the same season and round: a shared win (1950s). It counts for both drivers, but it is one race.
+export function trackStats(rows) {
+  const races = new Set(), drivers = new Map(), teams = new Map(), fromFirst = new Set();
+  let back = null;
+  const add = (map, id, key, row) => {
+    const x = map.get(id) || map.set(id, { id, races: new Set() }).get(id);
+    x.races.add(key); x.last = row[0]; x.teamId = row[3]; // the team of the latest win
+  };
+  for (const row of rows) {
+    const key = `${row[0]}-${row[1]}`;
+    races.add(key);
+    add(drivers, row[2], key, row);
+    add(teams, row[3], key, row);
+    if (row[4] === 1) fromFirst.add(key);
+    if (row[4] > (back?.[4] ?? 0)) back = row;
+  }
+  // Equal wins: the latest winner first
+  const top = (map) => [...map.values()].map(({ races: r, ...x }) => ({ ...x, wins: r.size })).sort((a, b) => b.wins - a.wins || b.last - a.last);
+  return { races: races.size, first: rows[0]?.[0], last: rows.at(-1)?.[0], drivers: top(drivers), teams: top(teams), fromFirst: fromFirst.size, back };
+}

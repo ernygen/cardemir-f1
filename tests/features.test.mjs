@@ -6,7 +6,7 @@ import { parseHash, formatHash, SCORING_KEYS } from "../urlState.js";
 const RANGE = { min: 1950, max: 2026 };
 
 test("url: round trip", () => {
-  const st = { season: "2008", tab: "pg", mode: "pgc", round: "18", driver: "", team: "", scoring: "official" };
+  const st = { season: "2008", tab: "pg", mode: "pgc", round: "18", driver: "", team: "", track: "", scoring: "official" };
   assert.deepEqual(parseHash(formatHash(st), RANGE), st);
 });
 
@@ -329,4 +329,33 @@ test("2027: the saved calendar shows until the API has one, then the API wins", 
     api.MRData.RaceTable.Races = JSON.parse(saved).MRData.RaceTable.Races.slice(0, 3);
     assert.equal((await loadSeason("2027")).schedule.length, 3);
   } finally { globalThis.fetch = real; }
+});
+
+test("trackStats: a shared win counts for both drivers but is one race", async () => {
+  const { trackStats } = await import("../trackStats.js");
+  const s = trackStats([[1951, 1, "a", "x", 1, "A"], [1951, 1, "b", "x", 7, "A"], [1990, 3, "a", "y", 1, "A"], [1991, 3, "c", "y", 12, "A"]]);
+  assert.deepEqual([s.races, s.first, s.last, s.fromFirst, s.back[2]], [3, 1951, 1991, 2, "c"]);
+  assert.deepEqual(s.drivers.map((x) => [x.id, x.wins, x.teamId]), [["a", 2, "y"], ["c", 1, "y"], ["b", 1, "x"]]);
+  assert.deepEqual(s.teams.map((x) => [x.id, x.wins]), [["y", 2], ["x", 1]]);
+});
+
+test("url: a circuit has its own page, only under Tracks", () => {
+  assert.equal(parseHash("#t=tracks&k=red_bull_ring", RANGE).track, "red_bull_ring");
+  assert.equal(parseHash("#t=drivers&k=monza", RANGE).track, "");
+  assert.equal(formatHash({ tab: "tracks", track: "monza" }), "#t=tracks&k=monza");
+});
+
+test("circuits: every circuit of the saved seasons has facts and winners, as the saved results have them", async () => {
+  const { CIRCUITS } = await import("../data/circuits.js");
+  const { TRACKS } = await import("../data/trackWinners.js");
+  for (let y = 1991; y <= 2026; y++) {
+    const raw = JSON.parse(readFileSync(new URL(`../data/${y}.json`, import.meta.url), "utf8"));
+    const won = new Map(raw.resRows.filter((r) => r.row.position === "1").map((r) => [r.round, r.row.Driver.driverId]));
+    for (const r of raw.schedJson.MRData.RaceTable.Races) {
+      const id = r.Circuit.circuitId;
+      assert.ok(CIRCUITS[id], id);
+      if (won.has(Number(r.round))) assert.ok(TRACKS.wins[id].some((w) => w[0] === y && w[1] === Number(r.round) && w[2] === won.get(Number(r.round))), `${id} ${y}`);
+    }
+  }
+  for (const w of Object.values(TRACKS.wins).flat()) assert.ok(TRACKS.drivers[w[2]] && TRACKS.teams[w[3]], w.join());
 });
