@@ -8,9 +8,9 @@ import { pointsSeries, chartSvg } from "./chart.js?v=14";
 import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
 import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor as colorIn, logoColor, boxColor, colorLogo, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
-import { CIRCUITS } from "./data/circuits.js?v=14";
+import { CIRCUITS, OLD_LAYOUTS } from "./data/circuits.js?v=14";
 import { TRACKS } from "./data/trackWinners.js?v=14";
-import { topWins, trackStats } from "./trackStats.js?v=14";
+import { layoutIn, layouts, topWins, trackStats } from "./trackStats.js?v=14";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
 
 const $ = (id) => document.getElementById(id);
@@ -601,7 +601,7 @@ function trackImg(s, ran) {
   const scenic = trackCardPhoto(s.circuitId);
   return scenic ? imgTag(scenic, s.circuit, "trackimg", 400) : wikiGpImg(ran ? S.season : "", s.name, s.wiki, "trackimg", s.circuit);
 }
-const trackMap = (id, name) => `<span class="trackmap" role="img" aria-label="Layout of ${esc(name)}" style="--map:url(images/tracks/${id}.svg)"></span>`;
+const trackMap = (file, name) => `<span class="trackmap" role="img" aria-label="Layout of ${esc(name)}" style="--map:url(images/tracks/${file}.svg)"></span>`;
 const mostWins = (id) => topWins(trackStats(TRACKS.wins[id]).drivers, (x) => TRACKS.drivers[x][0]);
 // The season in numbers, from its schedule and results
 function tracksFacts(d) {
@@ -631,8 +631,6 @@ function otherTracks(d) {
   return tiles.length ? `<h2 class="title sech">Not in ${esc(S.season)}</h2><p class="mut note">Other circuits F1 has raced on since 1991, the most used first.</p><div class="trackgrid tiles">${tiles.join("")}</div>` : "";
 }
 function tracksHtml(d) {
-  // shortcut: the drawings show the last layout, so older seasons get none, until the older layouts are here
-  const maps = Number(S.season) >= 2023;
   const cards = d.schedule.filter((s) => matchQ(s.name, s.circuit, s.country, CIRCUITS[s.circuitId]?.[1])).map((s) => {
     const rd = d.rounds.find((r) => r.round === s.round);
     const sp = d.sprints.find((r) => r.round === s.round);
@@ -641,7 +639,7 @@ function tracksHtml(d) {
     return `<div class="tcard" ${href ? `data-href="${href}"` : ""}>
       <div class="timg">${trackImg(s, rd)}<span class="tround">R${s.round}</span>${s.sprint || sp ? `<span class="tsprint">Sprint</span>` : ""}</div>
       <div class="tbody"><div class="tname">${flagImg(s.country)} ${href ? `<a class="plain" href="${href}">${esc(s.name)}</a>` : esc(s.name)}</div>
-      ${maps && CIRCUITS[s.circuitId] ? trackMap(s.circuitId, s.circuit) : ""}<div class="tmeta">${esc(s.circuit)}<br>${raceDate(s.date)}${CIRCUITS[s.circuitId] && mostWins(s.circuitId) ? `<br>Most wins: ${esc(mostWins(s.circuitId))}` : ""}</div>${rd?.winner ? won(rd, "u", "Race winner") : ""}${sp?.winner ? won(sp, "y", "Sprint winner") : ""}</div>
+      ${CIRCUITS[s.circuitId] && layoutIn(s.circuitId, OLD_LAYOUTS[s.circuitId], Number(S.season)) ? trackMap(layoutIn(s.circuitId, OLD_LAYOUTS[s.circuitId], Number(S.season)), s.circuit) : ""}<div class="tmeta">${esc(s.circuit)}<br>${raceDate(s.date)}${CIRCUITS[s.circuitId] && mostWins(s.circuitId) ? `<br>Most wins: ${esc(mostWins(s.circuitId))}` : ""}</div>${rd?.winner ? won(rd, "u", "Race winner") : ""}${sp?.winner ? won(sp, "y", "Sprint winner") : ""}</div>
     </div>`;
   });
   const others = otherTracks(d);
@@ -682,12 +680,15 @@ function trackPage(d, id) {
     `<tr><td class="pos">${i + 1}</td><td>${teamCell(x.id, teamName(x.id), x.last)}</td><td class="num">${x.wins}</td><td class="num">${x.last}</td></tr>`));
   const all = table(["Season", "Grand Prix", "Driver", "Team", "Start"], [...rows].reverse().map(([y, r, did, tid, grid, gp]) => { const p = who(did);
     return `<tr><td class="num"><a class="plain" href="${raceHref(r, y)}">${y}</a></td><td>${esc(gp)}</td><td><span class="who"><span>${flagImg(p.nat)} ${driverLink(did, p.name, y)}</span></span></td><td>${teamCell(tid, teamName(tid), y)}</td><td class="num">${grid > 0 ? grid : "PL"}</td></tr>`; }));
+  const shapes = layouts(id, OLD_LAYOUTS[id], rows.map((r) => r[0]));
+  const shapesHtml = shapes.length < 2 ? "" : `<h2 class="title sech">Layouts</h2><p class="mut note">The shapes F1 raced on, newest first. Small changes are left out.</p>
+    <div class="trackgrid tiles">${shapes.map((x) => `<div class="tcard ttile">${trackMap(x.file, `${name}, ${x.years}`)}<span class="tbody"><span class="tname">${x.years}</span><span class="tmeta">${x.km || km} km</span></span></div>`).join("")}</div>`;
   const shot = here[0] || { circuitId: id, circuit: name, name, wiki: "" };
   return [`<div class="trackhead"><div class="trackshot">${trackImg({ ...shot, circuit: name }, false)}</div>
       <div>${nameTitle(name)}<div class="pmeta">${flagImg(country)} <span>${esc(city === country ? city : `${city}, ${country}`)}</span></div>${season}
       <a class="button" href="${link({ tab: "tracks" })}">All tracks</a></div>
       ${trackMap(id, name)}</div>
-    ${facts}
+    ${facts}${shapesHtml}
     <h2 class="title sech">Most wins here</h2>${top}
     <div class="cols even pair"><div><h2 class="title sech">${st.drivers.length > 3 ? "Drivers" : ""}</h2>${st.drivers.length > 3 ? drivers : ""}</div><div><h2 class="title sech">Teams</h2>${teams}</div></div>
     <h2 class="title sech">Every winner</h2><p class="mut note">Pick a year to see the full result of that race. Start: starting place of the winner.</p>${all}`, ""];

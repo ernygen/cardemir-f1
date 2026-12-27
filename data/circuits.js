@@ -49,3 +49,29 @@ export const CIRCUITS = {
   yeongam: ["Korea International Circuit", "Yeongam", "Korea", 5.615, 18, "1:39.605", "Sebastian Vettel", 2011],
   zandvoort: ["Circuit Zandvoort", "Zandvoort", "Netherlands", 4.259, 14, "1:11.097", "Lewis Hamilton", 2021],
 };
+
+// Layouts F1 used before the last one, where the eye sees a difference. id: [[drawing, km, [first year, last year], ...], ...]. No drawing: north not certain
+export const OLD_LAYOUTS = {
+  bahrain: [["bahrain_2010", 6.299, [2010, 2010]], ["bahrain_2020", 3.543, [2020, 2020]]],
+  fuji: [["fuji_1976", 4.359, [1976, 1977]]],
+  galvez: [["", , [1953, 1960]], ["galvez_1972", 3.353, [1972, 1973]], ["galvez_1974", 5.968, [1974, 1981]]],
+  hockenheimring: [["hockenheimring_1970", 6.823, [1970, 2001]]],
+  hungaroring: [["hungaroring_1986", 3.975, [1986, 2002]]],
+  indianapolis: [["indianapolis_1950", 4.023, [1950, 1960]]],
+  interlagos: [["interlagos_1973", 7.96, [1973, 1980]]],
+  jerez: [["jerez_1986", 4.218, [1986, 1990]]],
+  kyalami: [["", , [1967, 1985]]],
+  magny_cours: [["magny_cours_1991", 4.25, [1991, 2002]]],
+  marina_bay: [["marina_bay_2008", 5.063, [2008, 2022]]],
+  monaco: [["monaco_1950", 3.145, [1950, 1950], [1955, 1972]]],
+  monza: [["monza_1955", 10, [1955, 1956], [1960, 1961]]],
+  nurburgring: [["nurburgring_1951", 22.835, [1951, 1976]]],
+  phoenix: [["phoenix_1989", 3.8, [1989, 1990]]],
+  red_bull_ring: [["red_bull_ring_1970", 5.941, [1970, 1987]]],
+  ricard: [["ricard_1986", 3.812, [1986, 1990]]],
+  rodriguez: [["rodriguez_1963", 5, [1963, 1970]], ["rodriguez_1986", 4.421, [1986, 1992]]],
+  silverstone: [["silverstone_1950", 4.711, [1950, 1990]], ["silverstone_1991", 5.141, [1991, 2009]]],
+  spa: [["spa_1950", 14.1, [1950, 1970]]],
+  yas_marina: [["yas_marina_2009", 5.554, [2009, 2020]]],
+  zandvoort: [["zandvoort_1952", 4.193, [1952, 1985]]],
+};

@@ -375,3 +375,17 @@ test("circuits: every circuit has a drawing", async () => {
   const { CIRCUITS } = await import("../data/circuits.js");
   for (const id of Object.keys(CIRCUITS)) assert.match(readFileSync(new URL(`../images/tracks/${id}.svg`, import.meta.url), "utf8"), /viewBox="0 0 400 300"/, id);
 });
+
+test("layouts: the drawing of the year, and the years of each layout", async () => {
+  const { layoutIn, layouts } = await import("../trackStats.js");
+  const { CIRCUITS, OLD_LAYOUTS } = await import("../data/circuits.js");
+  const at = (id, y) => layoutIn(id, OLD_LAYOUTS[id], y);
+  assert.deepEqual([at("bahrain", 2010), at("bahrain", 2012), at("spa", 1970), at("spa", 2027), at("suzuka", 1991), at("kyalami", 1980), at("kyalami", 1992)],
+    ["bahrain_2010", "bahrain", "spa_1950", "spa", "suzuka", "", "kyalami"]);
+  assert.deepEqual(layouts("bahrain", OLD_LAYOUTS.bahrain, [2004, 2009, 2010, 2012, 2019, 2020, 2020, 2021]).map((x) => [x.file, x.years]),
+    [["bahrain", "2004 to 2009, 2012 to 2019, 2021"], ["bahrain_2020", "2020"], ["bahrain_2010", "2010"]]);
+  for (const [id, old] of Object.entries(OLD_LAYOUTS)) {
+    assert.ok(CIRCUITS[id], id);
+    for (const [file, km] of old) if (file) assert.ok(km > 0 && readFileSync(new URL(`../images/tracks/${file}.svg`, import.meta.url), "utf8").includes('viewBox="0 0 400 300"'), file);
+  }
+});
