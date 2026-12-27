@@ -26,11 +26,15 @@ test("sized: every image source is asked for the size it is shown at", () => {
 });
 
 test("driverPhotoYear: 2019-2023 in that year's kit, null where F1 has no photo", () => {
-  assert.match(driverPhotoYear(2023, "mercedes", "Lewis", "Hamilton"), /\/2023Drivers\/hamilton\.jpg$/);
-  assert.match(driverPhotoYear("2020", "haas", "Kevin", "Hülkenberg"), /\/2020Drivers\/hulkenberg\.jpg$/);
-  assert.match(driverPhotoYear(2023, "alphatauri", "Nyck", "de Vries"), /\/2023Drivers\/devries\.jpg$/);
+  assert.match(driverPhotoYear(2023, "mercedes", "Lewis", "Hamilton"), /\/2023_hamilton\.webp$/);
+  assert.match(driverPhotoYear("2020", "haas", "Kevin", "Hülkenberg"), /\/2020_hulkenberg\.webp$/);
+  assert.match(driverPhotoYear(2023, "alphatauri", "Nyck", "de Vries"), /\/2023_devries\.webp$/);
   assert.equal(driverPhotoYear(2023, "alphatauri", "Liam", "Lawson"), null);
   assert.equal(driverPhotoYear(2018, "mercedes", "Lewis", "Hamilton"), null);
+  const used = new Set();
+  for (let y = 2019; y <= 2023; y++) for (const ev of buildSeason(y, raw(y)).events) for (const x of ev.drivers) used.add(driverPhotoYear(y, x.teamId, x.given, x.family)?.split("/").pop());
+  used.delete(undefined);
+  assert.deepEqual([...used].sort(), readdirSync(new URL("../images/studio", import.meta.url)).sort()); // every photo exists and is used
 });
 
 test("eraPhoto: the photo of that time at a team; every file exists, is used and has a credit", () => {
