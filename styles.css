@@ -61,7 +61,7 @@ td.m1:not(.pos), td.m2:not(.pos), td.m3:not(.pos) { font-weight:600; }
 .tbar { display:inline-block; width:4px; min-height:28px; margin-right:6px; vertical-align:middle; }
 .plain { color:inherit; text-decoration:none; } /* a link inside data: looks like text, shows itself on hover */
 .plain:hover, .plain:focus-visible { color:var(--accent-small); text-decoration:underline; }
-.flag { display:inline-block; width:20px; height:15px; margin:0 2px; object-fit:cover; vertical-align:-1px; }
+.flag { display:inline-block; width:20px; height:15px; margin:0 4px 0 2px; object-fit:cover; vertical-align:-1px; }
 .sech .flag { width:28px; height:21px; }
 td > .flag:first-child { margin:0 6px 0 0; }
 .logo.own { padding:4px 0; } /* same visual size as F1's logos, which have air inside the file */
@@ -69,6 +69,8 @@ td > .flag:first-child { margin:0 6px 0 0; }
 .who.team { gap:8px; }
 td .logo:not(.chip) { object-position:left; } /* starts exactly under the Team header */
 @media (min-width:1000px) { .who > span { white-space:nowrap; } }
+/* A name on two lines: the second line starts under the name, not under the flag */
+@media (max-width:999px) { .who > span:has(> .flag) { padding-left:40px; text-indent:-40px; } .who > span > * { text-indent:0; } }
 
 /* Pictures. Photo widths are also in PHOTO_W (app.js): the source is asked for exactly this size */
 .dphoto { flex:none; width:56px; height:70px; object-fit:cover; object-position:top center; background:var(--fill); }
