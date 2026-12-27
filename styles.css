@@ -129,6 +129,7 @@ td.same { background:var(--fill); }
 .pmeta { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
 .phead { display:flex; align-items:center; gap:16px; margin-bottom:18px; padding-left:14px; border-left:4px solid; }
 .phead .name { margin-bottom:6px; }
+.name.noline { font-variant-ligatures:no-contextual; }
 .phead .button { margin-left:auto; }
 .phead .bigcar + .button { margin-left:0; }
 
