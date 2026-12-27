@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { buildSeason, computeTable } from "../providers/f1ApiProvider.js?v=14";
 import { sized, teamLogo, flagCode, driverPhotoYear, eraPhoto, oldCarPhoto } from "../assets.js";
 import { pointsSeries, chartSvg } from "../chart.js";
@@ -187,7 +187,7 @@ test("summary: podiums of drivers and teams, sprints not counted", () => {
 });
 
 test("team colours: every logo readable and every team apart, also for colour-blind eyes", async () => {
-  const { boxColor, logoColor, logoPaint } = await import("../assets.js");
+  const { boxColor, logoColor, colorLogo } = await import("../assets.js");
   assert.equal(logoColor("williams", 1999), "#FFFFFF"); // an old livery without a logo colour does not take today's
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const dot = (m, v) => m.map((row) => row.reduce((s, k, i) => s + k * v[i], 0));
@@ -209,7 +209,7 @@ test("team colours: every logo readable and every team apart, also for colour-bl
     const ids = [...new Set([...readFileSync(new URL(`../data/${y}.json`, import.meta.url), "utf8").matchAll(/"constructorId":\s*"(\w+)"/g)].map((m) => m[1]))];
     for (const [eye, m] of Object.entries(EYES)) {
       const see = (h) => dot(m, rgb(h)).map((v) => Math.min(1, Math.max(0, v)));
-      const teams = ids.map((id) => ({ id, box: see(boxColor(id, y)), logo: see(logoColor(id, y)), own: logoPaint(id, y) }));
+      const teams = ids.map((id) => ({ id, box: see(boxColor(id, y)), logo: see(logoColor(id, y)), own: colorLogo(id, y) }));
       for (const { id, own } of teams) if (!own && !(id === "toro_rosso" && y <= 2016)) assert.match(logoColor(id, y), /^#(FFFFFF|0A0C0B)$/);
       teams.forEach((a, i) => {
         if (!a.own && contrast(a.box, a.logo) < 3) bad.add(`${y} ${eye} ${a.id}: logo ${contrast(a.box, a.logo).toFixed(2)}`);
@@ -220,11 +220,15 @@ test("team colours: every logo readable and every team apart, also for colour-bl
   assert.deepEqual([...bad], []);
 });
 
-test("logoPaint: full colour only for logos that have it, only in their years", async () => {
-  const { logoPaint } = await import("../assets.js");
-  for (const id of ["ferrari", "red_bull"]) assert.ok(existsSync(new URL("../" + logoPaint(id, 2026).file, import.meta.url)));
-  assert.ok(logoPaint("ferrari", 2026) && logoPaint("jordan", 1995));
-  assert.equal(logoPaint("jordan", 1996), null); // from then on a word in one colour
-  assert.equal(logoPaint("toro_rosso", 2008), null); // would look like Red Bull
-  assert.equal(logoPaint("mclaren", 2026), null);
+test("colorLogo: own logos only where they fit, only in their years; every file is used", async () => {
+  const { colorLogo } = await import("../assets.js");
+  assert.equal(colorLogo("jordan", 1996), null); // from then on a word in one colour
+  assert.equal(colorLogo("toro_rosso", 2008), null); // would look like Red Bull
+  assert.equal(colorLogo("mclaren", 2026), null);
+  const used = new Set();
+  for (let y = 1991; y <= 2026; y++) for (const id of new Set([...readFileSync(new URL(`../data/${y}.json`, import.meta.url), "utf8").matchAll(/"constructorId":\s*"(\w+)"/g)].map((m) => m[1]))) {
+    const f = colorLogo(id, y);
+    if (f) used.add(f.split("/").pop());
+  }
+  assert.deepEqual([...used].sort(), readdirSync(new URL("../images/teams-color/", import.meta.url)).sort());
 });

@@ -243,7 +243,7 @@ export function isLight(hex) {
 // Box behind the logo: the team colour, unless the car's real colour is too dark (or too much like a rival's) for lines and text
 const BOX_COLOR = { fondmetal: "#5E1A1E", red_bull: "#0E1B47", footwork: "#F1EFEF", bmw_sauber: "#E6ECF4", pacific: "#C9D3DE" };
 // White would do here too, but black keeps them apart from a rival in the same colour
-const BLACK_LOGO = new Set(["team_lotus", "simtek", "prost", "toyota", "marussia"]);
+const BLACK_LOGO = new Set(["simtek", "toyota"]);
 export function boxColor(id, year) {
   const old = livery(id, year);
   return (old ? old[3] : BOX_COLOR[id]) || teamColor(id, year);
@@ -254,19 +254,16 @@ export function logoColor(id, year) {
   return old?.[2] || ((!old && BLACK_LOGO.has(id)) || isLight(boxColor(id, year)) ? BLACK : "#FFFFFF");
 }
 
-// Logos that really have more than one colour (Toro Rosso too, but it would look like Red Bull). paint: colours of the drawing itself; under: what shows through its holes, cut to clip. Places in % of the 64 × 28 frame. file: the team's own logo
-const disc = (x, color) => `radial-gradient(ellipse 18.4% 42% at ${x}% 50%, ${color} 98%, transparent)`;
-const LOGO_PAINT = {
-  ferrari: { file: "./images/teams-color/ferrari.svg" },
-  red_bull: { file: "./images/teams-color/red_bull.svg" },
-  bmw_sauber: { paint: "#fff", under: "radial-gradient(ellipse 9% 20.6% at 50% 50%, #1C82D8 98%, #14181C)", clip: "ellipse(21.8% 49.8% at 50% 50%)" },
-  alfa: { paint: "radial-gradient(ellipse 20.2% 46.2% at 50% 50%, transparent 98%, #12284C), linear-gradient(90deg, #fff 50%, #00753A 50%)", under: "linear-gradient(90deg, #C8102E 50%, #DCEBF5 50%)", clip: "ellipse(21.8% 49.8% at 50% 50%)" },
-  lambo: { paint: "#F2C94C", under: "#0a0c0b", clip: "polygon(33% 9%, 50% 3%, 67% 9%, 66.5% 35%, 61% 70%, 50% 95%, 39% 70%, 33.5% 35%)" },
-  jordan: { until: 1995, paint: "linear-gradient(90deg, #fff 50%, #00843D 50%)", under: `${disc(31.3, "#0B4FA8")}, ${disc(68.7, "#fff")}` },
+// The team's own logo, for those that really have more than one colour and can still be read this small. Toro Rosso is left out: it would look like Red Bull
+const COLOR_LOGO = {
+  ferrari: "ferrari.svg", red_bull: "red_bull.svg", bmw_sauber: "bmw_sauber.svg", team_lotus: "team_lotus.svg", lotus_racing: "lotus_racing.svg", lola: "lola.svg",
+  minardi_1993: "minardi_1997.svg", minardi_1997: "minardi_1997.svg", alfa: "alfa.webp", arrows: "arrows.webp", caterham: "caterham.webp", forti: "forti.webp",
+  hrt_2010: "hrt_2010.webp", jordan_1995: "jordan_1995.webp", lambo: "lambo.webp", ligier: "ligier.webp", marussia: "marussia.webp", prost: "prost.webp",
+  racing_point: "racing_point.webp", spyker: "spyker.webp", stewart: "stewart.webp",
 };
-export function logoPaint(id, year) {
-  const p = LOGO_PAINT[id];
-  return p && Number(year) <= (p.until || Infinity) ? p : null;
+export function colorLogo(id, year) {
+  const file = COLOR_LOGO[teamLogo(year, id)?.match(/(\w+)\.svg$/)[1]];
+  return file ? `./images/teams-color/${file}` : null;
 }
 
 // Old-season images: thumbnails from Ergast-provided Wikipedia links.
