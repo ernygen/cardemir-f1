@@ -5,6 +5,8 @@ export const SCALES = {
   s2010: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
   s2003: [10, 8, 6, 5, 4, 3, 2, 1],
   s1991: [10, 6, 4, 3, 2, 1],
+  s1961: [9, 6, 4, 3, 2, 1],
+  s1950: [8, 6, 4, 3, 2],
 };
 // The real points of a year, used by our own championships too
 export function pointsFor(year, sprint = false) {
@@ -13,12 +15,12 @@ export function pointsFor(year, sprint = false) {
   if (y >= 2010) return SCALES.s2010;
   if (y >= 2003) return SCALES.s2003;
   if (y >= 1991) return SCALES.s1991;
-  if (y >= 1961) return [9, 6, 4, 3, 2, 1];
-  return y === 1960 ? [8, 6, 4, 3, 2, 1] : [8, 6, 4, 3, 2];
+  if (y >= 1961) return SCALES.s1961;
+  return y === 1960 ? [8, 6, 4, 3, 2, 1] : SCALES.s1950;
 }
 export const SCORING_LABELS = [
   ["official", "Official"], ["s2010", "25-18-15… (2010+)"], ["s2003", "10-8-6… (2003–09)"],
-  ["s1991", "10-6-4… (1991–02)"],
+  ["s1991", "10-6-4… (1991–02)"], ["s1961", "9-6-4… (1961–90)"], ["s1950", "8-6-4… (1950–59)"],
 ];
 
 // Historic scales and qualifying score Grands Prix only (sprints didn't exist then); the official override is dropped.

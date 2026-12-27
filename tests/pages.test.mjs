@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { buildSeason, computeTable } from "../providers/f1ApiProvider.js?v=14";
-import { sized, teamLogo, flagCode, driverPhotoYear } from "../assets.js";
+import { sized, teamLogo, flagCode, driverPhotoYear, eraPhoto } from "../assets.js";
 import { pointsSeries, chartSvg } from "../chart.js";
 import { teamProfile } from "../profile.js";
 import { pathBox, frameBox } from "../scripts/logo-size.mjs";
@@ -31,10 +31,26 @@ test("driverPhotoYear: 2019-2023 in that year's kit, null where F1 has no photo"
   assert.equal(driverPhotoYear(2018, "mercedes", "Lewis", "Hamilton"), null);
 });
 
+test("eraPhoto: the photo of that time at a team; every file exists, is used and has a credit", () => {
+  assert.equal(eraPhoto("2008", "hamilton"), "./images/drivers/hamilton_2012.webp");
+  assert.equal(eraPhoto(2013, "hamilton"), "./images/drivers/hamilton_2018.webp");
+  assert.equal(eraPhoto(2019, "hamilton"), null);
+  assert.equal(eraPhoto(2008, "massa"), null);
+  const dir = new URL("../images/drivers/", import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith(".webp")).sort();
+  const ids = [...new Set(files.map((f) => f.replace(/_\d{4}\.webp$/, "")))];
+  const used = new Set(ids.flatMap((id) => Array.from({ length: 28 }, (_, i) => eraPhoto(1991 + i, id)?.split("/").pop())));
+  used.delete(undefined);
+  assert.deepEqual([...used].sort(), files);
+  const credits = readFileSync(new URL("credits.html", dir), "utf8");
+  assert.deepEqual(files.filter((f) => !credits.includes(f)), []);
+});
+
 test("teamLogo: a white logo for every team in the saved seasons, the older one for older years", () => {
   assert.equal(teamLogo(2008, "ferrari"), "./images/teams/ferrari.svg");
   assert.equal(teamLogo(2006, "spyker_mf1"), "./images/teams/mf1.svg");
   assert.equal(teamLogo(1997, "minardi"), "./images/teams/minardi_1997.svg");
+  assert.deepEqual([1993, 1994, 1995, 1996].map((y) => teamLogo(y, "minardi").match(/_(\d+)/)[1]), ["1993", "1995", "1995", "1997"]);
   const williams = [1999, 2000, 2006, 2007, 2014, 2026].map((y) => teamLogo(y, "williams").match(/williams(_\d+)?/)[0]);
   assert.deepEqual(williams, ["williams_1999", "williams_2005", "williams_2006", "williams_2013", "williams_2025", "williams"]);
   assert.equal(teamLogo("1998", "minardi"), "./images/teams/minardi.svg");
@@ -64,6 +80,8 @@ test("flags: every nationality and race country in the saved seasons has one", (
     for (const x of r.schedJson.MRData.RaceTable.Races) all.add(x.Circuit.Location.country);
   }
   assert.deepEqual([...all].filter((x) => !flagCode(x)), []);
+  const files = new Set(readdirSync(new URL("../images/flags/", import.meta.url)));
+  assert.deepEqual([...all].filter((x) => !files.has(flagCode(x) + ".svg")), []);
 });
 
 test("season data carries nationality and country", () => {

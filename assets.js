@@ -138,7 +138,7 @@ const TEAM_LOGO = new Set([
 ]);
 // Teams that changed their logo: the older files are <id>_<last year>.svg, oldest first
 const LOGO_UNTIL = {
-  mclaren: [1996], mercedes: [2025], minardi: [1997], rb: [2024], sauber: [2018],
+  bar: [1999], hrt: [2010], jordan: [1995], mclaren: [1996], mercedes: [2025], minardi: [1993, 1995, 1997], rb: [2024], sauber: [2018],
   williams: [1999, 2005, 2006, 2013, 2025],
 };
 // null: no logo here, a saved picture in a light box is used
@@ -162,6 +162,18 @@ export function driverPhotoYear(year, teamId, given, family) {
   const drv = (lettersOnly(given).slice(0, 3) + lettersOnly(family).slice(0, 3)).toLowerCase() + "01";
   if (!team || drv.length < 8) return null;
   return `${IMG}/${HEAD},w_440/q_auto/d_common:f1:2026:fallback:driver:2026fallbackdriverright.webp/${VER}/common/f1/${y}/${team}/${drv}/${y}${team}${drv}right.webp`;
+}
+// Before 2019: one photo per time at a team, images/drivers/<id>_<last year>.webp, oldest first (authors: images/drivers/credits.html)
+const ERA_PHOTO = {
+  alonso: [2006, 2007, 2009, 2014, 2018], bottas: [2016, 2018], brendon_hartley: [2018], ericsson: [2014, 2018], gasly: [2018],
+  grosjean: [2009, 2015, 2018], hamilton: [2012, 2018], hulkenberg: [2010, 2016, 2018], kevin_magnussen: [2016, 2018],
+  kubica: [2009, 2010], kvyat: [2014, 2015, 2017], leclerc: [2018], max_verstappen: [2015, 2018], ocon: [2016, 2018],
+  perez: [2013, 2018], raikkonen: [2006, 2009, 2013, 2018], ricciardo: [2013, 2018], sainz: [2016, 2018], sirotkin: [2018],
+  stroll: [2018], vandoorne: [2018], vettel: [2008, 2014, 2018],
+};
+export function eraPhoto(year, id) {
+  const last = ERA_PHOTO[id]?.find((y) => Number(year) <= y);
+  return last ? `./images/drivers/${id}_${last}.webp` : null;
 }
 export const hasTeam = (id) => Boolean(TEAM_META[id]);
 
@@ -345,5 +357,5 @@ Spanish Spain es|Swedish Sweden se|Swiss Switzerland ch|Thai th|Turkey tr|UAE ae
 export const flagCode = (name) => FLAG[name] || null;
 export function flagImg(name) {
   const c = flagCode(name);
-  return c ? `<img class="flag" src="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${c}.svg" alt="${name}" title="${name}" width="24" height="18" loading="lazy" onerror="this.remove()" />` : "";
+  return c ? `<img class="flag" src="./images/flags/${c}.svg" alt="${name}" title="${name}" width="24" height="18" loading="lazy" onerror="this.remove()" />` : "";
 }

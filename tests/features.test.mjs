@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseHash, formatHash } from "../urlState.js";
+import { parseHash, formatHash, SCORING_KEYS } from "../urlState.js";
 
 const RANGE = { min: 1950, max: 2026 };
 
@@ -94,7 +94,7 @@ test("records: tied title counts list the others", () => {
 });
 
 // --- alternative scoring ---
-import { rescore, SCALES, pointsFor } from "../scoring.js";
+import { rescore, SCALES, SCORING_LABELS, pointsFor } from "../scoring.js";
 import { computeTable, buildSeason } from "../providers/f1ApiProvider.js";
 
 const withSprint = () => {
@@ -115,6 +115,14 @@ test("scoring: official is identity", () => {
 test("scoring: s2003 scale on GP finish, sprints dropped, official override gone", () => {
   assert.deepEqual(SCALES.s2003, [10, 8, 6, 5, 4, 3, 2, 1]);
   assert.deepEqual(pts(rescore(withSprint(), "s2003")), { a: 10, b: 8, c: 6 });
+});
+
+test("scoring: every points system in the menu works and can be shared as a link", () => {
+  for (const [k] of SCORING_LABELS.slice(1)) {
+    assert.equal(pts(rescore(withSprint(), k)).a, SCALES[k][0]);
+    assert.ok(SCORING_KEYS.includes(k), k);
+  }
+  assert.deepEqual(pts(rescore(withSprint(), "s1950")), { a: 8, b: 6, c: 4 });
 });
 
 test("scoring: nosprint keeps official GP points", () => {

@@ -6,7 +6,7 @@ import { SUMMARY } from "./data/summary.js?v=14";
 import { rescore, hasChampionship, SCORING_LABELS } from "./scoring.js?v=14";
 import { pointsSeries, chartSvg } from "./chart.js?v=14";
 import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
-import { driverPhoto, driverPhotoYear, teamCarPhotoYear, teamLogo, trackCardPhoto, teamColor, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
+import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, teamLogo, trackCardPhoto, teamColor, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
 import { getPowerRankings, saveRoundPowerRankings, clearRoundPowerRankings, resetAllPowerRankings, parsePowerInput, formatPowerItems, exportPowerLine } from "./powerRankings.js?v=14";
 
@@ -358,12 +358,12 @@ const raceLink = (ev) => `${raceFlag(ev)} <a class="plain" href="${raceHref(ev.k
 
 // --- Pictures ---
 const PHOTO_W = { dphoto: 56, "dphoto sm": 44, cardphoto: 150 }; // CSS width of each photo box
-// Driver photo, never from another year's kit: 2026 cutout (2026), photo of that year (2019-2025),
+// Driver photo, never from another year's kit: 2026 cutout (2026), photo of that year (2019-2025), photo of that time (eraPhoto),
 // else saved Wikipedia portrait (data/images.js), else F1 headshot (~2014+), else live Wikipedia.
 function photoFor(x, cls, season = S.season) {
   const y = Number(season);
   const f1 = (y === 2026 && (driverPhoto(x.code) || driverPhoto(x.id)))
-    || driverPhotoYear(y, x.teamId, x.given, x.family)
+    || driverPhotoYear(y, x.teamId, x.given, x.family) || eraPhoto(y, x.id)
     || IMAGES.drivers[x.id] || f1Headshot(x.given, x.family, x.id);
   return f1 ? imgTag(f1, x.name, cls, PHOTO_W[cls]) : wikiImg(x.wiki, cls, x.name);
 }

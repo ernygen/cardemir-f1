@@ -3,7 +3,7 @@ import { DEFAULT_SEASON } from "./config.js?v=14";
 
 export const TAB_KEYS = ["tracks", "drivers", "teams", "qr", "pg", "ters", "power", "history", "records"];
 export const PG_MODE_KEYS = ["pg", "pgnn", "pgc", "pgns"];
-export const SCORING_KEYS = ["official", "s2010", "s2003", "s1991", "nosprint", "quali"];
+export const SCORING_KEYS = ["official", "s2010", "s2003", "s1991", "s1961", "s1950", "nosprint", "quali"];
 
 const DEFAULTS = { season: DEFAULT_SEASON, tab: "drivers", mode: "pg", round: "", driver: "", team: "", scoring: "official" };
 const KEYS = { season: "s", tab: "t", mode: "m", round: "r", driver: "d", team: "c", scoring: "sc" };
