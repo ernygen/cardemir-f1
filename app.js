@@ -6,7 +6,7 @@ import { SUMMARY } from "./data/summary.js?v=14";
 import { rescore, hasChampionship, SCORING_LABELS } from "./scoring.js?v=14";
 import { pointsSeries, chartSvg } from "./chart.js?v=14";
 import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
-import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackCardPhoto, teamColor as colorIn, logoColor, boxColor, colorLogo, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
+import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackPhoto, teamColor as colorIn, logoColor, boxColor, colorLogo, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
 import { CIRCUITS, OLD_LAYOUTS } from "./data/circuits.js?v=14";
 import { TRACKS } from "./data/trackWinners.js?v=14";
@@ -596,11 +596,8 @@ function racePage(d, R) {
 }
 const trackHref = (id, season = S.season) => link({ season, tab: "tracks", track: id });
 const raceDate = (iso) => new Date(iso + "T12:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-// Picture of the circuit. A race not run yet has no Wikipedia page of its own (it leads to the season page and its photo): use the page of the Grand Prix
-function trackImg(s, ran) {
-  const scenic = trackCardPhoto(s.circuitId);
-  return scenic ? imgTag(scenic, s.circuit, "trackimg", 400) : wikiGpImg(ran ? S.season : "", s.name, s.wiki, "trackimg", s.circuit);
-}
+// Seasons before 1991 have circuits without a photo here: Wikipedia's picture of that race
+const trackImg = (s) => CIRCUITS[s.circuitId] ? imgTag(trackPhoto(s.circuitId), s.circuit, "trackimg", 400) : wikiGpImg(S.season, s.name, s.wiki, "trackimg", s.circuit);
 const trackMap = (file, name) => `<span class="trackmap" role="img" aria-label="Layout of ${esc(name)}" style="--map:url(images/tracks/${file}.svg)"></span>`;
 const mostWins = (id) => topWins(trackStats(TRACKS.wins[id]).drivers, (x) => TRACKS.drivers[x][0]);
 // The season in numbers, from its schedule and results
@@ -626,9 +623,9 @@ function otherTracks(d) {
   const tiles = Object.keys(CIRCUITS).filter((id) => !here.has(id) && matchQ(...CIRCUITS[id].slice(0, 3)))
     .map((id) => ({ id, st: trackStats(TRACKS.wins[id]) })).sort((a, b) => b.st.races - a.st.races)
     .map(({ id, st }) => { const [name, city, country] = CIRCUITS[id];
-      return `<a class="tcard ttile" href="${trackHref(id)}">${trackMap(id, name)}<span class="tbody"><span class="tname">${flagImg(country)} ${esc(name)}</span>
-        <span class="tmeta">${esc(city)}<br>${st.races} race${st.races === 1 ? "" : "s"}, ${st.first === st.last ? st.first : `${st.first} to ${st.last}`}</span></span></a>`; });
-  return tiles.length ? `<h2 class="title sech">Not in ${esc(S.season)}</h2><p class="mut note">Other circuits F1 has raced on since 1991, the most used first.</p><div class="trackgrid tiles">${tiles.join("")}</div>` : "";
+      return `<a class="tcard tother" href="${trackHref(id)}"><span class="timg">${trackImg({ circuitId: id, circuit: name })}</span><span class="tbody"><span class="tname">${flagImg(country)} ${esc(name)}</span>
+        ${trackMap(id, name)}<span class="tmeta">${esc(city)}<br>${st.races} race${st.races === 1 ? "" : "s"}, ${st.first === st.last ? st.first : `${st.first} to ${st.last}`}</span></span></a>`; });
+  return tiles.length ? `<h2 class="title sech">Not in ${esc(S.season)}</h2><p class="mut note">Other circuits F1 has raced on since 1991, the most used first.</p><div class="trackgrid">${tiles.join("")}</div>` : "";
 }
 function tracksHtml(d) {
   const cards = d.schedule.filter((s) => matchQ(s.name, s.circuit, s.country, CIRCUITS[s.circuitId]?.[1])).map((s) => {
@@ -637,7 +634,7 @@ function tracksHtml(d) {
     const href = CIRCUITS[s.circuitId] ? trackHref(s.circuitId) : rd && raceHref(rd.key); // seasons before 1991 have circuits without a page
     const won = (ev, icon, label) => `<div class="twin">${sym(icon, label)} ${logoFor(ev.winner.teamId, ev.winner.team)} ${flagImg(ev.winner.nat)} ${driverLink(ev.winner.id, ev.drivers.find((x) => x.id === ev.winner.id).family)}<a class="tres" href="${raceHref(ev.key)}" aria-label="${esc(ev.name)}: full result">Result</a></div>`;
     return `<div class="tcard" ${href ? `data-href="${href}"` : ""}>
-      <div class="timg">${trackImg(s, rd)}<span class="tround">R${s.round}</span>${s.sprint || sp ? `<span class="tsprint">Sprint</span>` : ""}</div>
+      <div class="timg">${trackImg(s)}<span class="tround">R${s.round}</span>${s.sprint || sp ? `<span class="tsprint">Sprint</span>` : ""}</div>
       <div class="tbody"><div class="tname">${flagImg(s.country)} ${href ? `<a class="plain" href="${href}">${esc(s.name)}</a>` : esc(s.name)}</div>
       ${CIRCUITS[s.circuitId] && layoutIn(s.circuitId, OLD_LAYOUTS[s.circuitId], Number(S.season)) ? trackMap(layoutIn(s.circuitId, OLD_LAYOUTS[s.circuitId], Number(S.season)), s.circuit) : ""}<div class="tmeta">${esc(s.circuit)}<br>${raceDate(s.date)}${CIRCUITS[s.circuitId] && mostWins(s.circuitId) ? `<br>Most wins: ${esc(mostWins(s.circuitId))}` : ""}</div>${rd?.winner ? won(rd, "u", "Race winner") : ""}${sp?.winner ? won(sp, "y", "Sprint winner") : ""}</div>
     </div>`;
@@ -683,8 +680,7 @@ function trackPage(d, id) {
   const shapes = layouts(id, OLD_LAYOUTS[id], rows.map((r) => r[0]));
   const shapesHtml = shapes.length < 2 ? "" : `<h2 class="title sech">Layouts</h2><p class="mut note">The shapes F1 raced on, newest first. Small changes are left out.</p>
     <div class="trackgrid tiles">${shapes.map((x) => `<div class="tcard ttile">${trackMap(x.file, `${name}, ${x.years}`)}<span class="tbody"><span class="tname">${x.years}</span><span class="tmeta">${x.km || km} km</span></span></div>`).join("")}</div>`;
-  const shot = here[0] || { circuitId: id, circuit: name, name, wiki: "" };
-  return [`<div class="trackhead"><div class="trackshot">${trackImg({ ...shot, circuit: name }, false)}</div>
+  return [`<div class="trackhead"><div class="trackshot">${trackImg({ circuitId: id, circuit: name })}</div>
       <div>${nameTitle(name)}<div class="pmeta">${flagImg(country)} <span>${esc(city === country ? city : `${city}, ${country}`)}</span></div>${season}
       <a class="button" href="${link({ tab: "tracks" })}">All tracks</a></div>
       ${trackMap(id, name)}</div>

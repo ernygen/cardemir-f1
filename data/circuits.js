@@ -50,7 +50,7 @@ export const CIRCUITS = {
   zandvoort: ["Circuit Zandvoort", "Zandvoort", "Netherlands", 4.259, 14, "1:11.097", "Lewis Hamilton", 2021],
 };
 
-// Layouts F1 used before the last one, where the eye sees a difference. id: [[drawing, km, [first year, last year], ...], ...]. No drawing: north not certain
+// Layouts F1 used before the last one, where the eye sees a difference. id: [[drawing, km, [first year, last year], ...], ...]. No drawing: not certain how it stood
 export const OLD_LAYOUTS = {
   bahrain: [["bahrain_2010", 6.299, [2010, 2010]], ["bahrain_2020", 3.543, [2020, 2020]]],
   fuji: [["fuji_1976", 4.359, [1976, 1977]]],

@@ -227,21 +227,11 @@ export function eraPhoto(year, id) {
 }
 export const hasTeam = (id) => Boolean(TEAM_META[id]);
 
-// Track cards (formula1.com/en/racing/2026; the 2026 card of Saudi Arabia only says "Called off") — circuitId -> card slug
-const TRACK_CARD = {
-  albert_park: "australia", shanghai: "china", suzuka: "japan", miami: "miami",
-  villeneuve: "canada", monaco: "monaco", catalunya: "spain", red_bull_ring: "austria",
-  silverstone: "great-britain", spa: "belgium", hungaroring: "hungary",
-  zandvoort: "netherlands", monza: "italy", madring: "spain", baku: "azerbaijan",
-  sepang: "bahrain", marina_bay: "singapore", americas: "united-states",
-  rodriguez: "mexico", interlagos: "brazil", vegas: "las-vegas",
-  losail: "qatar", yas_marina: "abu-dhabi", bahrain: "bahrain", jeddah: "saudi-arabia",
-};
-
-export function trackCardPhoto(circuitId) {
-  const s = TRACK_CARD[circuitId];
-  if (!s) return null;
-  return `${IMG}/c_lfill,w_720/q_auto/${VER}/fom-website/static-assets/${s === "saudi-arabia" ? 2027 : 2026}/races/card/${s}.webp`;
+// Photo of a circuit: images/tracks/<circuitId>.webp. No free photo of two of them: F1's card picture
+const F1_CARD = { madring: "2026/races/card/spain", jeddah: "2027/races/card/saudi-arabia" };
+export function trackPhoto(circuitId) {
+  const card = F1_CARD[circuitId];
+  return card ? `${IMG}/c_lfill,w_720/q_auto/${VER}/fom-website/static-assets/${card}.webp` : `./images/tracks/${circuitId}.webp`;
 }
 
 const livery = (id, year) => year && COLOR_UNTIL[id]?.find(([last]) => Number(year) <= last);

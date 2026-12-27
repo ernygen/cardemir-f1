@@ -389,3 +389,11 @@ test("layouts: the drawing of the year, and the years of each layout", async () 
     for (const [file, km] of old) if (file) assert.ok(km > 0 && readFileSync(new URL(`../images/tracks/${file}.svg`, import.meta.url), "utf8").includes('viewBox="0 0 400 300"'), file);
   }
 });
+
+test("circuits: every circuit has a photo, saved here except the two without a free one", async () => {
+  const { CIRCUITS } = await import("../data/circuits.js");
+  const { trackPhoto } = await import("../assets.js");
+  const away = Object.keys(CIRCUITS).filter((id) => trackPhoto(id).startsWith("https:"));
+  assert.deepEqual(away, ["jeddah", "madring"]);
+  for (const id of Object.keys(CIRCUITS)) if (!away.includes(id)) assert.ok(readFileSync(new URL(`../${trackPhoto(id)}`, import.meta.url)).length > 5000, id);
+});
