@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { TEAMS, realTimeline, setYears, removeBar, addTeam, writeTimeline } from "../timelineRules.js";
-import { RACED, allLineups, place, release, seats, checkLineups, readAll } from "../lineupRules.js";
+import { RACED, allLineups, careers, seasons, place, release, seats, checkLineups, readAll } from "../lineupRules.js";
 
 const real = realTimeline();
 const none = allLineups(real, {});
@@ -62,4 +62,11 @@ test("a team that never raced gets the best drivers without a seat, and keeps th
   assert.ok(all[2008]["x-usf1"].includes("vettel"));
   assert.ok(all[2009]["x-usf1"].includes(all[2008]["x-usf1"].find((d) => d !== "vettel")));
   assert.ok(all[2009].red_bull.includes("vettel")); // his real move
+});
+
+test("careers: a new bar for another team or after a year out, sorted by debut, then by length", () => {
+  const c = careers({ 1996: { a: ["short", "x"] }, 1997: { a: ["x", null], b: ["late", null] }, 1998: { a: [null, null], b: ["x", null] }, 1999: { b: [null, null] }, 2000: { b: ["x", null] } });
+  assert.deepEqual([...c.keys()], ["x", "short", "late"]);
+  assert.deepEqual(c.get("x"), [{ team: "a", from: 1996, to: 1997 }, { team: "b", from: 1998, to: 1998 }, { team: "b", from: 2000, to: 2000 }]);
+  assert.equal(seasons(c.get("x")), 4);
 });

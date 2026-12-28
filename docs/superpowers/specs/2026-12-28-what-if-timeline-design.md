@@ -38,3 +38,8 @@ Approved by Eren on 2026-12-28 ("Evet, başla").
 
 - `NAMED_LOGOS` in `data/teams.js`: name -> file in `images/teams-named/`. The logo goes with the name, so another new name shows as text.
 - Made by Kalem. Ford and BMW are real logos, the other five are combinations made for this site (sources in `images/drivers/credits.html`).
+
+## Addition: drivers page (2026-12-28)
+
+- `drivers.html`: the line-ups turned around, a row per driver with a bar per team (`careers` in `lineupRules.js`). Sorted by first season, then by length. Read only: a bar opens that season in the line-ups (`lineups.html#2012`).
+- It reads the two saved keys of the other pages and follows them while they are open.

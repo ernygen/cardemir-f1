@@ -2,7 +2,7 @@
 import { FIRST, LAST } from "./data/teams.js?v=19";
 import { IMAGES } from "./data/images.js?v=14";
 import { realTimeline, teamsIn, findBar, nameOf, readTimeline, writeTimeline } from "./timelineRules.js?v=19";
-import { RACED, DRIVERS, allLineups, place, release, seats, checkLineups, readAll } from "./lineupRules.js?v=21";
+import { RACED, DRIVERS, allLineups, place, release, seats, checkLineups, readAll } from "./lineupRules.js?v=22";
 import { esc, teamLook } from "./teamLook.js?v=20";
 import { driverPhoto, driverPhotoYear, eraPhoto, f1Headshot, imgTag, flagImg } from "./assets.js?v=14";
 
@@ -13,7 +13,7 @@ const stored = (key) => { try { return localStorage.getItem(key); } catch { retu
 const parsed = (text) => { try { return JSON.parse(text); } catch { return null; } };
 
 let rows = readTimeline(stored(TIMELINE)) || realTimeline();
-let saved = {}, year = FIRST, picked = null, find = "";
+let saved = {}, year = RACED[location.hash.slice(1)] ? +location.hash.slice(1) : FIRST, picked = null, find = "";
 const past = [];
 const old = stored(KEY);
 if (old) {
@@ -206,3 +206,4 @@ $("file").addEventListener("change", async (e) => {
 });
 
 draw();
+if (year !== FIRST) goTo(year); // from the drivers page: also scrolls the seasons

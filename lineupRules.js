@@ -72,6 +72,20 @@ export function allLineups(rows, saved) {
   return out;
 }
 
+// The seasons turned around: driver id -> [{ team, from, to }], a new entry for every change of team or year out. Longest career first within a debut year
+export function careers(all) {
+  const out = new Map();
+  for (const [y, lineup] of Object.entries(all)) for (const [team, pair] of Object.entries(lineup)) for (const d of pair) {
+    if (!d) continue;
+    if (!out.has(d)) out.set(d, []);
+    const last = out.get(d).at(-1);
+    if (last?.team === team && last.to === y - 1) last.to = +y;
+    else out.get(d).push({ team, from: +y, to: +y });
+  }
+  return new Map([...out].sort(([, a], [, b]) => a[0].from - b[0].from || seasons(b) - seasons(a)));
+}
+export const seasons = (stints) => stints.reduce((n, s) => n + s.to - s.from + 1, 0);
+
 // A driver into a seat; one who has another seat swaps places with whoever is here
 export function place(lineup, team, seat, driver) {
   const here = lineup[team][seat];
