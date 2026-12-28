@@ -52,7 +52,7 @@ select, input, textarea { border:1px solid #6f8a84; background-color:var(--ink);
 .note { margin-block:-4px 12px; font-size:.875rem; }
 .empty { padding:18px; color:var(--iron); text-align:center; }
 .nextrace { margin-bottom:14px; padding:10px 14px; border:1px solid var(--accent); }
-.nextrace[hidden] { display:none; }
+.nextrace[hidden], .controls[hidden] { display:none; }
 .sech { margin:40px 0 18px; }
 .sech:first-child { margin-top:8px; }
 

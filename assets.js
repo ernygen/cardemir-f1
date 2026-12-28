@@ -28,6 +28,9 @@ const OLD_TEAM_COLOR = {
   lotus_racing: "#1F7A3E", hrt: "#A79B7B", virgin: "#D6415B", lotus_f1: "#D4AF37", marussia: "#C7473C", caterham: "#23874F", manor: "#5C9DFF",
   tyrrell: "#DCE6F2", ligier: "#2380DC", team_lotus: "#2F8F4E", brabham: "#5E7BD6", footwork: "#E8505B", larrousse: "#7A5CD6",
   leyton: "#4FD1C5", march: "#4FD1C5", dallara: "#B0262A", lola: "#C4557A", lambo: "#3F55B5", ags: "#8FB4D9", fondmetal: "#D9534F",
+  penske: "#D8434E", shadow: "#B8B8B8", surtees: "#E9EEF2", fittipaldi: "#F7D417", ensign: "#C7473C", wolf: "#B8944A", hesketh: "#7F97E0", ats: "#FFD200",
+  theodore: "#E9574B", osella: "#3F7FD0", toleman: "#5B7BFF", ram: "#2F9673", spirit: "#4C8BF5", zakspeed: "#E0402F", coloni: "#F2E14C", rial: "#2F7FD0",
+  eurobrun: "#F58220", onyx: "#4C6EF5",
   "brabham-alfa_romeo": "#D8434E", "brabham-ford": "#5E7BD6", moda: "#9AA0A6", simtek: "#9B6BD3", pacific: "#6FA8DC", forti: "#F2D13D", stewart: "#E9EEF2",
   alfa: "#C92D4B", racing_point: "#F596C8", alphatauri: "#5B7BA6",
 };

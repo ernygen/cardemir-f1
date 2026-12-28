@@ -885,7 +885,7 @@ function render() {
       : GRID[S.season] && (S.tab === "drivers" || S.tab === "teams") ? [gridHtml(), ""]
       : [`<div class="card"><div class="cb">${esc(S.season)} has not started yet</div><div class="cm">Results appear here after the first race. <a href="${link({ tab: "tracks" })}">See the calendar</a></div></div>`, ""];
   if (S.tab === "qr" && R && !S.driver && !S.team) $("title").textContent = R.name;
-  document.querySelector(".controls").hidden = !d.events.length; // nothing to search or score yet
+  document.querySelector(".controls").hidden = html.includes("ggrid"); // the grid has nothing to search or score yet
   $("content").innerHTML = html;
   $("statLine").textContent = stat;
   if (S.tab === "drivers") initReach();

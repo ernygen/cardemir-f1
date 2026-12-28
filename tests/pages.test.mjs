@@ -175,7 +175,7 @@ test("drivers who did not qualify: on the lists with their team, never in a cham
   for (const [y, rounds] of Object.entries(NOT_RACED)) {
     const s = buildSeason(Number(y), raw(y)), n = Object.values(rounds).join(" ").split(" ").length;
     assert.equal(s.rounds.reduce((a, r) => a + (r.absent?.length || 0) + r.drivers.filter((x) => x.label).length, 0), n, y);
-    for (const r of s.rounds) for (const x of r.absent || []) assert.ok(teamLogo(y, x.teamId) && x.status, y + x.id);
+    for (const r of s.rounds) for (const x of r.absent || []) assert.ok(s.teamNat[x.teamId] && x.status, y + x.id);
   }
 });
 
