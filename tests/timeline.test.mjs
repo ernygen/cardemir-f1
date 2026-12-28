@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "../timelineRules.js";
+import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, setName, nameOf, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "../timelineRules.js";
 import { teamLogo } from "../assets.js";
 
 const real = realTimeline();
@@ -60,10 +60,20 @@ test("another row: only where the years are free; new place for a team or a whol
   for (const rows of [moveTo(real, "toyota", "ligier"), moveOut(real, "jordan", "ferrari")]) assert.deepEqual(readTimeline(writeTimeline(rows)), rows);
 });
 
+test("a new name stays with the team, empty gives the real one back", () => {
+  const rows = setName(real, "honda", "  Honda Racing ");
+  assert.equal(nameOf(findBar(rows, "honda")), "Honda Racing");
+  assert.equal(nameOf(findBar(real, "honda")), "Honda");
+  for (const next of [setYears(rows, "honda", 2006, 2026), moveOut(rows, "honda"), readTimeline(writeTimeline(rows))]) assert.equal(nameOf(findBar(next, "honda")), "Honda Racing");
+  assert.deepEqual(setName(rows, "honda", " "), real);
+  assert.deepEqual(setName(rows, "honda", "Honda"), real);
+  assert.equal(findBar(setName(real, "honda", "x".repeat(99)), "honda").name.length, 40);
+});
+
 test("files: a saved one opens the same, a wrong one is refused", () => {
   assert.deepEqual(readTimeline(writeTimeline(real)), real);
   const bars = (...b) => JSON.stringify({ rows: [{ id: "a", bars: b }] });
   const ok = { id: "jordan", from: 1996, to: 2000 };
   assert.ok(readTimeline(bars(ok)));
-  for (const bad of ["", "null", "{}", '{"rows":[null]}', bars(), bars(null), bars(ok, ok), bars({ ...ok, id: "<img>" }), bars({ ...ok, to: 2099 }), bars({ ...ok, from: "1996" }), bars(ok, { id: "mf1", from: 1999, to: 2001 })]) assert.equal(readTimeline(bad), null, bad);
+  for (const bad of ["", "null", "{}", '{"rows":[null]}', bars(), bars(null), bars(ok, ok), bars({ ...ok, id: "<img>" }), bars({ ...ok, to: 2099 }), bars({ ...ok, from: "1996" }), bars({ ...ok, name: 5 }), bars({ ...ok, name: " " }), bars({ ...ok, name: "x".repeat(41) }), bars(ok, { id: "mf1", from: 1999, to: 2001 })]) assert.equal(readTimeline(bad), null, bad);
 });

@@ -1,6 +1,6 @@
 // The what-if timeline page: draws the rows, and turns drags and clicks into the edits of timelineRules.js
 import { FIRST, LAST } from "./data/teams.js?v=14";
-import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, isFree, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "./timelineRules.js?v=15";
+import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, isFree, setName, nameOf, NAME_MAX, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "./timelineRules.js?v=16";
 import { teamLogo, logoColor, boxColor, colorLogo, isLight } from "./assets.js?v=14";
 
 const KEY = "cardemir-f1-timeline";
@@ -35,25 +35,27 @@ function change(next, text = "") {
   draw();
 }
 
+const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`); // names are typed in or come from a file
+const called = (id) => nameOf(findBar(rows, id));
 const span = (b) => (b.from === b.to ? `${b.from}` : `${b.from} to ${b.to}`);
 
 function barHtml(bar, alone) {
-  const t = TEAMS.get(bar.id);
-  let box = t.color, ink, inside = t.name, side = "";
+  const t = TEAMS.get(bar.id), name = esc(nameOf(bar));
+  let box = t.color, ink, inside = name, side = "", small = "";
   if (t.team) {
     box = boxColor(t.team, bar.to);
     ink = logoColor(t.team, bar.to);
     const own = colorLogo(t.team, bar.to);
-    inside = `<span class="logo" style="${own ? `background-image:url(${own})` : `background-color:${ink};--logo:url(${teamLogo(bar.to, t.team)})`}"></span>`;
-  } else {
-    ink = isLight(box) ? "#0A0C0B" : "#FFFFFF";
-    if (alone && (bar.to - bar.from + 1) * 4 < t.name.length) { // no room for the name: beside the bar
+    if (!bar.name) inside = `<span class="logo" style="${own ? `background-image:url(${own})` : `background-color:${ink};--logo:url(${teamLogo(bar.to, t.team)})`}"></span>`;
+  } else ink = isLight(box) ? "#0A0C0B" : "#FFFFFF";
+  if (inside === name && (bar.to - bar.from + 1) * 4 < nameOf(bar).length) { // no room for the name: beside the bar, or small when others are there
+    if (alone) {
       inside = "";
-      side = `<span class="tl-side${bar.to > LAST - 6 ? " left" : ""}">${t.name}</span>`;
-    }
+      side = `<span class="tl-side${bar.to > LAST - 6 ? " left" : ""}">${name}</span>`;
+    } else small = " small";
   }
   return `<div class="tl-bar${bar.id === selected ? " on" : ""}" style="grid-column:${bar.from - FIRST + 1} / ${bar.to - FIRST + 2};--box:${box};--ink-on:${ink}">
-    <button type="button" class="tl-pick" data-id="${bar.id}" aria-pressed="${bar.id === selected}" aria-label="${t.name}, ${span(bar)}" title="${t.name}, ${span(bar)}">${inside}</button>
+    <button type="button" class="tl-pick${small}" data-id="${bar.id}" aria-pressed="${bar.id === selected}" aria-label="${name}, ${span(bar)}" title="${name}, ${span(bar)}">${inside}</button>
     <span class="tl-end from" data-drag="${bar.id}"></span><span class="tl-end to" data-drag="${bar.id}"></span>${side}</div>`;
 }
 
@@ -70,9 +72,9 @@ function drawEditor() {
   if (!bar) { selected = null; return; }
   const options = (on, ok) => YEARS.filter(ok).map((y) => `<option${y === on ? " selected" : ""}>${y}</option>`).join("");
   const own = rows.find((r) => r.bars.includes(bar)), at = rows.indexOf(own);
-  const rowName = (r) => [...new Set([r.bars[0], r.bars.at(-1)].map((b) => TEAMS.get(b.id).name))].join(" to ");
-  const places = rows.filter((r) => r === own || isFree(r, bar)).map((r) => `<option value="${r.id}"${r === own ? " selected" : ""}>${rowName(r)}</option>`).join("");
-  $("editor").innerHTML = `<b>${TEAMS.get(bar.id).name}</b>
+  const rowName = (r) => [...new Set([r.bars[0], r.bars.at(-1)].map(nameOf))].join(" to ");
+  const places = rows.filter((r) => r === own || isFree(r, bar)).map((r) => `<option value="${r.id}"${r === own ? " selected" : ""}>${esc(rowName(r))}</option>`).join("");
+  $("editor").innerHTML = `<label>Name<input id="name" value="${esc(nameOf(bar))}" placeholder="${TEAMS.get(bar.id).name}" maxlength="${NAME_MAX}" autocomplete="off" /></label>
     <label>From<select id="from">${options(bar.from, (y) => y <= bar.to)}</select></label>
     <label>To<select id="to">${options(bar.to, (y) => y >= bar.from)}</select></label>
     <label>Row<select id="row">${places}${own.bars.length > 1 ? `<option value="">Own row</option>` : ""}</select></label>
@@ -124,7 +126,7 @@ addEventListener("pointermove", (e) => {
   const next = setYears(drag.before, drag.id, from, to), now = findBar(rows, drag.id), then = findBar(next, drag.id);
   if (now.from === then.from && now.to === then.to) return;
   rows = next;
-  say(`${TEAMS.get(drag.id).name}: ${span(then)}`);
+  say(`${called(drag.id)}: ${span(then)}`);
   drawTimeline();
 });
 function drop(e) {
@@ -173,22 +175,35 @@ function land(e) {
   if (!on) return; // a click
   selected = id;
   if (next === rows) draw();
-  else change(next, `${TEAMS.get(id).name} moved.`);
+  else change(next, `${called(id)} moved.`);
 }
 addEventListener("pointerup", land);
 addEventListener("pointercancel", land);
 
+// The name changes on the timeline while it is typed; one Undo for all of it
+let naming = false;
+$("editor").addEventListener("focusin", () => { naming = false; });
+$("editor").addEventListener("input", (e) => {
+  if (e.target.id !== "name") return;
+  if (!naming) past.push(rows);
+  naming = true;
+  rows = setName(rows, selected, e.target.value);
+  keep();
+  drawTimeline();
+  $("undo").disabled = false;
+});
 $("editor").addEventListener("change", (e) => {
+  if (e.target.id === "name") return;
   if (e.target.id === "row") {
     const to = e.target.value;
-    change(to ? moveTo(rows, selected, to) : moveOut(rows, selected), to ? `${TEAMS.get(selected).name} moved.` : `${TEAMS.get(selected).name} has its own row, at the bottom.`);
+    change(to ? moveTo(rows, selected, to) : moveOut(rows, selected), to ? `${called(selected)} moved.` : `${called(selected)} has its own row, at the bottom.`);
     return;
   }
   const from = +$("from").value, to = +$("to").value;
-  change(setYears(rows, selected, from, to), `${TEAMS.get(selected).name}: ${span({ from, to })}`);
+  change(setYears(rows, selected, from, to), `${called(selected)}: ${span({ from, to })}`);
 });
 $("editor").addEventListener("click", (e) => {
-  const id = selected, name = TEAMS.get(id)?.name;
+  const id = selected, name = id && called(id);
   if (e.target.id === "up") change(moveRow(rows, id, -1), "Row moved up.");
   if (e.target.id === "down") change(moveRow(rows, id, 1), "Row moved down.");
   if (e.target.id === "remove") change(removeBar(rows, id), `${name} removed. It waits below the timeline.`);

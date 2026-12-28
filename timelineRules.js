@@ -1,4 +1,4 @@
-// Rules of the what-if timeline, without the page. A timeline is a list of rows { id, bars: [{ id, from, to }] }; every edit returns a new one.
+// Rules of the what-if timeline, without the page. A timeline is a list of rows { id, bars: [{ id, from, to, name? }] }; every edit returns a new one.
 import { FIRST, LAST, REAL_ROWS, NEVER_RACED } from "./data/teams.js?v=14";
 
 export const TEAMS = new Map(); // id -> { id, name, from, to, row, team (constructorId) | color, story, source }
@@ -26,9 +26,21 @@ export function setYears(rows, id, from, to) {
   return rows.map((row) => {
     const at = row.bars.findIndex((b) => b.id === id);
     if (at < 0) return row;
-    const bars = row.bars.map((b, i) => (i === at ? { id, from, to } : i < at ? { ...b, to: Math.min(b.to, from - 1) } : { ...b, from: Math.max(b.from, to + 1) }));
+    const bars = row.bars.map((b, i) => (i === at ? { ...b, from, to } : i < at ? { ...b, to: Math.min(b.to, from - 1) } : { ...b, from: Math.max(b.from, to + 1) }));
     return { ...row, bars: bars.filter((b) => b.from <= b.to) };
   });
+}
+
+export const NAME_MAX = 40;
+export const nameOf = (bar) => bar.name || TEAMS.get(bar.id).name;
+// Its own name for a team; empty, or the real name, takes it away again
+export function setName(rows, id, text) {
+  const name = text.trim().slice(0, NAME_MAX).trim();
+  return rows.map((r) => ({ ...r, bars: r.bars.map((b) => {
+    if (b.id !== id) return b;
+    const { name: old, ...bar } = b;
+    return name && name !== TEAMS.get(id).name ? { ...bar, name } : bar;
+  }) }));
 }
 
 export const removeBar = (rows, id) => tidy(rows.map((r) => ({ ...r, bars: r.bars.filter((b) => b.id !== id) })));
@@ -77,10 +89,11 @@ export function readTimeline(text) {
     let last = FIRST - 1;
     for (const b of row.bars) {
       if (!TEAMS.has(b?.id) || seen.has(b.id) || !Number.isInteger(b.from) || !Number.isInteger(b.to) || b.from <= last || b.to < b.from || b.to > LAST) return null;
+      if (b.name !== undefined && (typeof b.name !== "string" || !b.name.trim() || b.name.length > NAME_MAX)) return null;
       seen.add(b.id);
       last = b.to;
     }
   }
-  return rows.map((r) => ({ id: r.id, bars: r.bars.map(({ id, from, to }) => ({ id, from, to })) }));
+  return rows.map((r) => ({ id: r.id, bars: r.bars.map(({ id, from, to, name }) => ({ id, from, to, ...(name && { name }) })) }));
 }
 export const writeTimeline = (rows) => JSON.stringify({ type: "cardemir-f1-timeline", first: FIRST, last: LAST, rows }, null, 1);
