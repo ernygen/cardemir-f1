@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, setName, nameOf, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "../timelineRules.js";
+import { NAMED_LOGOS } from "../data/teams.js";
 import { teamLogo } from "../assets.js";
 
 const real = realTimeline();
@@ -19,13 +20,13 @@ test("every real team has a logo file", () => {
   for (const t of TEAMS.values()) if (t.team) assert.ok(existsSync(new URL("../" + teamLogo(t.to, t.team), import.meta.url)), t.id);
 });
 
-test("logos of teams that never raced: every file is used and has a credit", () => {
-  const logos = [...TEAMS.values()].map((t) => t.logo).filter(Boolean);
+test("logos of teams that never raced and of new names: every file is used and has a credit", () => {
+  const logos = [...[...TEAMS.values()].map((t) => t.logo).filter(Boolean), ...NAMED_LOGOS.values()];
   for (const l of logos) assert.ok(existsSync(new URL(`../images/${l}`, import.meta.url)), l);
-  const files = readdirSync(new URL("../images/teams-never/", import.meta.url));
-  assert.deepEqual(files.map((f) => `teams-never/${f}`).filter((f) => !logos.includes(f)), []);
+  const files = ["teams-never", "teams-named"].flatMap((d) => readdirSync(new URL(`../images/${d}/`, import.meta.url)).map((f) => `${d}/${f}`));
+  assert.deepEqual(files.filter((f) => !logos.includes(f)), []);
   const credits = readFileSync(new URL("../images/drivers/credits.html", import.meta.url), "utf8");
-  for (const f of files) assert.ok(credits.includes(`teams-never/${f}`), f);
+  for (const f of files) assert.ok(credits.includes(f), f);
 });
 
 test("longer: takes the next team's seasons, swallowed teams go to the list", () => {

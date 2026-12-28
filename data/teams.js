@@ -52,3 +52,14 @@ export const NEVER_RACED = [
   ["x-rodin", "Rodin Carlin", 2026, "#5A6168", "Turned down by the FIA in 2023. Promised a seat for a woman.", "https://autos.yahoo.com/rodin-cars-speaks-fia-rejects-155600981.html", "teams-never/rodin.svg"],
   ["x-lkysunz", "LKYSUNZ", 2026, "#B03A78", "Asian bid, turned down by the FIA in 2023.", "https://www.autosport.com/f1/news/fia-to-reject-three-applications-for-new-f1-teams/10523776/", "teams-never/lkysunz.svg"],
 ];
+
+// Logos for names Eren gave to teams: name in lower case -> file. Any other new name shows as text
+export const NAMED_LOGOS = new Map([
+  ["red bull sauber", "teams-named/red_bull_sauber.svg"],
+  ["aston martin red bull racing", "teams-named/aston_martin_red_bull.svg"],
+  ["stewart ford", "teams-named/stewart_ford.svg"],
+  ["ford", "teams-named/ford.svg"],
+  ["andretti haas", "teams-named/andretti_haas.svg"],
+  ["bmw", "teams/bmw_sauber.svg"], // already the badge of BMW alone
+  ["lola mastercard", "teams-named/lola_mastercard.webp"],
+]);

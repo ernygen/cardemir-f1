@@ -1,7 +1,7 @@
 // The what-if timeline page: draws the rows, and turns drags and clicks into the edits of timelineRules.js
-import { FIRST, LAST } from "./data/teams.js?v=17";
-import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, isFree, setName, nameOf, NAME_MAX, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "./timelineRules.js?v=17";
-import { esc, teamLook } from "./teamLook.js?v=18";
+import { FIRST, LAST } from "./data/teams.js?v=19";
+import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, isFree, setName, nameOf, NAME_MAX, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "./timelineRules.js?v=19";
+import { esc, teamLook } from "./teamLook.js?v=20";
 
 const KEY = "cardemir-f1-timeline";
 const MOST = 13; // the rules allow 26 cars

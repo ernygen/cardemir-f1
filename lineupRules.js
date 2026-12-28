@@ -1,8 +1,8 @@
 // Rules of the what-if line-ups, without the page. A line-up is { teamBarId: [driver, driver] } for one season, null = empty seat.
 // Seasons Eren changed are saved; every other season is a draft that follows from the season before.
-import { FIRST, LAST } from "./data/teams.js?v=17";
+import { FIRST, LAST } from "./data/teams.js?v=19";
 import { SUMMARY } from "./data/summary.js?v=14";
-import { TEAMS, realTimeline, teamsIn, readTimeline } from "./timelineRules.js?v=17";
+import { TEAMS, realTimeline, teamsIn, readTimeline } from "./timelineRules.js?v=19";
 
 const REAL = realTimeline();
 // Who really raced: year -> driver id -> { id, name, nat, team, teamId, starts, rank }

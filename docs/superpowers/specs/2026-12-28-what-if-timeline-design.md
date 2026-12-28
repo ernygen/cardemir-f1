@@ -33,3 +33,8 @@ Approved by Eren on 2026-12-28 ("Evet, başla").
 - A season Eren changed is saved whole. Every other season is a draft made from the season before: a driver whose team lives on stays, a real move is followed when the new team (or the one that stands for it) exists here, a driver who did not race that year is left out. Seats still empty go to the best drivers without a team that season (Eren said yes to this on 2026-12-28); a seat Eren emptied himself stays empty.
 - Storage: `cardemir-f1-lineups` next to the timeline's own key. The saved file has the timeline and only the seasons Eren changed, so drafts stay drafts; a file with only a timeline keeps the line-ups there are.
 - Next: season results.
+
+## Addition: logos for names Eren gave (2026-12-28)
+
+- `NAMED_LOGOS` in `data/teams.js`: name -> file in `images/teams-named/`. The logo goes with the name, so another new name shows as text.
+- Made by Kalem. Ford and BMW are real logos, the other five are combinations made for this site (sources in `images/drivers/credits.html`).

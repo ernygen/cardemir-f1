@@ -1,5 +1,5 @@
 // Rules of the what-if timeline, without the page. A timeline is a list of rows { id, bars: [{ id, from, to, name? }] }; every edit returns a new one.
-import { FIRST, LAST, REAL_ROWS, NEVER_RACED } from "./data/teams.js?v=17";
+import { FIRST, LAST, REAL_ROWS, NEVER_RACED } from "./data/teams.js?v=19";
 
 export const TEAMS = new Map(); // id -> { id, name, from, to, row, team (constructorId) | color, story, source, logo }
 for (const row of REAL_ROWS) for (const line of row) {
