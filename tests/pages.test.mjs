@@ -46,7 +46,7 @@ test("eraPhoto: the photo of that time at a team; every file exists, is used and
   const dir = new URL("../images/drivers/", import.meta.url);
   const files = readdirSync(dir).filter((f) => f.endsWith(".webp")).sort();
   const ids = [...new Set(files.map((f) => f.replace(/_\d{4}\.webp$/, "")))];
-  const used = new Set(ids.flatMap((id) => Array.from({ length: 28 }, (_, i) => eraPhoto(1991 + i, id)?.split("/").pop())));
+  const used = new Set(ids.flatMap((id) => Array.from({ length: 43 }, (_, i) => eraPhoto(1976 + i, id)?.split("/").pop())));
   used.delete(undefined);
   assert.deepEqual([...used].sort(), files);
   const credits = readFileSync(new URL("credits.html", dir), "utf8");

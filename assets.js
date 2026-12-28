@@ -240,6 +240,12 @@ const ERA_PHOTO = {
   kubica: [2009, 2010], kvyat: [2014, 2015, 2017], leclerc: [2018], max_verstappen: [2015, 2018], ocon: [2016, 2018],
   perez: [2013, 2018], raikkonen: [2006, 2009, 2013, 2018], ricciardo: [2013, 2018], sainz: [2016, 2018], sirotkin: [2018],
   stroll: [2018], vandoorne: [2018], vettel: [2008, 2014, 2018],
+  // stopped before 1991
+  lauda: [1985], jones: [1986], mario_andretti: [1982], hunt: [1979], reutemann: [1982], arnoux: [1989],
+  scheckter: [1980], laffite: [1986], watson: [1985], keke_rosberg: [1986], pironi: [1982], peterson: [1978],
+  tambay: [1986], angelis: [1986], depailler: [1980], regazzoni: [1980], jabouille: [1981], nilsson: [1977],
+  cheever: [1989], palmer: [1989], surer: [1986], emerson_fittipaldi: [1980], stuck: [1979], streiff: [1988],
+  daly: [1982], danner: [1989], baldi: [1985], merzario: [1979], keegan: [1982],
 };
 export function eraPhoto(year, id) {
   const last = ERA_PHOTO[id]?.find((y) => Number(year) <= y);
