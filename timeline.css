@@ -1,0 +1,36 @@
+/* The what-if timeline: 31 equal columns, one per season */
+.tl-back { margin-left:auto; color:var(--text); }
+.tl-tools { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+.tl-tools .button:disabled { opacity:.4; cursor:default; background:none; color:var(--accent-small); }
+.tl-status { min-height:1.5em; margin:10px 0; color:var(--iron); text-align:center; }
+.tl-scroll { overflow-x:auto; }
+.tl { --years:31; position:relative; min-width:1100px; padding-bottom:4px; user-select:none; -webkit-user-select:none; }
+.tl-head, .tl-row { display:grid; grid-template-columns:repeat(var(--years), minmax(0, 1fr)); }
+.tl-head { margin-bottom:6px; border-bottom:2px solid var(--accent); font:400 18px/1.2 var(--font-num); text-align:center; }
+.tl-head span { padding:4px 0; }
+.tl-head .n { color:var(--iron); }
+.tl-head .n.full { color:var(--accent-small); }
+.tl-label { margin-bottom:2px; color:var(--iron); font-size:.875rem; }
+.tl-row { height:42px; padding:3px 0; background:repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px calc(100% / var(--years))); }
+.tl-bar { position:relative; grid-row:1; min-width:0; margin:0 1px; }
+.tl-pick { --cut:6px; display:grid; place-items:center; width:100%; height:36px; padding:0 4px; border:0; border-radius:var(--cut) 0; corner-shape:bevel; background:var(--box); color:var(--ink-on); font:400 1.125rem/1 'Cardemir Condensed', sans-serif; white-space:nowrap; cursor:pointer; overflow:hidden; }
+.tl-pick .logo { display:block; width:min(64px, 100%); background:center / contain no-repeat; -webkit-mask:var(--logo, none) center / contain no-repeat; mask:var(--logo, none) center / contain no-repeat; mask-mode:luminance; }
+.tl-bar.on .tl-pick { box-shadow:inset 0 0 0 2px var(--text); }
+.tl-side { position:absolute; top:0; left:calc(100% + 8px); font:400 1.125rem/36px 'Cardemir Condensed', sans-serif; white-space:nowrap; pointer-events:none; }
+.tl-side.left { left:auto; right:calc(100% + 8px); }
+/* Handles: the ends of a bar. On a one-season bar each takes a quarter, the middle still selects */
+.tl-end { position:absolute; inset:0 auto 0 0; width:min(12px, 25%); cursor:ew-resize; touch-action:none; }
+.tl-end.to { inset:0 0 0 auto; }
+.tl-end::after { content:""; position:absolute; inset:9px 3px; border-left:2px solid var(--ink-on); opacity:0; }
+.tl-end.to::after { border-left:0; border-right:2px solid var(--ink-on); }
+.tl-bar:hover .tl-end::after, .tl-bar.on .tl-end::after { opacity:.8; }
+.tl-editor { position:sticky; bottom:12px; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; width:fit-content; max-width:100%; margin:16px auto 0; padding:12px 18px; background:#141b19; border:1px solid var(--accent); }
+.tl-editor[hidden] { display:none; }
+.tl-editor b { font-size:1.2rem; }
+.tl-editor select { min-height:44px; margin-left:6px; padding:8px 30px 8px 12px; }
+.tl-bench { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap:0 32px; margin:0; padding:0; list-style:none; }
+.tl-bench li { display:grid; grid-template-columns:1fr auto; gap:4px 12px; align-items:start; padding:14px 0; border-bottom:1px solid var(--border); }
+.tl-bench h3 { font:600 1.1rem/1.3 var(--font-body); }
+.tl-bench p { color:var(--iron); font-size:.9375rem; }
+.tl-bench .button { padding:8px 14px; }
+.tl-group { margin:24px 0 4px; font:600 1.2rem/1.3 var(--font-body); }

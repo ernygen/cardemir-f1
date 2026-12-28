@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { TEAMS, realTimeline, setYears, removeBar, moveOut, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "../timelineRules.js";
+import { teamLogo } from "../assets.js";
+
+const real = realTimeline();
+const row = (rows, id) => rows.find((r) => r.bars.some((b) => b.id === id)).bars.map((b) => `${b.id} ${b.from}-${b.to}`);
+
+test("real history has the teams of the saved results, every season", () => {
+  for (let y = 1996; y <= 2026; y++) {
+    const ids = [...readFileSync(new URL(`../data/${y}.json`, import.meta.url), "utf8").matchAll(/"constructorId":"(\w+)"/g)].map((m) => m[1]);
+    const saved = [...new Set(ids)].filter((id) => id !== "spyker_mf1").sort(); // Midland's last races of 2006
+    assert.deepEqual(teamsIn(real, y).map((b) => TEAMS.get(b.id).team).sort(), saved, String(y));
+  }
+});
+
+test("every real team has a logo file", () => {
+  for (const t of TEAMS.values()) if (t.team) assert.ok(existsSync(new URL("../" + teamLogo(t.to, t.team), import.meta.url)), t.id);
+});
+
+test("longer: takes the next team's seasons, swallowed teams go to the list", () => {
+  const rows = setYears(real, "jordan", 1996, 2010);
+  assert.deepEqual(row(rows, "jordan").slice(0, 2), ["jordan 1996-2010", "force_india 2011-2018"]);
+  assert.deepEqual(missing(rows).filter((t) => t.team).map((t) => t.id), ["mf1", "spyker"]);
+  assert.deepEqual(row(real, "jordan")[0], "jordan 1996-2005"); // the old timeline is untouched, for undo
+});
+
+test("shorter leaves a gap, years stay inside the timeline", () => {
+  assert.deepEqual(row(setYears(real, "jordan", 1996, 2003), "jordan").slice(0, 2), ["jordan 1996-2003", "mf1 2006-2006"]);
+  assert.deepEqual(row(setYears(real, "toyota", 1900, 2100), "toyota"), ["toyota 1996-2026"]);
+  assert.equal(setYears(real, "toyota", 2010, 2005), real);
+});
+
+test("own row, removing and bringing back", () => {
+  const both = setYears(moveOut(real, "force_india"), "jordan", 1996, 2018);
+  assert.ok(findBar(both, "force_india") && findBar(both, "jordan").to === 2018);
+  assert.equal(removeBar(real, "toyota").length, real.length - 1);
+  assert.deepEqual(row(addTeam(removeBar(real, "spyker"), "spyker"), "spyker"), row(real, "spyker")); // years free: old place
+  assert.deepEqual(row(addTeam(setYears(real, "jordan", 1996, 2010), "mf1"), "mf1"), ["mf1 2006-2006"]); // taken: own row
+  // the first team of a row moves out and another comes back: row ids stay different
+  const again = addTeam(moveOut(real, "jordan"), "x-prodrive");
+  assert.equal(new Set(again.map((r) => r.id)).size, again.length);
+  assert.ok(readTimeline(writeTimeline(again)));
+});
+
+test("files: a saved one opens the same, a wrong one is refused", () => {
+  assert.deepEqual(readTimeline(writeTimeline(real)), real);
+  const bars = (...b) => JSON.stringify({ rows: [{ id: "a", bars: b }] });
+  const ok = { id: "jordan", from: 1996, to: 2000 };
+  assert.ok(readTimeline(bars(ok)));
+  for (const bad of ["", "null", "{}", '{"rows":[null]}', bars(), bars(null), bars(ok, ok), bars({ ...ok, id: "<img>" }), bars({ ...ok, to: 2099 }), bars({ ...ok, from: "1996" }), bars(ok, { id: "mf1", from: 1999, to: 2001 })]) assert.equal(readTimeline(bad), null, bad);
+});
