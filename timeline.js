@@ -1,6 +1,6 @@
 // The what-if timeline page: draws the rows, and turns drags and clicks into the edits of timelineRules.js
-import { FIRST, LAST } from "./data/teams.js?v=14";
-import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, isFree, setName, nameOf, NAME_MAX, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "./timelineRules.js?v=16";
+import { FIRST, LAST } from "./data/teams.js?v=17";
+import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, isFree, setName, nameOf, NAME_MAX, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "./timelineRules.js?v=17";
 import { teamLogo, logoColor, boxColor, colorLogo, isLight } from "./assets.js?v=14";
 
 const KEY = "cardemir-f1-timeline";
@@ -37,6 +37,8 @@ function change(next, text = "") {
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`); // names are typed in or come from a file
 const called = (id) => nameOf(findBar(rows, id));
+// A drawing in one colour is the stencil for that colour, other pictures keep their own
+const logoHtml = (src, ink) => `<span class="logo" style="${/svg$/.test(src) && ink ? `background-color:${ink};--logo:url(${src})` : `background-image:url(${src})`}"></span>`;
 const span = (b) => (b.from === b.to ? `${b.from}` : `${b.from} to ${b.to}`);
 
 function barHtml(bar, alone) {
@@ -46,11 +48,15 @@ function barHtml(bar, alone) {
     box = boxColor(t.team, bar.to);
     ink = logoColor(t.team, bar.to);
     const own = colorLogo(t.team, bar.to);
-    if (!bar.name) inside = `<span class="logo" style="${own ? `background-image:url(${own})` : `background-color:${ink};--logo:url(${teamLogo(bar.to, t.team)})`}"></span>`;
-  } else ink = isLight(box) ? "#0A0C0B" : "#FFFFFF";
-  if (inside === name && (bar.to - bar.from + 1) * 4 < nameOf(bar).length) { // no room for the name: beside the bar, or small when others are there
+    if (!bar.name) inside = own ? logoHtml(own) : logoHtml(teamLogo(bar.to, t.team), ink);
+  } else {
+    ink = isLight(box) ? "#0A0C0B" : "#FFFFFF";
+    if (!bar.name && t.logo) inside = logoHtml(`./images/${t.logo}`, ink);
+  }
+  const tight = (bar.to - bar.from + 1) * 4 < nameOf(bar).length;
+  if (inside === name ? tight : t.logo && alone && (tight || bar.from === bar.to)) { // no room for the name: beside the bar, or small when others are there
     if (alone) {
-      inside = "";
+      if (inside === name) inside = "";
       side = `<span class="tl-side${bar.to > LAST - 6 ? " left" : ""}">${name}</span>`;
     } else small = " small";
   }

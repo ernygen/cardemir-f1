@@ -86,8 +86,7 @@ test("teamLogo: a white logo for every team since 1991, the older one for older 
 test("logos: every file has the standard frame (else run node scripts/logo-size.mjs)", () => {
   assert.deepEqual(pathBox('<path d="M10 20H30V40C30 60 10 60 10 40Z"/>'), { x: 10, y: 20, w: 20, h: 35 });
   assert.equal(frameBox({ x: 10, y: 10, w: 28, h: 28 }), "-8 10 64 28");
-  const dir = new URL("../images/teams/", import.meta.url);
-  for (const f of readdirSync(dir)) {
+  for (const dir of ["teams", "teams-never"].map((d) => new URL(`../images/${d}/`, import.meta.url))) for (const f of readdirSync(dir).filter((f) => f.endsWith(".svg"))) {
     const svg = readFileSync(new URL(f, dir), "utf8");
     assert.equal(svg.match(/viewBox="([^"]*)"/)[1], frameBox(pathBox(svg)), f);
   }

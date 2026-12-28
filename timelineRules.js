@@ -1,12 +1,12 @@
 // Rules of the what-if timeline, without the page. A timeline is a list of rows { id, bars: [{ id, from, to, name? }] }; every edit returns a new one.
-import { FIRST, LAST, REAL_ROWS, NEVER_RACED } from "./data/teams.js?v=14";
+import { FIRST, LAST, REAL_ROWS, NEVER_RACED } from "./data/teams.js?v=17";
 
-export const TEAMS = new Map(); // id -> { id, name, from, to, row, team (constructorId) | color, story, source }
+export const TEAMS = new Map(); // id -> { id, name, from, to, row, team (constructorId) | color, story, source, logo }
 for (const row of REAL_ROWS) for (const line of row) {
   const [, id, name, from, to] = line.match(/^(\S+) (.+) (\d+)-(\d+)$/);
   TEAMS.set(id, { id, name, from: +from, to: +to, row: row[0].split(" ")[0], team: id.replace(/-\d$/, "") });
 }
-for (const [id, name, from, color, story, source] of NEVER_RACED) TEAMS.set(id, { id, name, from, to: from, row: id, color, story, source });
+for (const [id, name, from, color, story, source, logo] of NEVER_RACED) TEAMS.set(id, { id, name, from, to: from, row: id, color, story, source, logo });
 
 export const realTimeline = () => REAL_ROWS.map((row) => {
   const bars = row.map((line) => TEAMS.get(line.split(" ")[0])).map(({ id, from, to }) => ({ id, from, to }));

@@ -1,4 +1,4 @@
-// Gives every logo in images/teams the same frame: 64 × 28, artwork in the middle, about the same area.
+// Gives every logo in images/teams and images/teams-never the same frame: 64 × 28, artwork in the middle, about the same area.
 // Only the viewBox changes, so it can run again at any time. Run it after adding a logo: node scripts/logo-size.mjs
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -38,8 +38,7 @@ export function frameBox({ x, y, w, h }) {
 }
 
 if (process.argv[1]?.endsWith("logo-size.mjs")) {
-  const dir = new URL("../images/teams/", import.meta.url);
-  for (const f of readdirSync(dir)) {
+  for (const dir of ["teams", "teams-never"].map((d) => new URL(`../images/${d}/`, import.meta.url))) for (const f of readdirSync(dir).filter((f) => f.endsWith(".svg"))) {
     const old = readFileSync(new URL(f, dir), "utf8");
     const svg = old.replace(/<svg[^>]*>/, (tag) => tag.replace(/\s(width|height)="[^"]*"/g, "").replace(/viewBox="[^"]*"/, `viewBox="${frameBox(pathBox(old))}"`));
     if (svg !== old) { writeFileSync(new URL(f, dir), svg); console.log(f); }

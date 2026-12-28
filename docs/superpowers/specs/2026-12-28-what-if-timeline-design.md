@@ -19,6 +19,7 @@ Approved by Eren on 2026-12-28 ("Evet, başla").
 - Spyker MF1 (the last races of 2006) is part of Midland 2006: the timeline works in whole seasons.
 - Added on Eren's request (28 December): a team moves to another row only where its years are free, else it gets a row of its own at that place. Whole rows move up and down.
 - Added on Eren's request (28 December): a team can have another name; it is then shown in place of the logo.
+- Logos drawn by Kalem from the sources in `images/drivers/credits.html`; without a readable logo the name is shown.
 - No own teams, drivers or results in this phase.
 
 **Files:** `data/teams.js` (teams, real rows, never raced), `timelineRules.js` (pure edits and file check), `timeline.js` + `timeline.html` + `timeline.css` (page), `tests/timeline.test.mjs`.
