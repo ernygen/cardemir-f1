@@ -1,13 +1,14 @@
 // The what-if timeline page: draws the rows, and turns drags and clicks into the edits of timelineRules.js
 import { FIRST, LAST } from "./data/teams.js?v=17";
 import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, isFree, setName, nameOf, NAME_MAX, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "./timelineRules.js?v=17";
-import { teamLogo, logoColor, boxColor, colorLogo, isLight } from "./assets.js?v=14";
+import { esc, teamLook } from "./teamLook.js?v=18";
 
 const KEY = "cardemir-f1-timeline";
 const MOST = 13; // the rules allow 26 cars
 const $ = (id) => document.getElementById(id);
 const YEARS = Array.from({ length: LAST - FIRST + 1 }, (_, i) => FIRST + i);
 
+const NEEDED = YEARS.map((y) => teamsIn(realTimeline(), y).length);
 let rows = realTimeline(), selected = null, drag = null, lift = null;
 const past = [];
 
@@ -35,24 +36,12 @@ function change(next, text = "") {
   draw();
 }
 
-const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`); // names are typed in or come from a file
 const called = (id) => nameOf(findBar(rows, id));
-// A drawing in one colour is the stencil for that colour, other pictures keep their own
-const logoHtml = (src, ink) => `<span class="logo" style="${/svg$/.test(src) && ink ? `background-color:${ink};--logo:url(${src})` : `background-image:url(${src})`}"></span>`;
 const span = (b) => (b.from === b.to ? `${b.from}` : `${b.from} to ${b.to}`);
 
 function barHtml(bar, alone) {
-  const t = TEAMS.get(bar.id), name = esc(nameOf(bar));
-  let box = t.color, ink, inside = name, side = "", small = "";
-  if (t.team) {
-    box = boxColor(t.team, bar.to);
-    ink = logoColor(t.team, bar.to);
-    const own = colorLogo(t.team, bar.to);
-    if (!bar.name) inside = own ? logoHtml(own) : logoHtml(teamLogo(bar.to, t.team), ink);
-  } else {
-    ink = isLight(box) ? "#0A0C0B" : "#FFFFFF";
-    if (!bar.name && t.logo) inside = logoHtml(`./images/${t.logo}`, ink);
-  }
+  const { t, name, box, ink, logo } = teamLook(bar, bar.to);
+  let inside = logo || name, side = "", small = "";
   const tight = (bar.to - bar.from + 1) * 4 < nameOf(bar).length;
   if (inside === name ? tight : t.logo && alone && (tight || bar.from === bar.to)) { // no room for the name: beside the bar, or small when others are there
     if (alone) {
@@ -67,8 +56,9 @@ function barHtml(bar, alone) {
 
 function drawTimeline() {
   const counts = YEARS.map((y) => teamsIn(rows, y).length);
-  $("timeline").innerHTML = `<div class="tl-label">Teams per season${counts.some((n) => n > MOST) ? `, red: more than ${MOST}, the rules allow 26 cars` : ""}</div>
-    <div class="tl-head">${YEARS.map((y) => `<span>${y}</span>`).join("")}${counts.map((n, i) => `<span class="n${n > MOST ? " full" : ""}" title="${n} teams in ${YEARS[i]}">${n}</span>`).join("")}</div>
+  const state = (n, i) => (n > MOST ? " full" : n < NEEDED[i] ? " few" : "");
+  $("timeline").innerHTML = `<div class="tl-label">Your teams / teams needed: as many as really raced that season. Red: too few, or more than ${MOST} (the rules allow 26 cars).</div>
+    <div class="tl-head">${YEARS.map((y) => `<span>${y}</span>`).join("")}${counts.map((n, i) => `<span class="n${state(n, i)}" title="${YEARS[i]}: you have ${n} teams, ${NEEDED[i]} really raced">${n}<i>/${NEEDED[i]}</i></span>`).join("")}</div>
     ${rows.map((r) => `<div class="tl-row" data-row="${r.id}">${r.bars.map((b) => barHtml(b, r.bars.length === 1)).join("")}</div>`).join("")}`;
 }
 

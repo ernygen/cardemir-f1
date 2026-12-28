@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>What-if line-ups | Cardemir F1</title>
+<link rel="icon" href="./images/brand/cardemir-tile.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="./cardemir.css?v=14" />
+<link rel="stylesheet" href="./styles.css?v=14" />
+<link rel="stylesheet" href="./timeline.css?v=22" />
+<link rel="stylesheet" href="./lineups.css?v=19" />
+</head>
+<body data-field="f1">
+<header class="header">
+  <a class="logo" href="./" aria-label="Cardemir F1 home"><img src="./images/brand/f1.svg" alt="" width="491" height="108" /></a>
+  <nav class="tl-nav" aria-label="What-if"><a href="./timeline.html">Timeline</a><a href="./lineups.html" aria-current="page">Line-ups</a><a href="./">Real seasons</a></nav>
+</header>
+<main class="panel">
+  <h1 class="title">What-if line-ups</h1>
+  <p class="intro">Drag a driver to a seat, or click the driver and then the seat. Seasons you did not change follow from the one before.</p>
+  <div class="tl-tools">
+    <button class="button" type="button" id="undo">Undo</button>
+    <button class="button" type="button" id="draft">Back to draft</button>
+    <button class="button" type="button" id="save">Save file</button>
+    <button class="button" type="button" id="open">Open file</button>
+    <input type="file" id="file" accept=".json,application/json" aria-label="Line-up file" hidden />
+  </div>
+  <nav id="years" class="lu-years" aria-label="Seasons"></nav>
+  <p id="status" class="tl-status" role="status"></p>
+  <div id="season"></div>
+</main>
+<p class="notice">Driver photos and team logos © Formula One, the teams and their photographers (<a href="./images/drivers/credits.html">credits</a>). This project is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE and related marks are trade marks of Formula One Licensing B.V.</p>
+<footer class="footer"><a href="https://ernygen.github.io/cardemir/"><img src="./images/brand/cardemir-hand.svg" alt="Cardemir" width="1664" height="492" /></a> – Eren Aygen</footer>
+<script type="module" src="./lineups.js?v=20"></script>
+</body>
+</html>

@@ -1,5 +1,8 @@
 /* The what-if timeline: 31 equal columns, one per season */
-.tl-back { margin-left:auto; color:var(--text); }
+.tl-nav { display:flex; gap:18px; margin-left:auto; }
+.tl-nav a { white-space:nowrap; color:var(--iron); text-decoration:none; }
+.tl-nav a:hover, .tl-nav a[aria-current] { color:var(--text); text-decoration:underline; text-decoration-color:var(--accent); text-decoration-thickness:3px; text-underline-offset:6px; }
+@media (max-width:480px) { .tl-nav a[href="./"] { display:none; } } /* the logo goes there too */
 .tl-tools { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
 .tl-tools .button:disabled { opacity:.4; cursor:default; background:none; color:var(--accent-small); }
 .tl-status { min-height:1.5em; margin:10px 0; color:var(--iron); text-align:center; }
@@ -8,8 +11,9 @@
 .tl-head, .tl-row { display:grid; grid-template-columns:repeat(var(--years), minmax(0, 1fr)); }
 .tl-head { margin-bottom:6px; border-bottom:2px solid var(--accent); font:400 18px/1.2 var(--font-num); text-align:center; }
 .tl-head span { padding:4px 0; }
-.tl-head .n { color:var(--iron); }
-.tl-head .n.full { color:var(--accent-small); }
+.tl-head .n { color:var(--iron); font-size:16px; white-space:nowrap; }
+.tl-head .n i { font-style:normal; opacity:.75; }
+.tl-head .n:is(.full, .few) { color:var(--accent-small); }
 .tl-label { margin-bottom:2px; color:var(--iron); font-size:.875rem; }
 .tl-row { height:42px; padding:3px 0; background:repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px calc(100% / var(--years))); }
 .tl-bar { position:relative; grid-row:1; min-width:0; margin:0 1px; }
@@ -44,3 +48,4 @@
 .tl-bench p { color:var(--iron); font-size:.9375rem; }
 .tl-bench .button { padding:8px 14px; }
 .tl-group { margin:24px 0 4px; font:600 1.2rem/1.3 var(--font-body); }
+@media (max-width:1100px) { .tl-head .n { font-size:12px; } } /* "10/11" must fit in one year */

@@ -25,3 +25,11 @@ Approved by Eren on 2026-12-28 ("Evet, başla").
 **Files:** `data/teams.js` (teams, real rows, never raced), `timelineRules.js` (pure edits and file check), `timeline.js` + `timeline.html` + `timeline.css` (page), `tests/timeline.test.mjs`.
 
 **Tests:** real rows equal the saved results of every season; longer, shorter, swallow, move, bring back; bad files are refused.
+
+## Addition: teams needed, and the line-ups page (2026-12-28)
+
+- The counter above the timeline shows "your teams / teams needed". Needed = how many teams really raced that season. Red: too few, or more than 13.
+- `lineups.html` gives every team of the timeline two seats per season. Rules in `lineupRules.js`, tests in `tests/lineups.test.mjs`.
+- A season Eren changed is saved whole. Every other season is a draft made from the season before: a driver whose team lives on stays, a real move is followed when the new team (or the one that stands for it) exists here, a driver who did not race that year is left out. Seats without a clear driver stay empty, they are not guessed.
+- Storage: `cardemir-f1-lineups` next to the timeline's own key. The saved file has the timeline and only the seasons Eren changed, so drafts stay drafts; a file with only a timeline keeps the line-ups there are.
+- Next: season results.
