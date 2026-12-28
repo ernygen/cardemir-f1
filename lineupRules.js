@@ -54,6 +54,12 @@ export function draft(rows, year, before) {
     list.sort((a, b) => regular(b) - regular(a) || a.left - b.left || b.had - a.had || a.rank - b.rank);
     lineup[team] = [list[0]?.id ?? null, list[1]?.id ?? null];
   }
+  // Empty seats: the best drivers left without one, a first driver for every team before a second. They stay the year after like all others
+  const seated = new Set(seats(lineup)), races = Math.max(...[...RACED[year].values()].map((d) => d.starts));
+  const full = (d) => d.starts * 2 >= races;
+  const free = [...RACED[year].values()].filter((d) => !seated.has(d.id)).sort((a, b) => full(b) - full(a) || a.rank - b.rank);
+  const open = Object.values(lineup).flatMap((pair) => [0, 1].filter((i) => !pair[i]).map((i) => ({ pair, i }))).sort((a, b) => a.i - b.i);
+  for (const { pair, i } of open) pair[i] = free.shift()?.id ?? null;
   return lineup;
 }
 

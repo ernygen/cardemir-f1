@@ -6,16 +6,16 @@ import { RACED, allLineups, place, release, seats, checkLineups, readAll } from 
 const real = realTimeline();
 const none = allLineups(real, {});
 
-test("real timeline: everyone drives for their real team, and nobody twice", () => {
-  let empty = 0;
+test("real timeline: nearly everyone drives for their real team, nobody twice, no seat empty", () => {
+  let other = 0;
   for (const [y, lineup] of Object.entries(none)) {
     assert.equal(new Set(seats(lineup)).size, seats(lineup).length, y);
     for (const [team, pair] of Object.entries(lineup)) for (const d of pair) {
-      if (d) assert.equal(RACED[y].get(d).teamId, TEAMS.get(team).team, `${y} ${d}`);
-      else empty++;
+      assert.ok(d, `${y} ${team}`);
+      if (RACED[y].get(d).teamId !== TEAMS.get(team).team) other++;
     }
   }
-  assert.ok(empty < 12, `${empty} empty`); // teams whose second driver ended the season somewhere else
+  assert.ok(other < 12, `${other} elsewhere`); // teams whose second driver ended the season somewhere else
   assert.deepEqual(none[2008].ferrari.sort(), ["massa", "raikkonen"]);
 });
 
@@ -54,4 +54,12 @@ test("files: with and without line-ups; a wrong one is refused", () => {
   for (const bad of [null, [], { 1950: {} }, { 2008: null }, { 2008: { nobody: [null, null] } }, { 2008: { ferrari: ["massa"] } }, { 2008: { ferrari: ["massa", "massa"] } }, { 2008: { ferrari: ["<b>", null] } }]) assert.equal(checkLineups(bad), null, JSON.stringify(bad));
   assert.equal(readAll("nope"), null);
   assert.equal(readAll(file({ 1950: {} })), null);
+});
+
+test("a team that never raced gets the best drivers without a seat, and keeps them", () => {
+  const rows = setYears(addTeam(removeBar(real, "toro_rosso"), "x-usf1"), "x-usf1", 2008, 2010);
+  const all = allLineups(rows, {});
+  assert.ok(all[2008]["x-usf1"].includes("vettel"));
+  assert.ok(all[2009]["x-usf1"].includes(all[2008]["x-usf1"].find((d) => d !== "vettel")));
+  assert.ok(all[2009].red_bull.includes("vettel")); // his real move
 });

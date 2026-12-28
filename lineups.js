@@ -2,7 +2,7 @@
 import { FIRST, LAST } from "./data/teams.js?v=17";
 import { IMAGES } from "./data/images.js?v=14";
 import { realTimeline, teamsIn, findBar, nameOf, readTimeline, writeTimeline } from "./timelineRules.js?v=17";
-import { RACED, DRIVERS, allLineups, place, release, seats, checkLineups, readAll } from "./lineupRules.js?v=18";
+import { RACED, DRIVERS, allLineups, place, release, seats, checkLineups, readAll } from "./lineupRules.js?v=19";
 import { esc, teamLook } from "./teamLook.js?v=18";
 import { driverPhoto, driverPhotoYear, eraPhoto, f1Headshot, imgTag, flagImg } from "./assets.js?v=14";
 
