@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { TEAMS, realTimeline, setYears, removeBar, moveOut, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "../timelineRules.js";
+import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "../timelineRules.js";
 import { teamLogo } from "../assets.js";
 
 const real = realTimeline();
@@ -42,6 +42,22 @@ test("own row, removing and bringing back", () => {
   const again = addTeam(moveOut(real, "jordan"), "x-prodrive");
   assert.equal(new Set(again.map((r) => r.id)).size, again.length);
   assert.ok(readTimeline(writeTimeline(again)));
+});
+
+test("another row: only where the years are free; new place for a team or a whole row", () => {
+  const ids = (rows) => rows.map((r) => r.id);
+  assert.deepEqual(row(moveTo(real, "toyota", "ligier"), "toyota"), ["ligier 1996-1996", "prost 1997-2001", "toyota 2002-2009"]);
+  assert.equal(moveTo(real, "toyota", "ligier").length, real.length - 1); // its own row is gone
+  assert.equal(moveTo(real, "toyota", "ferrari"), real);
+  assert.equal(moveTo(real, "toyota", "toyota"), real);
+  assert.deepEqual(ids(moveOut(real, "haas", "mclaren")).slice(0, 3), ["ferrari", "haas", "mclaren"]);
+  assert.deepEqual(ids(moveOut(real, "jordan", "ferrari")).slice(0, 2), ["jordan+", "ferrari"]); // the others stay in the old row
+  assert.equal(moveOut(real, "haas", "haas"), real);
+  assert.equal(moveOut(real, "haas", "cadillac"), real);
+  assert.deepEqual(ids(moveRow(real, "mercedes", -1)).slice(1, 4), ["mclaren", "tyrrell", "williams"]);
+  assert.equal(moveRow(real, "ferrari", -1), real);
+  assert.equal(moveRow(real, "cadillac", 1), real);
+  for (const rows of [moveTo(real, "toyota", "ligier"), moveOut(real, "jordan", "ferrari")]) assert.deepEqual(readTimeline(writeTimeline(rows)), rows);
 });
 
 test("files: a saved one opens the same, a wrong one is refused", () => {

@@ -33,14 +33,28 @@ export function setYears(rows, id, from, to) {
 
 export const removeBar = (rows, id) => tidy(rows.map((r) => ({ ...r, bars: r.bars.filter((b) => b.id !== id) })));
 
-const newRow = (rows, bar) => {
+export const isFree = (row, bar) => row.bars.every((b) => b.id === bar.id || b.from > bar.to || b.to < bar.from);
+const join = (rows, rowId, bar) => rows.map((r) => (r.id === rowId ? { ...r, bars: [...r.bars, bar].sort((a, b) => a.from - b.from) } : r));
+// A row for this team alone, above the row "before" (without one: at the bottom)
+const newRow = (rows, bar, before) => {
   let id = bar.id;
   while (rows.some((r) => r.id === id)) id += "+";
-  return [...rows, { id, bars: [bar] }];
+  const at = rows.findIndex((r) => r.id === before);
+  return rows.toSpliced(at < 0 ? rows.length : at, 0, { id, bars: [bar] });
 };
-export function moveOut(rows, id) {
-  const bar = findBar(rows, id);
-  return newRow(removeBar(rows, id), bar);
+export function moveOut(rows, id, before) {
+  const bar = findBar(rows, id), own = rows.find((r) => r.bars.includes(bar));
+  if (own.bars.length === 1 && (before === own.id || (rows[rows.indexOf(own) + 1]?.id === before))) return rows; // already there
+  return newRow(removeBar(rows, id), bar, before);
+}
+// Into another row, only where its years are free
+export function moveTo(rows, id, rowId) {
+  const bar = findBar(rows, id), row = rows.find((r) => r.id === rowId);
+  return !row || row.bars.includes(bar) || !isFree(row, bar) ? rows : join(removeBar(rows, id), rowId, bar);
+}
+export function moveRow(rows, id, by) {
+  const at = rows.findIndex((r) => r.bars.some((b) => b.id === id)), to = at + by;
+  return to < 0 || to >= rows.length ? rows : rows.toSpliced(at, 1).toSpliced(to, 0, rows[at]);
 }
 
 // Into the row it came from if those years are free there, else a row of its own
@@ -48,8 +62,7 @@ export function addTeam(rows, id) {
   const { from, to, row } = TEAMS.get(id);
   const bar = { id, from, to };
   const home = rows.find((r) => r.id === row);
-  if (!home || home.bars.some((b) => b.from <= to && b.to >= from)) return newRow(rows, bar);
-  return rows.map((r) => (r === home ? { ...r, bars: [...r.bars, bar].sort((a, b) => a.from - b.from) } : r));
+  return home && isFree(home, bar) ? join(rows, row, bar) : newRow(rows, bar);
 }
 
 // Rows from a file or the browser: null unless every part of it is right

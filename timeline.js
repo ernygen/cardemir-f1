@@ -1,6 +1,6 @@
 // The what-if timeline page: draws the rows, and turns drags and clicks into the edits of timelineRules.js
 import { FIRST, LAST } from "./data/teams.js?v=14";
-import { TEAMS, realTimeline, setYears, removeBar, moveOut, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "./timelineRules.js?v=14";
+import { TEAMS, realTimeline, setYears, removeBar, moveOut, moveTo, moveRow, isFree, addTeam, missing, teamsIn, findBar, readTimeline, writeTimeline } from "./timelineRules.js?v=15";
 import { teamLogo, logoColor, boxColor, colorLogo, isLight } from "./assets.js?v=14";
 
 const KEY = "cardemir-f1-timeline";
@@ -8,7 +8,7 @@ const MOST = 13; // the rules allow 26 cars
 const $ = (id) => document.getElementById(id);
 const YEARS = Array.from({ length: LAST - FIRST + 1 }, (_, i) => FIRST + i);
 
-let rows = realTimeline(), selected = null, drag = null;
+let rows = realTimeline(), selected = null, drag = null, lift = null;
 const past = [];
 
 const say = (text) => { $("status").textContent = text; };
@@ -61,7 +61,7 @@ function drawTimeline() {
   const counts = YEARS.map((y) => teamsIn(rows, y).length);
   $("timeline").innerHTML = `<div class="tl-label">Teams per season${counts.some((n) => n > MOST) ? `, red: more than ${MOST}, the rules allow 26 cars` : ""}</div>
     <div class="tl-head">${YEARS.map((y) => `<span>${y}</span>`).join("")}${counts.map((n, i) => `<span class="n${n > MOST ? " full" : ""}" title="${n} teams in ${YEARS[i]}">${n}</span>`).join("")}</div>
-    ${rows.map((r) => `<div class="tl-row">${r.bars.map((b) => barHtml(b, r.bars.length === 1)).join("")}</div>`).join("")}`;
+    ${rows.map((r) => `<div class="tl-row" data-row="${r.id}">${r.bars.map((b) => barHtml(b, r.bars.length === 1)).join("")}</div>`).join("")}`;
 }
 
 function drawEditor() {
@@ -69,11 +69,15 @@ function drawEditor() {
   $("editor").hidden = !bar;
   if (!bar) { selected = null; return; }
   const options = (on, ok) => YEARS.filter(ok).map((y) => `<option${y === on ? " selected" : ""}>${y}</option>`).join("");
-  const shared = rows.some((r) => r.bars.length > 1 && r.bars.includes(bar));
+  const own = rows.find((r) => r.bars.includes(bar)), at = rows.indexOf(own);
+  const rowName = (r) => [...new Set([r.bars[0], r.bars.at(-1)].map((b) => TEAMS.get(b.id).name))].join(" to ");
+  const places = rows.filter((r) => r === own || isFree(r, bar)).map((r) => `<option value="${r.id}"${r === own ? " selected" : ""}>${rowName(r)}</option>`).join("");
   $("editor").innerHTML = `<b>${TEAMS.get(bar.id).name}</b>
     <label>From<select id="from">${options(bar.from, (y) => y <= bar.to)}</select></label>
     <label>To<select id="to">${options(bar.to, (y) => y >= bar.from)}</select></label>
-    ${shared ? `<button class="button" type="button" id="out">Own row</button>` : ""}
+    <label>Row<select id="row">${places}${own.bars.length > 1 ? `<option value="">Own row</option>` : ""}</select></label>
+    <button class="button" type="button" id="up"${at ? "" : " disabled"}>Row up</button>
+    <button class="button" type="button" id="down"${at < rows.length - 1 ? "" : " disabled"}>Row down</button>
     <button class="button" type="button" id="remove">Remove</button>
     <button class="button" type="button" id="close">Close</button>`;
 }
@@ -134,13 +138,59 @@ function drop(e) {
 addEventListener("pointerup", drop);
 addEventListener("pointercancel", drop);
 
-$("editor").addEventListener("change", () => {
+// A team held by its middle goes to another row (mouse; on a touch screen that would block scrolling, the Row menu does the same)
+$("timeline").addEventListener("pointerdown", (e) => {
+  const pick = e.target.closest(".tl-pick");
+  if (!pick || e.button || e.pointerType === "touch") return;
+  lift = { id: pick.dataset.id, y: e.pageY, pointer: e.pointerId, bar: pick.parentElement, on: false, next: null };
+});
+const unmark = () => document.querySelectorAll(".tl-row.into, .tl-row.above, .tl-row.below").forEach((r) => r.classList.remove("into", "above", "below"));
+addEventListener("pointermove", (e) => {
+  if (!lift || e.pointerId !== lift.pointer) return;
+  if (!lift.on && Math.abs(e.pageY - lift.y) < 10) return;
+  lift.on = true;
+  if (e.clientY < 100) scrollBy(0, -14);
+  else if (e.clientY > innerHeight - 40) scrollBy(0, 14);
+  lift.bar.classList.add("lift");
+  lift.bar.style.transform = `translateY(${e.clientY + scrollY - lift.y}px)`;
+  unmark();
+  const els = [...document.querySelectorAll(".tl-row")];
+  const i = Math.max(0, els.findIndex((r, n) => e.clientY < r.getBoundingClientRect().bottom || n === els.length - 1));
+  const box = els[i].getBoundingClientRect(), part = (e.clientY - box.top) / box.height, row = rows[i];
+  // The middle of a row with those years free: into it. Its edges, or a row that is taken: a row of its own there
+  if (part > 0.25 && part < 0.75 && isFree(row, findBar(rows, lift.id))) {
+    els[i].classList.add("into");
+    lift.next = () => moveTo(rows, lift.id, row.id);
+  } else {
+    els[i].classList.add(part < 0.5 ? "above" : "below");
+    lift.next = () => moveOut(rows, lift.id, (part < 0.5 ? row : rows[i + 1])?.id);
+  }
+});
+function land(e) {
+  if (!lift || e.pointerId !== lift.pointer) return;
+  const next = lift.on && e.type === "pointerup" ? lift.next() : rows, { id, on } = lift;
+  lift = null;
+  if (!on) return; // a click
+  selected = id;
+  if (next === rows) draw();
+  else change(next, `${TEAMS.get(id).name} moved.`);
+}
+addEventListener("pointerup", land);
+addEventListener("pointercancel", land);
+
+$("editor").addEventListener("change", (e) => {
+  if (e.target.id === "row") {
+    const to = e.target.value;
+    change(to ? moveTo(rows, selected, to) : moveOut(rows, selected), to ? `${TEAMS.get(selected).name} moved.` : `${TEAMS.get(selected).name} has its own row, at the bottom.`);
+    return;
+  }
   const from = +$("from").value, to = +$("to").value;
   change(setYears(rows, selected, from, to), `${TEAMS.get(selected).name}: ${span({ from, to })}`);
 });
 $("editor").addEventListener("click", (e) => {
   const id = selected, name = TEAMS.get(id)?.name;
-  if (e.target.id === "out") change(moveOut(rows, id), `${name} has its own row, at the bottom.`);
+  if (e.target.id === "up") change(moveRow(rows, id, -1), "Row moved up.");
+  if (e.target.id === "down") change(moveRow(rows, id, 1), "Row moved down.");
   if (e.target.id === "remove") change(removeBar(rows, id), `${name} removed. It waits below the timeline.`);
   if (e.target.id === "close") select(null);
 });

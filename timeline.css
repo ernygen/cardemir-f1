@@ -24,6 +24,15 @@
 .tl-end::after { content:""; position:absolute; inset:9px 3px; border-left:2px solid var(--ink-on); opacity:0; }
 .tl-end.to::after { border-left:0; border-right:2px solid var(--ink-on); }
 .tl-bar:hover .tl-end::after, .tl-bar.on .tl-end::after { opacity:.8; }
+/* A team on its way to another row: a frame = into that row, a line = a row of its own there */
+.tl-pick { touch-action:manipulation; }
+.tl-bar.lift { z-index:4; opacity:.85; pointer-events:none; }
+.tl-row { position:relative; }
+.tl-row.into { outline:2px solid var(--text); outline-offset:-2px; }
+.tl-row:is(.above, .below)::after { content:""; position:absolute; inset:-2px 0 auto; height:4px; background:var(--text); }
+.tl-row.below::after { inset:auto 0 -2px; }
+.tl-editor .button:disabled { opacity:.4; cursor:default; background:none; color:var(--accent-small); }
+.tl-editor #row { max-width:240px; }
 .tl-editor { position:sticky; bottom:12px; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; width:fit-content; max-width:100%; margin:16px auto 0; padding:12px 18px; background:#141b19; border:1px solid var(--accent); }
 .tl-editor[hidden] { display:none; }
 .tl-editor b { font-size:1.2rem; }
