@@ -3,6 +3,7 @@ import * as api from "./providers/f1ApiProvider.js?v=14";
 import { IMAGES } from "./data/images.js?v=14";
 import { parseHash, formatHash } from "./urlState.js?v=14";
 import { SUMMARY } from "./data/summary.js?v=14";
+import { GRID } from "./data/grid.js?v=14";
 import { rescore, hasChampionship, SCORING_LABELS } from "./scoring.js?v=14";
 import { pointsSeries, chartSvg } from "./chart.js?v=14";
 import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
@@ -839,6 +840,19 @@ function teamPage(d, id) {
     ${past.length ? `<div><h2 class="title sech">Seasons since ${seasonsSaved.at(-1)}</h2>${pastT}</div>` : ""}</div>`, ""];
 }
 
+// The teams and drivers of a season that has not started (data/grid.js). Links and photos are last year's
+function gridHtml() {
+  const last = String(S.season - 1);
+  const cards = GRID[S.season].map(([id, name, nat, entrant, ...seats]) => `<section class="gcard" style="--team:${teamColor(id, last)}">
+    <div class="who team">${logoFor(id, name, last)}<div><h3>${teamLink(id, name, last)} ${flagImg(nat)}</h3><span class="mut">${esc(entrant)}</span></div></div>
+    <div class="gseats">${seats.map((s) => {
+      const [driver, number, isNew] = s.split(" ");
+      const x = SUMMARY.seasons[last].drivers.find((y) => y.id === driver);
+      return `<div>${photoByName(x, "cardphoto", last)}<div class="podname">${driverLink(x.id, x.name, last)}</div><div>${flagImg(x.nat)} <span class="num gnum">${number}</span>${isNew ? ` <span class="tag">New</span>` : ""}</div></div>`;
+    }).join("")}</div></section>`).join("");
+  return `<h2 class="title sech">${esc(S.season)} grid</h2><p class="mut note">The FIA entry list, teams in the order of ${last}. Photos show the ${last} kit. The standings come here after the first race. <a href="${link({ tab: "tracks" })}">See the calendar</a></p><div class="ggrid">${cards}</div>`;
+}
+
 function render() {
   const badRound = S.data && S.round && !api.getRound(S.data, S.round); // link to a round this season lacks
   const drives = (test) => S.data.events.some((ev) => ev.drivers.some(test));
@@ -868,8 +882,10 @@ function render() {
   // A season without a finished race has a calendar only
   const [html, stat] = S.driver ? driverPage(d, S.driver) : S.team ? teamPage(d, S.team) : S.track ? trackPage(d, S.track)
     : d.events.length || S.tab === "tracks" || S.tab === "records" ? page()
+      : GRID[S.season] && (S.tab === "drivers" || S.tab === "teams") ? [gridHtml(), ""]
       : [`<div class="card"><div class="cb">${esc(S.season)} has not started yet</div><div class="cm">Results appear here after the first race. <a href="${link({ tab: "tracks" })}">See the calendar</a></div></div>`, ""];
   if (S.tab === "qr" && R && !S.driver && !S.team) $("title").textContent = R.name;
+  document.querySelector(".controls").hidden = !d.events.length; // nothing to search or score yet
   $("content").innerHTML = html;
   $("statLine").textContent = stat;
   if (S.tab === "drivers") initReach();

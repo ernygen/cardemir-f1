@@ -203,6 +203,13 @@ a.rkbox:hover { border-color:var(--accent); }
 .mates { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:12px; }
 .matecard { display:flex; gap:14px; padding:14px; border:1px solid var(--border); background:linear-gradient(90deg, color-mix(in srgb, var(--team) 22%, transparent), transparent 60%); }
 .matecard > div { flex:1; min-width:0; }
+.ggrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:16px; }
+.gcard { padding:16px; border:1px solid var(--border); border-left:3px solid var(--team); background:linear-gradient(90deg, color-mix(in srgb, var(--team) 22%, transparent), transparent 60%); }
+.gcard h3 { margin:0; font-size:1.2rem; }
+.gcard .mut { font-size:.875rem; }
+.gseats { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+.gcard .cardphoto { width:100%; height:auto; aspect-ratio:4 / 5; }
+.gnum { color:var(--team); font-size:1.4rem; }
 .matecard .cm { margin-bottom:6px; color:var(--iron); font-size:.875rem; }
 .duel { display:grid; grid-template-columns:5em 3ch 1fr 3ch; align-items:center; gap:8px; font-size:.875rem; }
 .duel .num { color:var(--iron); text-align:right; }

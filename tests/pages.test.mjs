@@ -269,3 +269,16 @@ test("oldLogo: teams that were gone before 1991; every file is used and has a cr
   const credits = readFileSync(new URL("../images/drivers/credits.html", import.meta.url), "utf8");
   for (const f of used) assert.ok(credits.includes(`<b>${f}</b>`), f);
 });
+
+test("grid: 11 teams with two known drivers and their own numbers", async () => {
+  const { GRID } = await import("../data/grid.js");
+  const { SUMMARY } = await import("../data/summary.js");
+  for (const [year, teams] of Object.entries(GRID)) {
+    const last = SUMMARY.seasons[year - 1];
+    assert.deepEqual(teams.map((t) => t[0]), last.teams.map((t) => t.id)); // order of last year's standings
+    const seats = teams.flatMap(([, , nat, , ...s]) => { assert.ok(flagCode(nat), nat); assert.equal(s.length, 2); return s.map((x) => x.split(" ")); });
+    assert.equal(new Set(seats.map((s) => s[0])).size, 22);
+    assert.equal(new Set(seats.map((s) => s[1])).size, 22);
+    for (const [id] of seats) assert.ok(last.drivers.some((d) => d.id === id), id);
+  }
+});
