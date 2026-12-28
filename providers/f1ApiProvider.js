@@ -211,6 +211,9 @@ export function buildSeason(year, { schedJson, resRows, sprintRows, qualiRows, d
     if (row.Constructor && row.Constructor.url) teamWiki[row.Constructor.constructorId] = row.Constructor.url;
     if (row.Constructor?.nationality) teamNat[row.Constructor.constructorId] = row.Constructor.nationality;
   }
+  // The API has one nationality per team: Alfa Romeo ran as Swiss only from 2019, the ATS of 1977 was the German one
+  if (year < 2019 && teamNat.alfa) teamNat.alfa = "Italian";
+  if (teamNat.ats) teamNat.ats = "German";
   const rounds = [...group(resRows).entries()]
     .sort((a, b) => a[0] - b[0])
     .map(([round, rows]) => {

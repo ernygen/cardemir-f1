@@ -282,3 +282,7 @@ test("grid: 11 teams with two known drivers and their own numbers", async () => 
     for (const [id] of seats) assert.ok(last.drivers.some((d) => d.id === id), id);
   }
 });
+
+test("team flags: Alfa Romeo Italian before 2019, ATS German", () => {
+  assert.deepEqual([buildSeason(1984, raw(1984)).teamNat.alfa, buildSeason(1984, raw(1984)).teamNat.ats, buildSeason(2021, raw(2021)).teamNat.alfa], ["Italian", "German", "Swiss"]);
+});

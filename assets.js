@@ -158,6 +158,7 @@ const OLD_CARS = {
   1981: "alfa arrows ats brabham ensign ferrari fittipaldi ligier march mclaren osella renault team_lotus theodore toleman tyrrell williams",
   1982: "alfa arrows ats brabham ensign ferrari fittipaldi ligier march mclaren osella renault team_lotus theodore toleman tyrrell williams",
   1983: "alfa arrows ats brabham ferrari ligier mclaren osella ram renault spirit team_lotus theodore toleman tyrrell williams",
+  1984: "ram",
   1989: "ags arrows benetton brabham coloni dallara eurobrun ferrari larrousse ligier march mclaren minardi onyx osella rial team_lotus tyrrell williams zakspeed",
   1990: "ags arrows benetton brabham coloni dallara eurobrun ferrari larrousse life ligier mclaren minardi onyx osella team_lotus tyrrell williams",
   1991: "ags benetton brabham dallara ferrari fondmetal footwork jordan lambo larrousse leyton ligier lola mclaren minardi team_lotus tyrrell williams",
