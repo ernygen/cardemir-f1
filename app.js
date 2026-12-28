@@ -843,8 +843,8 @@ function teamPage(d, id) {
 // The teams and drivers of a season that has not started (data/grid.js). Links and photos are last year's
 function gridHtml() {
   const last = String(S.season - 1);
-  const cards = GRID[S.season].map(([id, name, nat, entrant, ...seats]) => `<section class="gcard" style="--team:${teamColor(id, last)}">
-    <div class="who team">${logoFor(id, name, last)}<div><h3>${teamLink(id, name, last)} ${flagImg(nat)}</h3><span class="mut">${esc(entrant)}</span></div></div>
+  const cards = GRID[S.season].map(([id, name, nat, entrant, ...seats]) => `<section class="gcard ${id}" style="--team:${teamColor(id)}">
+    <div class="who team">${logoFor(id, name)}<div><h3>${teamLink(id, name, last)} ${flagImg(nat)}</h3><span class="mut">${esc(entrant)}</span></div></div>
     <div class="gseats">${seats.map((s) => {
       const [driver, number, isNew] = s.split(" ");
       const x = SUMMARY.seasons[last].drivers.find((y) => y.id === driver);

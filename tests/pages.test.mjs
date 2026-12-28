@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { buildSeason, computeTable } from "../providers/f1ApiProvider.js?v=14";
-import { sized, teamLogo, flagCode, driverPhotoYear, eraPhoto, oldCarPhoto } from "../assets.js";
+import { sized, teamLogo, flagCode, driverPhotoYear, eraPhoto, oldCarPhoto, teamColor } from "../assets.js";
 import { pointsSeries, chartSvg } from "../chart.js";
 import { teamProfile, driverProfile } from "../profile.js";
 import { NOT_RACED } from "../data/notRaced.js";
@@ -285,4 +285,8 @@ test("grid: 11 teams with two known drivers and their own numbers", async () => 
 
 test("team flags: Alfa Romeo Italian before 2019, ATS German", () => {
   assert.deepEqual([buildSeason(1984, raw(1984)).teamNat.alfa, buildSeason(1984, raw(1984)).teamNat.ats, buildSeason(2021, raw(2021)).teamNat.alfa], ["Italian", "German", "Swiss"]);
+});
+
+test("alpine: Gucci gold from 2027, blue before", () => {
+  assert.deepEqual([teamColor("alpine", 2026), teamColor("alpine", 2027)], ["#00A1E8", "#CDA752"]);
 });

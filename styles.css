@@ -205,6 +205,7 @@ a.rkbox:hover { border-color:var(--accent); }
 .matecard > div { flex:1; min-width:0; }
 .ggrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:16px; }
 .gcard { padding:16px; border:1px solid var(--border); border-left:3px solid var(--team); background:linear-gradient(90deg, color-mix(in srgb, var(--team) 22%, transparent), transparent 60%); }
+.gcard.alpine { padding-left:22px; border-left:0; background:linear-gradient(90deg, #0B7A4B 3px, #C8202F 3px 6px, #0B7A4B 6px) left / 9px 100% no-repeat, linear-gradient(90deg, color-mix(in srgb, var(--team) 22%, transparent), transparent 60%); } /* Gucci's stripe */
 .gcard h3 { margin:0; font-size:1.2rem; }
 .gcard .mut { font-size:.875rem; }
 .gseats { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }

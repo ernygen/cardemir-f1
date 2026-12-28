@@ -12,7 +12,7 @@ export const TEAM_META = {
   mclaren:      { slug: "mclaren",       color: "#F47600" },
   red_bull:     { slug: "redbullracing", color: "#4781D7" },
   rb:           { slug: "racingbulls",   color: "#6C98FF" },
-  alpine:       { slug: "alpine",        color: "#00A1E8" },
+  alpine:       { slug: "alpine",        color: "#CDA752" }, // Gucci from 2027: gold, green and red of the launch invitation. Car shown on 17 February 2027: check then
   haas:         { slug: "haasf1team",    color: "#9C9FA2" },
   audi:         { slug: "audi",          color: "#F50537" },
   williams:     { slug: "williams",      color: "#1868DB" },
@@ -37,6 +37,7 @@ const OLD_TEAM_COLOR = {
 // Teams that changed their livery: [last year, colour, logo colour, box colour], oldest first; after that the colour above. Main colour of the car, dark ones made lighter for the dark page
 const BLACK = "#0A0C0B";
 const COLOR_UNTIL = {
+  alpine: [[2026, "#00A1E8"]],
   mclaren: [[1996, "#E8442E", BLACK], [2014, "#B8BEC4"], [2016, "#7A8088"]], // Marlboro, silver, graphite
   williams: [[1997, "#3A5FC4", BLACK], [1999, "#C2263C"], [2005, "#EEF2F7"], [2013, "#3F5DB0"], [2020, "#EEF2F7"]], // Canon and Rothmans, Winfield, BMW, navy, Martini
   benetton: [[1993, "#F2D21B"]], // Camel
@@ -265,7 +266,7 @@ export function isLight(hex) {
 }
 
 // Box behind the logo: the team colour, unless the car's real colour is too dark (or too much like a rival's) for lines and text
-const BOX_COLOR = { fondmetal: "#5E1A1E", red_bull: "#0E1B47", footwork: "#F1EFEF", bmw_sauber: "#E6ECF4", pacific: "#C9D3DE" };
+const BOX_COLOR = { alpine: "#0B5A3C", fondmetal: "#5E1A1E", red_bull: "#0E1B47", footwork: "#F1EFEF", bmw_sauber: "#E6ECF4", pacific: "#C9D3DE" };
 // White would do here too, but black keeps them apart from a rival in the same colour
 const BLACK_LOGO = new Set(["simtek", "toyota"]);
 export function boxColor(id, year) {
@@ -275,6 +276,7 @@ export function boxColor(id, year) {
 // A logo in one colour: white, or black where white is hard to see
 export function logoColor(id, year) {
   const old = livery(id, year);
+  if (id === "alpine" && !old) return teamColor(id, year); // gold on Gucci green
   return old?.[2] || ((!old && BLACK_LOGO.has(id)) || isLight(boxColor(id, year)) ? BLACK : "#FFFFFF");
 }
 
