@@ -252,3 +252,20 @@ test("1977: official points as corrected by hand (the API drops too many)", () =
   const o = buildSeason(1977, raw(1977)).official;
   assert.deepEqual([o.drivers.get("lauda").points, o.drivers.get("reutemann").points, o.teams.get("ferrari").points, o.teams.get("mclaren").points], [72, 42, 95, 60]);
 });
+
+test("oldLogo: teams that were gone before 1991; every file is used and has a credit", async () => {
+  const { oldLogo } = await import("../assets.js");
+  assert.equal(oldLogo("fittipaldi", "1979").src, "./images/teams-old/fittipaldi_1979.webp");
+  assert.equal(oldLogo("fittipaldi", "1980").src, "./images/teams-old/fittipaldi.webp");
+  assert.equal(oldLogo("ferrari", 1980), null);
+  assert.equal(teamLogo(1979, "brabham-alfa_romeo"), "./images/teams/brabham.svg");
+  const used = new Set(), none = new Set();
+  for (let y = 1976; y <= 1990; y++) for (const { row } of raw(y).resRows) {
+    const id = row.Constructor.constructorId, o = oldLogo(id, y);
+    if (o) used.add(o.src.split("/").pop()); else if (!teamLogo(y, id)) none.add(id);
+  }
+  assert.deepEqual([...used].sort(), readdirSync(new URL("../images/teams-old/", import.meta.url)).sort());
+  assert.deepEqual([...none].sort(), ["boro", "brm", "kojima", "lec", "martini", "merzario", "parnelli", "rebaque"]); // no logo found
+  const credits = readFileSync(new URL("../images/drivers/credits.html", import.meta.url), "utf8");
+  for (const f of used) assert.ok(credits.includes(`<b>${f}</b>`), f);
+});

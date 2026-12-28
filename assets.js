@@ -28,7 +28,7 @@ const OLD_TEAM_COLOR = {
   lotus_racing: "#1F7A3E", hrt: "#A79B7B", virgin: "#D6415B", lotus_f1: "#D4AF37", marussia: "#C7473C", caterham: "#23874F", manor: "#5C9DFF",
   tyrrell: "#DCE6F2", ligier: "#2380DC", team_lotus: "#2F8F4E", brabham: "#5E7BD6", footwork: "#E8505B", larrousse: "#7A5CD6",
   leyton: "#4FD1C5", march: "#4FD1C5", dallara: "#B0262A", lola: "#C4557A", lambo: "#3F55B5", ags: "#8FB4D9", fondmetal: "#D9534F",
-  moda: "#9AA0A6", simtek: "#9B6BD3", pacific: "#6FA8DC", forti: "#F2D13D", stewart: "#E9EEF2",
+  "brabham-alfa_romeo": "#D8434E", "brabham-ford": "#5E7BD6", moda: "#9AA0A6", simtek: "#9B6BD3", pacific: "#6FA8DC", forti: "#F2D13D", stewart: "#E9EEF2",
   alfa: "#C92D4B", racing_point: "#F596C8", alphatauri: "#5B7BA6",
 };
 // Teams that changed their livery: [last year, colour, logo colour, box colour], oldest first; after that the colour above. Main colour of the car, dark ones made lighter for the dark page
@@ -207,6 +207,7 @@ const LOGO_UNTIL = {
 };
 // null: no logo here, a saved picture in a light box is used
 export function teamLogo(year, id) {
+  if (/^brabham-/.test(id)) id = "brabham"; // the API names it with its engine in 1976 and 1979
   if (!TEAM_LOGO.has(id)) return null;
   const until = LOGO_UNTIL[id]?.find((last) => Number(year) <= last);
   return `./images/teams/${id === "spyker_mf1" ? "mf1" : until ? `${id}_${until}` : id}.svg`;
@@ -283,6 +284,17 @@ const COLOR_LOGO = {
 export function colorLogo(id, year) {
   const file = COLOR_LOGO[teamLogo(year, id)?.match(/(\w+)\.svg$/)[1]];
   return file ? `./images/teams-color/${file}` : null;
+}
+
+// Teams that were gone before 1991: their logo in its own colours, images/teams-old/<id>.webp, and the box behind it (sources: images/drivers/credits.html)
+const OLD_LOGO = {
+  ats: "#FFD200", coloni: "#15171A", ensign: "#FFFFFF", eurobrun: "#FFFFFF", fittipaldi: "#F7DB24", fittipaldi_1979: "#FFFFFF", hesketh: "#14225C",
+  onyx: "#14225C", osella: "#10245A", penske: "#C8102E", ram: "#FFFFFF", rial: "#FFFFFF", shadow: "#FFFFFF", spirit: "#FFFFFF", surtees: "#FFFFFF",
+  theodore: "#FFFFFF", toleman: "#FFFFFF", wolf: "#101830", zakspeed: "#C8140A",
+};
+export function oldLogo(id, year) {
+  const key = id === "fittipaldi" && Number(year) <= 1979 ? "fittipaldi_1979" : id; // Copersucar, then Skol
+  return OLD_LOGO[key] ? { src: `./images/teams-old/${key}.webp`, box: OLD_LOGO[key] } : null;
 }
 
 // Old-season images: thumbnails from Ergast-provided Wikipedia links.

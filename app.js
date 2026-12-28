@@ -6,7 +6,7 @@ import { SUMMARY } from "./data/summary.js?v=14";
 import { rescore, hasChampionship, SCORING_LABELS } from "./scoring.js?v=14";
 import { pointsSeries, chartSvg } from "./chart.js?v=14";
 import { gainStats, driverProfile, teamProfile, careerMates, yearRanges } from "./profile.js?v=14";
-import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackPhoto, teamColor as colorIn, logoColor, boxColor, colorLogo, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
+import { driverPhoto, driverPhotoYear, eraPhoto, teamCarPhotoYear, oldCarPhoto, teamLogo, trackPhoto, teamColor as colorIn, logoColor, boxColor, colorLogo, oldLogo, imgTag, flagImg, wikiImg, wikiLogoImg, wikiGpImg, hydrateWiki, f1Headshot } from "./assets.js?v=14";
 import { EXPLAIN, RECORD_NOTE, example } from "./explain.js?v=14";
 import { CIRCUITS, OLD_LAYOUTS } from "./data/circuits.js?v=14";
 import { TRACKS } from "./data/trackWinners.js?v=14";
@@ -399,6 +399,8 @@ function logoFor(id, name, season = S.season, cls = "") {
     const logo = own ? `background-image:url(${own})` : `background-color:${logoColor(id, season)};--logo:url(${l})`;
     return `<span class="tlogo" role="img" aria-label="${esc(name)}" style="background:${boxColor(id, season)}"><span class="logo" style="${logo}"></span></span>`;
   }
+  const old = oldLogo(id, season);
+  if (old) return `<span class="tlogo ${cls}" role="img" aria-label="${esc(name)}" style="background:${old.box}"><span class="logo" style="background-image:url(${old.src})"></span></span>`;
   if (IMAGES.teams[id]) return imgTag(IMAGES.teams[id], name, `logo chip ${cls}`, cls ? 120 : 60);
   return wikiLogoImg(S.data?.teamWiki?.[id], `logo chip ${cls}`, name);
 }
@@ -408,7 +410,7 @@ const bar = (teamId, season) => `<span class="tbar" style="background:${teamColo
 const driverCell = (x, tag = "", cls = "dphoto") =>
   `<span class="who">${photoFor(x, cls)}<span>${bar(x.teamId)}${flagImg(x.nat)} ${driverLink(x.id, x.name)}${tag}</span></span>`;
 const teamCell = (id, name, season) => id ? `<span class="who team">${logoFor(id, name, season)}${teamLink(id, name, season)}</span>` : esc(name);
-const teamFlagCell = (id, name) => `<span class="who">${logoFor(id, name)}<span>${teamLogo(S.season, id) ? "" : bar(id)}${flagImg(S.data.teamNat[id])} ${teamLink(id, name)}</span></span>`;
+const teamFlagCell = (id, name) => `<span class="who">${logoFor(id, name)}<span>${teamLogo(S.season, id) || oldLogo(id, S.season) ? "" : bar(id)}${flagImg(S.data.teamNat[id])} ${teamLink(id, name)}</span></span>`;
 const teamLogoLink = (x) => `<a href="${link({ team: x.teamId })}" title="${esc(x.team)}">${logoFor(x.teamId, x.team)}</a>`;
 
 function deltaCell(x) {

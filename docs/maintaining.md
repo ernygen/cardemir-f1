@@ -20,6 +20,7 @@ It's plain HTML, CSS and ES modules, with no build step and no dependencies. Git
 | History, careers, records | `data/summary.js`, built from the saved seasons |
 | Cars, driver photos | © Formula One (`media.formula1.com`): cars by year 2019–2026, driver photos by year 2019–2026, headshots ~2014+ |
 | Team logos | White SVG files in `images/teams/<id>.svg`, listed in `TEAM_LOGO` in `assets.js` (older logos are `<id>_<last year>.svg`, their years listed in `LOGO_UNTIL`), else the saved Wikipedia picture. All have the same 64 × 28 frame: after adding one, run `node scripts/logo-size.mjs` |
+| Logos of teams before 1991 | In their own colours, `images/teams-old/<id>.webp` (at most 256 × 112), with the colour of the box behind them in `OLD_LOGO` in `assets.js` |
 | Flags | [flag-icons](https://github.com/lipis/flag-icons) SVG in `images/flags/` (MIT); a new country needs its file there; nationality and country names are mapped in `assets.js` |
 | Driver photos before 2019 | `images/drivers/<id>_<last year>.webp` (450 px wide, 4:5), years in `ERA_PHOTO` in `assets.js`. Every new one needs its author and licence in `images/drivers/credits.html` |
 | Other older photos and logos | Wikipedia, collected once into `data/images.js`; no car images before 2019 |

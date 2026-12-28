@@ -104,9 +104,9 @@ td > .flag:first-child { margin:0 6px 0 0; }
 .tlogo .logo { display:block; width:100%; background:center / contain no-repeat; -webkit-mask:var(--logo, none) center / contain no-repeat; mask:var(--logo, none) center / contain no-repeat; mask-mode:luminance; } /* white parts take the colour, black parts are holes */
 .teamh { display:inline-block; width:76px; text-align:center; }
 .logo.chip { padding:3px 5px; background:var(--text); } /* many older logos are dark: light box */
-.logo.lg { width:160px; }
+.logo.lg, .tlogo.lg { width:160px; }
 .logo.lg.chip { padding:12px; }
-.logo.xl { width:200px; }
+.logo.xl, .tlogo.xl { width:200px; }
 .logo.xl.chip { padding:10px; }
 img.wiload { background:var(--fill); }
 img.wiload:not([src]) { visibility:hidden; }
@@ -327,7 +327,7 @@ td.colActive { background:var(--row); }
   .board .given { font-size:1rem; }
   .step .board .family { font-size:1.25rem; }
   .two .cardphoto { width:104px; height:130px; }
-  .two .logo.lg { width:104px; }
+  .two :is(.logo, .tlogo).lg { width:104px; }
   .two .pod { gap:12px; }
   .cup { height:72px; }
   .board b { font-size:1rem; }
@@ -344,7 +344,7 @@ td.colActive { background:var(--row); }
   .tlogo { padding:4px; }
   .dphoto { width:44px; height:55px; }
   .cardphoto, .rec > img.cardphoto { width:104px; height:130px; }
-  .logo.lg, .logo.xl { width:120px; }
+  :is(.logo, .tlogo):is(.lg, .xl) { width:120px; }
   .bigcar { width:100%; margin:0; }
   .modes, .modes.few { grid-template-columns:repeat(2,1fr); grid-auto-flow:row; gap:8px; }
   .modes.few > :first-child:nth-last-child(odd) { grid-column:span 2; }
