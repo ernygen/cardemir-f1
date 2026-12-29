@@ -248,6 +248,9 @@ const ERA_PHOTO = {
   daly: [1982], danner: [1989], baldi: [1985], merzario: [1979], keegan: [1982],
   rothengatter: [1986], salazar: [1983], boesel: [1983], guerrero: [1983], ickx: [1979], serra: [1983],
   ertl: [1978], donnelly: [1990], stommelen: [1978], perkins: [1977], ribeiro: [1977], borgudd: [1982],
+  bellof: [1985], schneider: [1990], pescarolo: [1976], ongais: [1978], hoffmann: [1977], ashley: [1977],
+  lombardi: [1976], hoshino: [1977], villota: [1977], leoni: [1978], takahashi: [1977], bleekemolen: [1978],
+  needell: [1980],
 };
 export function eraPhoto(year, id) {
   const last = ERA_PHOTO[id]?.find((y) => Number(year) <= y);
