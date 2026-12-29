@@ -246,6 +246,8 @@ const ERA_PHOTO = {
   tambay: [1986], angelis: [1986], depailler: [1980], regazzoni: [1980], jabouille: [1981], nilsson: [1977],
   cheever: [1989], palmer: [1989], surer: [1986], emerson_fittipaldi: [1980], stuck: [1979], streiff: [1988],
   daly: [1982], danner: [1989], baldi: [1985], merzario: [1979], keegan: [1982],
+  rothengatter: [1986], salazar: [1983], boesel: [1983], guerrero: [1983], ickx: [1979], serra: [1983],
+  ertl: [1978], donnelly: [1990], stommelen: [1978], perkins: [1977], ribeiro: [1977], borgudd: [1982],
 };
 export function eraPhoto(year, id) {
   const last = ERA_PHOTO[id]?.find((y) => Number(year) <= y);
