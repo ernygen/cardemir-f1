@@ -43,3 +43,13 @@ Approved by Eren on 2026-12-28 ("Evet, başla").
 
 - `drivers.html`: the line-ups turned around, a row per driver with a bar per team (`careers` in `lineupRules.js`). Sorted by first season, then by length. Read only: a bar opens that season in the line-ups (`lineups.html#2012`).
 - It reads the two saved keys of the other pages and follows them while they are open.
+
+## Addition: results page (2026-12-28)
+
+- `results.html`, rules in `resultRules.js`, tests in `tests/results.test.mjs`. Calendars and retirement rates: `data/calendars.js` from `scripts/build-calendars.mjs`.
+- Pace in a race = car + driver + luck. Driver: measured against real team mates, season by season. Car: the real cars of the season, given to the teams here. A team that is on the grid here has its own real car. Eren: Lotus Racing counts as Lotus F1, and Mercedes as Brawn (`SAME`). The car of another team that is not here goes to the team that has both of its real drivers and stays there; else to what the team became, or its real lineage. With a claim to two cars a team has the better one; cars left over go to teams without one.
+- Every real car has a power 0..100. Two teams can have the same car, and a team can have the average of two. Eren: BMW has the Mercedes car, Jaguar the Red Bull one, Aston Martin Red Bull the average of both (`GIVEN`), Red Bull Sauber the average of Red Bull and the real Sauber of that year.
+- Engines (`data/engines.js`): the real suppliers from Wikipedia, with estimated ratings per season. The real results already have the engine in them, so only the gap between the engine here and the one the car really had counts, times a weight per era. A what-if team has the engine of its own history (`HISTORY`: BMW, Honda, Toyota, Renault their own, Jaguar, Stewart, Ford and Lola Ford, McLaren Mercedes, Aston Martin Red Bull Honda). An engine that did not race in a year changes nothing.
+- Saved per season (`cardemir-f1-results`): own cars and engines per team, a seed ("Run season again") and races changed by hand. The rest is worked out again, always the same.
+- Not in it: half and double points, team orders, drivers replaced during a season, seasons before 1996.
+- Purpose of all these pages: an alternative history for Eren's own 2026 mod of F1 Manager. The .md for that comes next.

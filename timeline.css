@@ -2,7 +2,8 @@
 .tl-nav { display:flex; gap:18px; margin-left:auto; }
 .tl-nav a { white-space:nowrap; color:var(--iron); text-decoration:none; }
 .tl-nav a:hover, .tl-nav a[aria-current] { color:var(--text); text-decoration:underline; text-decoration-color:var(--accent); text-decoration-thickness:3px; text-underline-offset:6px; }
-@media (max-width:480px) { .tl-nav { gap:12px; } .tl-nav a[href="./"] { display:none; } } /* the logo goes there too */
+@media (max-width:480px) { .tl-nav { gap:9px; font-size:.875rem; } .tl-nav a[href="./"] { display:none; } } /* the logo goes there too */
+@media (max-width:390px) { .header:has(.tl-nav) .logo { width:86px; } } /* room for the four links */
 .tl-tools { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
 .tl-tools .button:disabled { opacity:.4; cursor:default; background:none; color:var(--accent-small); }
 .tl-status { min-height:1.5em; margin:10px 0; color:var(--iron); text-align:center; }

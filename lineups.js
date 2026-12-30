@@ -190,7 +190,7 @@ $("draft").addEventListener("click", () => {
 });
 $("save").addEventListener("click", () => {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...JSON.parse(writeTimeline(rows)), lineups: saved }, null, 1)], { type: "application/json" }));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...JSON.parse(writeTimeline(rows)), lineups: saved, results: parsed(stored("cardemir-f1-results")) ?? undefined }, null, 1)], { type: "application/json" }));
   a.download = "f1-lineups.json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
