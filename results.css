@@ -1,0 +1,40 @@
+/* The what-if results: cars and teams side by side, then every race of the season */
+.rs-two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px 36px; align-items:start; }
+@media (max-width:900px) { .rs-two { grid-template-columns:minmax(0, 1fr); } }
+.rs-badge { display:inline-grid; place-items:center; flex:none; width:62px; height:26px; padding:2px 5px; vertical-align:middle; overflow:hidden; }
+.rs-badge .logo { width:100%; height:100%; background:center / contain no-repeat; -webkit-mask:var(--logo, none) center / contain no-repeat; mask:var(--logo, none) center / contain no-repeat; mask-mode:luminance; }
+.rs-badge.text { font:400 .75rem/1 'Cardemir Condensed', sans-serif; white-space:nowrap; }
+.rs-champion { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 14px; margin-bottom:12px; }
+.rs-champion b { font-size:1.4rem; }
+.rs-champion > span:last-child { color:var(--iron); }
+.rs-cars, .rs-order { margin:0; padding:0; list-style:none; }
+.rs-cars li { display:flex; align-items:center; gap:12px; min-height:48px; padding:8px 0; border-bottom:1px solid var(--border); cursor:grab; user-select:none; -webkit-user-select:none; }
+.rs-cars li.lift { background:var(--fill); }
+.rs-cars .num { width:34px; }
+.rs-name { flex:1; min-width:0; font-weight:600; line-height:1.2; }
+.rs-picks { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+.rs-picks select { width:148px; min-height:36px; padding:4px 26px 4px 8px; font-size:.875rem; }
+.rs-picks [data-engine] { width:200px; }
+.rs-later { display:flex; align-items:center; gap:10px; min-height:44px; margin-top:6px; }
+.rs-cars button { width:36px; height:40px; border:0; background:none; color:var(--iron); font-size:1.1rem; cursor:pointer; }
+.rs-cars button:hover { color:var(--text); }
+.rs-cars button:disabled { opacity:.25; cursor:default; }
+.rs-team { display:flex; align-items:center; gap:10px; }
+.rs-table th, .rs-table td { padding:5px 6px; white-space:nowrap; text-align:center; }
+.rs-table .rs-who { position:sticky; left:0; z-index:1; background:#0a0f0d; text-align:left; }
+.rs-table th button { padding:2px; border:0; background:none; color:var(--iron); font:400 16px/1 var(--font-num); cursor:pointer; }
+.rs-table th button span { display:block; margin-top:3px; }
+.rs-table th button:is(:hover, [aria-pressed="true"]) { color:var(--text); outline:2px solid var(--text); }
+.rs-table th button.mine span { color:var(--accent-small); }
+.rs-table .p1 { background:#c9a227; color:#0a0c0b; }
+.rs-table .p2 { background:#aeb6bb; color:#0a0c0b; }
+.rs-table .p3 { background:#a5683a; color:#0a0c0b; }
+.rs-order { columns:260px; column-gap:24px; margin:8px 0 16px; }
+.rs-order li { break-inside:avoid; }
+.rs-order button { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:4px 6px; border:0; border-bottom:1px solid var(--border); background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+.rs-order button:hover { background:var(--row); }
+.rs-order button[aria-pressed="true"] { outline:2px solid var(--text); outline-offset:-2px; background:var(--fill); }
+.rs-order .num { width:36px; }
+.rs-year { padding:4px; border:0; background:none; color:var(--accent-small); font:inherit; cursor:pointer; }
+#all .right { text-align:right; }
+@media (max-width:480px) { .rs-two :is(th, td) { padding-inline:4px; } }
