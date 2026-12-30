@@ -69,13 +69,13 @@ test("oldCarPhoto: that year's car; every file is used and has a credit", () => 
 });
 
 test("oldCarPhoto: without a photo of that year, the same car of the year next to it", () => {
-  assert.equal(oldCarPhoto(1986, "mclaren"), "./images/cars/mclaren_1985.webp");
   assert.equal(oldCarPhoto(1985, "mclaren"), "./images/cars/mclaren_1985.webp"); // its own photo first
   const files = readdirSync(new URL("../images/cars", import.meta.url));
   const credits = readFileSync(new URL("../images/drivers/credits.html", import.meta.url), "utf8");
   for (const [key, from] of Object.entries(SAME_CAR)) {
     const [, id, y] = key.match(/^(.+)_(\d{4})$/);
     assert.ok(files.includes(`${from}.webp`), key);
+    assert.equal(oldCarPhoto(y, id), `./images/cars/${from}.webp`);
     assert.ok(!files.includes(`${key}.webp`), `${key} has its own photo now, take it out of SAME_CAR`);
     assert.equal(Math.abs(y - from.slice(-4)), 1, key);
     assert.ok(raw(y).resRows.some((r) => r.row.Constructor.constructorId === id), `${key} did not race`);
