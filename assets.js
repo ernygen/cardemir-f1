@@ -162,6 +162,8 @@ const OLD_CARS = {
   1984: "arrows brabham ligier osella ram renault team_lotus toleman",
   1985: "arrows brabham ferrari ligier mclaren minardi ram team_lotus tyrrell",
   1986: "ferrari ligier lola mclaren osella team_lotus tyrrell williams",
+  1987: "ferrari larrousse ligier",
+  1988: "arrows eurobrun larrousse rial tyrrell",
   1989: "ags arrows benetton brabham coloni dallara eurobrun ferrari larrousse ligier march mclaren minardi onyx osella rial team_lotus tyrrell williams zakspeed",
   1990: "ags arrows benetton brabham coloni dallara eurobrun ferrari larrousse life ligier mclaren minardi onyx osella team_lotus tyrrell williams",
   1991: "ags benetton brabham dallara ferrari fondmetal footwork jordan lambo larrousse leyton ligier lola mclaren minardi team_lotus tyrrell williams",
@@ -196,8 +198,8 @@ const OLD_CARS = {
 // No photo of that year, but the team raced the same car or almost the same one a year before or after. A real photo in OLD_CARS wins.
 export const SAME_CAR = {
   renault_1978: "renault_1977", alfa_1980: "alfa_1981", mclaren_1984: "mclaren_1985", osella_1985: "osella_1986",
-  arrows_1986: "arrows_1985", minardi_1986: "minardi_1985", march_1988: "march_1989", benetton_1988: "benetton_1989",
-  leyton_1990: "march_1989",
+  williams_1987: "williams_1986", arrows_1987: "arrows_1988", ferrari_1988: "ferrari_1987", arrows_1986: "arrows_1985",
+  minardi_1986: "minardi_1985", march_1988: "march_1989", benetton_1988: "benetton_1989", leyton_1990: "march_1989",
 };
 export function oldCarPhoto(year, id) {
   const key = `${id}_${year}`, file = OLD_CARS[year]?.split(" ").includes(id) ? key : SAME_CAR[key];
