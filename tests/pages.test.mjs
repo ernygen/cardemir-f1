@@ -127,7 +127,7 @@ test("season data carries nationality and country", () => {
 });
 
 test("chart: any championship; the last point equals the table, negatives stay inside the drawing", () => {
-  for (const o of [{ metric: "pg" }, { metric: "pgc" }, { metric: "pgc", split: false }, { metric: "ters" }, { metric: "power" }, { metric: "pg", who: "teams" }]) {
+  for (const o of [{ metric: "pg" }, { metric: "pgc" }, { metric: "pgc", split: false }, { metric: "reverse" }, { metric: "power" }, { metric: "pg", who: "teams" }]) {
     const t = computeTable(d26, o);
     for (const s of pointsSeries(d26, o)) assert.ok(Math.abs(s.points.at(-1) - t.find((x) => x.id === s.id).value) < 1e-6, JSON.stringify(o));
   }
@@ -161,7 +161,7 @@ test("summary: team rows for the team page history", () => {
 
 test("explain: every championship has text, and an example from a real race", () => {
   const ev = d26.rounds.at(-1);
-  for (const k of ["pg", "pgnn", "pgc", "pgns", "ters", "power"]) {
+  for (const k of ["pg", "pgnn", "pgc", "pgns", "reverse", "power"]) {
     assert.ok(EXPLAIN[k].idea && EXPLAIN[k].points, k);
     assert.ok(example(k, ev).length > 20, k);
   }
@@ -253,7 +253,7 @@ test("placed: officially classified though retired; Position Gain and Reverse st
   const d = buildSeason(1991, raw(1991));
   const martini = d.rounds[0].drivers.find((x) => x.id === "martini"); // engine, ninth
   assert.deepEqual([martini.finish, martini.placed, martini.classified, martini.gain], [9, true, false, null]);
-  assert.ok(!d.rounds[0].ters.has("martini"));
+  assert.ok(!d.rounds[0].reverse.has("martini"));
   assert.ok(d.rounds[0].drivers.some((x) => !x.placed)); // retired early: no place
   assert.ok(driverProfile(d, "martini").races[0].placed);
   const us = buildSeason(2023, raw(2023)).rounds.find((r) => r.round === 18);

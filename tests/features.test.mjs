@@ -24,6 +24,7 @@ test("url: bad values fall back", () => {
 
 test("url: #admin parses as defaults", () => {
   assert.equal(parseHash("#admin", RANGE).tab, "drivers");
+  assert.equal(parseHash("#s=2008&t=ters", RANGE).tab, "reverse"); // the old name in shared links
 });
 
 // --- season summary ---
@@ -50,7 +51,7 @@ test("summary: champions per metric", () => {
   const s = seasonSummary(mkSeason("2001", [race(), race()]));
   assert.equal(s.champions.real.id, "a");
   assert.equal(s.champions.pgc.id, "b");
-  assert.equal(s.champions.ters.id, "c");
+  assert.equal(s.champions.reverse.id, "c");
   assert.equal(s.champions.real.tied, false);
   const b = s.drivers.find((d) => d.id === "b");
   assert.equal(b.ranks.pgc, 1);
@@ -71,15 +72,15 @@ test("records: best per key, earlier season on equal value, title counts", () =>
   const rec = (season, value) => ({ key: "biggestGain", label: "x", holder: { id: "a", name: "a" }, value, season });
   const champ = (id) => ({ id, name: id });
   const seasons = {
-    "2000": { records: [rec("2000", 5)], champions: { pgc: champ("b"), ters: champ("c") } },
-    "2001": { records: [rec("2001", 5)], champions: { pgc: champ("b"), ters: champ("a") } },
+    "2000": { records: [rec("2000", 5)], champions: { pgc: champ("b"), reverse: champ("c") } },
+    "2001": { records: [rec("2001", 5)], champions: { pgc: champ("b"), reverse: champ("a") } },
   };
   const all = allTimeRecords(seasons);
   assert.equal(all.find((r) => r.key === "biggestGain").season, "2000");
   const pgc = all.find((r) => r.key === "mostPgcTitles");
   assert.equal(pgc.holder.id, "b");
   assert.equal(pgc.value, 2);
-  seasons["2002"] = { records: [rec("2002", 7)], champions: { pgc: champ("a"), ters: champ("a") } };
+  seasons["2002"] = { records: [rec("2002", 7)], champions: { pgc: champ("a"), reverse: champ("a") } };
   assert.equal(allTimeRecords(seasons).find((r) => r.key === "biggestGain").value, 7);
 });
 
@@ -286,7 +287,7 @@ test("a 2003 season built from raw data scores PGC, PGNS and Reverse on the 10 p
   const { readFile } = await import("node:fs/promises");
   const d = buildSeason("2003", JSON.parse(await readFile(new URL("../data/2003.json", import.meta.url), "utf8")));
   const ev = d.events[0];
-  assert.equal(Math.max(...ev.ters.values()), 10);
+  assert.equal(Math.max(...ev.reverse.values()), 10);
   assert.equal(Math.max(...ev.pgns.values()), 10);
   assert.ok(Math.abs([...ev.pgcSplit.values()].reduce((a, b) => a + b, 0) - 39) < 1e-9);
   assert.equal(Math.max(...rescore(d, "quali").events[0].drivers.map((x) => x.realPoints)), 10);

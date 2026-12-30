@@ -33,8 +33,8 @@ test("pit lane start counts from the back", () => {
 
 test("reverse: last classified gets 25, DNF excluded", () => {
   const r = computeRound(1, "X", "", [row("a", 1, 1), row("b", 2, 2), row("c", 3, 3), row("x", 4, 4, "Accident")]);
-  assert.equal(r.ters.get("c"), 25);
-  assert.equal(r.ters.has("x"), false);
+  assert.equal(r.reverse.get("c"), 25);
+  assert.equal(r.reverse.has("x"), false);
 });
 
 test("sprint uses 8-point scale", () => {

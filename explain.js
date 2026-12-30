@@ -30,7 +30,7 @@ export const EXPLAIN = {
     idea: "The same as PGC, but ties are not shared. NS stands for “no split”.",
     points: (y) => `${list(pointsFor(y))} for the ${COUNT[pointsFor(y).length]} best gains${sprintNote(y)}. With the same gain, the driver who finished higher gets the bigger score.`,
   },
-  ters: {
+  reverse: {
     idea: "The championship upside down. The last car to finish wins the race, so the slowest drivers fight for the title.",
     points: (y) => { const [a, b, ...rest] = pointsFor(y); return `The last finisher gets ${a}, the one before ${b}, then ${list(rest)}${sprintNote(y)}. You must finish the race: retiring scores nothing.`; },
   },
@@ -59,9 +59,9 @@ export function example(key, ev) {
       ? `${low.name} started the ${ev.name} ${nth(low.grid)} and finished ${nth(low.finish)}. That is ${signed(low.gain)} in Position Gain, but 0 here.`
       : `${top.name} gained ${top.gain} at the ${ev.name}. Nobody lost places there.`;
   }
-  if (key === "ters") {
+  if (key === "reverse") {
     const last = [...ev.drivers].filter((d) => d.classified).sort((a, b) => b.finish - a.finish)[0];
-    return `${last.name} finished the ${ev.name} last, in ${nth(last.finish)} place, and took the full ${f(ev.ters.get(last.id))} points.`;
+    return `${last.name} finished the ${ev.name} last, in ${nth(last.finish)} place, and took the full ${f(ev.reverse.get(last.id))} points.`;
   }
   // PGC and PGNS: the first tie inside the points shows the difference between the two
   const pts = key === "pgc" ? ev.pgcSplit : ev.pgns;
@@ -81,5 +81,5 @@ export const RECORD_NOTE = {
   mostWinsSeason: "Grands Prix won in one year. Sprints are not counted.",
   bestPgSeason: "All places won and lost in one season, added up.",
   mostPgcTitles: "Seasons this driver would have won if the best overtaker were champion.",
-  mostTersTitles: "Seasons this driver would have won if the last finisher took the points.",
+  mostReverseTitles: "Seasons this driver would have won if the last finisher took the points.",
 };

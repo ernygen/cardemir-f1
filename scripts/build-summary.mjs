@@ -12,7 +12,7 @@ for (const f of (await readdir(dir)).filter((f) => /^\d{4}\.json$/.test(f)).sort
   const data = buildSeason(year, JSON.parse(await readFile(new URL(f, dir), "utf8")));
   seasons[year] = seasonSummary(data);
   const c = seasons[year].champions;
-  console.log(`${year}: ${c.real?.code} | PGC ${c.pgc?.code} | Reverse ${c.ters?.code}`);
+  console.log(`${year}: ${c.real?.code} | PGC ${c.pgc?.code} | Reverse ${c.reverse?.code}`);
 }
 const out = { seasons, records: allTimeRecords(seasons) };
 await writeFile(new URL("summary.js", dir),

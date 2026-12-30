@@ -1,7 +1,8 @@
 // View state <-> URL hash, so any view can be shared as a link: #s=2008&t=pg&m=pgc&r=18&d=hamilton&sc=s2003
 import { DEFAULT_SEASON } from "./config.js?v=14";
 
-export const TAB_KEYS = ["tracks", "drivers", "teams", "qr", "pg", "ters", "power", "history", "records"];
+export const TAB_KEYS = ["tracks", "drivers", "teams", "qr", "pg", "reverse", "power", "history", "records"];
+const OLD_TABS = { ters: "reverse" }; // links shared before the rename keep working
 export const PG_MODE_KEYS = ["pg", "pgnn", "pgc", "pgns"];
 export const SCORING_KEYS = ["official", "s2010", "s2003", "s1991", "s1961", "s1950", "nosprint", "quali"];
 
@@ -12,7 +13,7 @@ export function parseHash(hash, { min, max }) {
   const p = new URLSearchParams(String(hash || "").replace(/^#/, ""));
   const y = Number(p.get("s"));
   const pick = (v, list, dflt) => (list.includes(v) ? v : dflt);
-  const tab = pick(p.get("t"), TAB_KEYS, DEFAULTS.tab);
+  const tab = pick(OLD_TABS[p.get("t")] ?? p.get("t"), TAB_KEYS, DEFAULTS.tab);
   return {
     season: Number.isInteger(y) && y >= min && y <= max ? String(y) : DEFAULTS.season,
     tab,

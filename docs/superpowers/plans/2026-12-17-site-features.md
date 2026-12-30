@@ -57,9 +57,9 @@
 
 **Interfaces:**
 - Consumes: `buildSeason(year, raw)`, `computeTable(data, opts)` from `providers/f1ApiProvider.js`.
-- Produces: `seasonSummary(data) -> { season, champions: {real, pg, pgnn, pgc, pgns, ters}, drivers: [{id, code, name, team, teamId, ranks:{real,pg,pgnn,pgc,pgns,ters}, points:{…same keys}, wins, starts}], records: Record[] }` where each champion is `{id, code, name, teamId, value, tied:boolean, others:string[]}` (others = names tied on value after the tie-break fails).
+- Produces: `seasonSummary(data) -> { season, champions: {real, pg, pgnn, pgc, pgns, reverse}, drivers: [{id, code, name, team, teamId, ranks:{real,pg,pgnn,pgc,pgns,reverse}, points:{…same keys}, wins, starts}], records: Record[] }` where each champion is `{id, code, name, teamId, value, tied:boolean, others:string[]}` (others = names tied on value after the tie-break fails).
 - `Record = {key, label, holder:{id,name}, value:number, season:string, race?:string}`; `mergeRecords(perSeason: Record[][]) -> Record[]` keeps the best per key (higher value wins; earlier season on equal value).
-- Record keys: `biggestGain` (single race grid−finish), `winFromBack` (lowest grid that won), `mostPgcTitles`, `mostTersTitles`, `pgcLostToChampion` (seasons where the real champion was not PGC champion, count per real champion), `mostWinsSeason`. Title-count records are computed in `mergeRecords` from `champions`.
+- Record keys: `biggestGain` (single race grid−finish), `winFromBack` (lowest grid that won), `mostPgcTitles`, `mostReverseTitles`, `pgcLostToChampion` (seasons where the real champion was not PGC champion, count per real champion), `mostWinsSeason`. Title-count records are computed in `mergeRecords` from `champions`.
 - `data/summary.js` exports `SUMMARY = { seasons: {"2000": seasonSummary, …}, records: Record[] }` (drivers per season kept; races are not).
 - Tie-break for champions: value, then wins, then best single finish.
 
@@ -110,7 +110,7 @@
 - Produces:
   - `pointsSeries(data, {top=10, metric="real"}) -> [{id, code, teamId, points:number[]}]` — cumulative after each event in `data.events` order, top N by final total.
   - `chartSvg(series, labels:string[], colorOf:(teamId)=>string) -> string` — `viewBox="0 0 800 300"`, one `<polyline data-id>` per driver plus a legend of `<button data-id>`; hover/focus on either adds class `hl` to that line (wired in app.js).
-  - `driverProfile(data, id) -> { ranks:{real,pg,pgnn,pgc,pgns,ters,power}, races:[{key,name,grid,finish,gain,status}], h2h:[{mate:{id,name}, quali:[a,b], race:[a,b], races:number}] }` — rank `null` when the driver has no entry (Power outside 2026 → "—"); H2H only counts events where both drove for the same `teamId` that event; race H2H only when both classified, quali H2H only when both have `qualiPos`.
+  - `driverProfile(data, id) -> { ranks:{real,pg,pgnn,pgc,pgns,reverse,power}, races:[{key,name,grid,finish,gain,status}], h2h:[{mate:{id,name}, quali:[a,b], race:[a,b], races:number}] }` — rank `null` when the driver has no entry (Power outside 2026 → "—"); H2H only counts events where both drove for the same `teamId` that event; race H2H only when both classified, quali H2H only when both have `qualiPos`.
 - Career block reads `SUMMARY.seasons[y].drivers` for every year where the id appears.
 
 - [ ] **Step 1: Failing tests** `chart: cumulative series, top N`, `profile: h2h only same-team events` (driver switches team after event 1 — Review Focus 2), `profile: power rank null without rankings` (Review Focus 5).

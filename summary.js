@@ -3,7 +3,7 @@
 import { computeTable } from "./providers/f1ApiProvider.js?v=14";
 import { headToHead } from "./profile.js?v=14";
 
-const METRICS = { real: {}, pg: {}, pgnn: {}, pgc: {}, pgns: { metric: "pgc", split: false }, ters: {} };
+const METRICS = { real: {}, pg: {}, pgnn: {}, pgc: {}, pgns: { metric: "pgc", split: false }, reverse: {} };
 
 export function seasonSummary(data) {
   const gps = data.events.filter((e) => !e.sprint);
@@ -46,7 +46,7 @@ export function seasonSummary(data) {
   });
 
   // Teams: the real championship plus their place in our own ones
-  const teamTables = Object.fromEntries(["real", "pgc", "ters"].map((k) => [k, computeTable(data, { who: "teams", metric: k })]));
+  const teamTables = Object.fromEntries(["real", "pgc", "reverse"].map((k) => [k, computeTable(data, { who: "teams", metric: k })]));
   const teams = teamTables.real.map((x) => ({
     id: x.id, name: x.name, points: x.value, wins: x.wins, podiums: podiums.get("t:" + x.id) || 0,
     ranks: Object.fromEntries(Object.entries(teamTables).map(([k, t]) => [k, t.findIndex((y) => y.id === x.id) + 1])),
@@ -92,6 +92,6 @@ export function allTimeRecords(seasons) {
     out.set(key, { key, label, holder: top.holder, value: top.value, season: top.years.join(", "), others });
   };
   titles("mostPgcTitles", "pgc", "Most PGC titles");
-  titles("mostTersTitles", "ters", "Most Reverse titles");
+  titles("mostReverseTitles", "reverse", "Most Reverse titles");
   return [...out.values()];
 }

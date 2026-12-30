@@ -2,7 +2,7 @@
 import { computeTable, scoreIn } from "./providers/f1ApiProvider.js?v=14";
 import { rescore, hasChampionship } from "./scoring.js?v=14";
 
-const METRICS = { real: {}, quali: { scoring: "quali" }, nosprint: { scoring: "nosprint" }, pg: {}, pgnn: {}, pgc: {}, pgns: { metric: "pgc", split: false }, ters: {}, power: {} };
+const METRICS = { real: {}, quali: { scoring: "quali" }, nosprint: { scoring: "nosprint" }, pg: {}, pgnn: {}, pgc: {}, pgns: { metric: "pgc", split: false }, reverse: {}, power: {} };
 
 function ranksOf(data, id, who) {
   return Object.fromEntries(Object.entries(METRICS).map(([k, o]) => {

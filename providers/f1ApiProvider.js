@@ -1,7 +1,7 @@
 // F1 API provider — Jolpica (Ergast successor).
 // No data from Excel; Excel is only the concept.
 // This module fetches calendar + race results from the API
-// and computes the Cardemir custom championships (PG/PGNN/PGC/PGNS/Ters/QR) itself.
+// and computes the Cardemir custom championships (PG/PGNN/PGC/PGNS/Reverse/QR) itself.
 
 import { getPowerRankings, calculatePowerPoints } from "../powerRankings.js?v=14";
 
@@ -149,10 +149,10 @@ export function computeRound(roundNo, name, date, rows, sprint = false, qualiRow
 
   // Reverse: score classified back-to-front (last gets the winner's points), no DNFs
   const byReverse = [...cls].sort((a, b) => b.finish - a.finish);
-  const ters = new Map();
-  byReverse.slice(0, PTS.length).forEach((d, k) => ters.set(d.id, PTS[k]));
+  const reverse = new Map();
+  byReverse.slice(0, PTS.length).forEach((d, k) => reverse.set(d.id, PTS[k]));
 
-  return { round: roundNo, name, date, winner, drivers: classified, byGain, pgcSplit, pgns, ters, power: new Map(), powerList: [], powerWinner: null };
+  return { round: roundNo, name, date, winner, drivers: classified, byGain, pgcSplit, pgns, reverse, power: new Map(), powerList: [], powerWinner: null };
 }
 
 // Raw API answers for one season. scripts/snapshot-seasons.mjs saves this to data/<year>.json.
@@ -395,10 +395,10 @@ export function scoreIn(ev, d, metric, split = true) {
   if (metric === "pg") return d.gain ?? 0;
   if (metric === "pgnn") return Math.max(0, d.gain ?? 0);
   if (metric === "pgc") return (split ? ev.pgcSplit : ev.pgns).get(d.id) || 0;
-  return ev[metric]?.get(d.id) || 0; // ters, power
+  return ev[metric]?.get(d.id) || 0; // reverse, power
 }
 
-// Cumulative table up to an event. metric: real|pg|pgnn|pgc|ters|power
+// Cumulative table up to an event. metric: real|pg|pgnn|pgc|reverse|power
 // (pgns = metric pgc + split:false). upto: last included event seq (Infinity = all).
 // GPs + sprints computed together (sprint is a separate event).
 export function computeTable(data, { who = "drivers", metric = "real", upto = Infinity, split = true, powerSort = "pts" } = {}) {
