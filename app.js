@@ -84,6 +84,7 @@ function syncHash() {
 // Menu links carry the season, so they also work in a new tab
 function markTab() {
   for (const a of $("tabs").children) {
+    if (!a.dataset.t) continue; // the what-if link keeps its own address
     a.href = formatHash({ season: S.season, tab: a.dataset.t }) || "./";
     if (a.dataset.t === S.tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
@@ -106,10 +107,11 @@ async function boot() {
   const years = [];
   for (let y = Number(MAX_SEASON); y >= Number(MIN_SEASON); y--) years.push(String(y));
   $("season").innerHTML = years.map((y) => `<option ${y === S.season ? "selected" : ""}>${y}</option>`).join("");
-  $("tabs").innerHTML = TABS.map(([k, l]) => `<a data-t="${k}">${l}</a>`).join("");
+  // The what-if pages are separate pages, so their link is a plain one after the tabs
+  $("tabs").innerHTML = TABS.map(([k, l]) => `<a data-t="${k}">${l}</a>`).join("") + `<a href="./timeline.html">What-if</a>`;
   $("tabs").onclick = (e) => {
     const a = e.target.closest("a");
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; // let the browser open a new tab
+    if (!a || !a.dataset.t || e.ctrlKey || e.metaKey || e.shiftKey) return; // let the browser open a new tab or another page
     e.preventDefault();
     S.tab = a.dataset.t;
     S.driver = S.team = S.track = S.round = "";
