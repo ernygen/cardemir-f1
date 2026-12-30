@@ -193,7 +193,16 @@ const OLD_CARS = {
   2017: "ferrari force_india haas mclaren mercedes red_bull renault sauber toro_rosso williams",
   2018: "ferrari force_india haas mclaren mercedes red_bull renault sauber toro_rosso williams",
 };
-export const oldCarPhoto = (year, id) => (OLD_CARS[year]?.split(" ").includes(id) ? `./images/cars/${id}_${year}.webp` : null);
+// No photo of that year, but the team raced the same car or almost the same one a year before or after. A real photo in OLD_CARS wins.
+export const SAME_CAR = {
+  renault_1978: "renault_1977", alfa_1980: "alfa_1981", mclaren_1984: "mclaren_1985", osella_1985: "osella_1986",
+  mclaren_1986: "mclaren_1985", team_lotus_1986: "team_lotus_1985", arrows_1986: "arrows_1985", minardi_1986: "minardi_1985",
+  march_1988: "march_1989", benetton_1988: "benetton_1989", leyton_1990: "march_1989",
+};
+export function oldCarPhoto(year, id) {
+  const key = `${id}_${year}`, file = OLD_CARS[year]?.split(" ").includes(id) ? key : SAME_CAR[key];
+  return file ? `./images/cars/${file}.webp` : null;
+}
 const teamSlug = (y, id) => YEAR_TEAM_SLUG[y]?.[id] || TEAM_META[id]?.slug || null;
 const oldTeamSlug = (y, id) => (id === "alfa" && y >= 2022 ? "alfa-romeo" : OLD_TEAM_SLUG[id]);
 

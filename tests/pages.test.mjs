@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { buildSeason, computeTable } from "../providers/f1ApiProvider.js?v=14";
-import { sized, teamLogo, flagCode, driverPhotoYear, eraPhoto, oldCarPhoto, teamColor } from "../assets.js";
+import { sized, teamLogo, flagCode, driverPhotoYear, eraPhoto, oldCarPhoto, SAME_CAR, teamColor } from "../assets.js";
 import { pointsSeries, chartSvg } from "../chart.js";
 import { teamProfile, driverProfile } from "../profile.js";
 import { NOT_RACED } from "../data/notRaced.js";
@@ -65,6 +65,21 @@ test("oldCarPhoto: that year's car; every file is used and has a credit", () => 
     assert.equal(oldCarPhoto(y, id), `./images/cars/${f}`);
     if (y >= 1991) assert.ok(raw(y).resRows.some((r) => r.row.Constructor.constructorId === id), f); // raced that year
     assert.ok(credits.includes(`<b>${f}</b>: <a href="https://commons.wikimedia.org/`) || drawings.includes(`<b>${f}</b>`), f);
+  }
+});
+
+test("oldCarPhoto: without a photo of that year, the same car of the year next to it", () => {
+  assert.equal(oldCarPhoto(1986, "mclaren"), "./images/cars/mclaren_1985.webp");
+  assert.equal(oldCarPhoto(1985, "mclaren"), "./images/cars/mclaren_1985.webp"); // its own photo first
+  const files = readdirSync(new URL("../images/cars", import.meta.url));
+  const credits = readFileSync(new URL("../images/drivers/credits.html", import.meta.url), "utf8");
+  for (const [key, from] of Object.entries(SAME_CAR)) {
+    const [, id, y] = key.match(/^(.+)_(\d{4})$/);
+    assert.ok(files.includes(`${from}.webp`), key);
+    assert.ok(!files.includes(`${key}.webp`), `${key} has its own photo now, take it out of SAME_CAR`);
+    assert.equal(Math.abs(y - from.slice(-4)), 1, key);
+    assert.ok(raw(y).resRows.some((r) => r.row.Constructor.constructorId === id), `${key} did not race`);
+    assert.ok(credits.includes(`${key} (${from})`), `${key}: not on the credits page`);
   }
 });
 
